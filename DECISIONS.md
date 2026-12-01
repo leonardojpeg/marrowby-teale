@@ -197,11 +197,36 @@ Numbering: Dn = Qn + 16.
 | D131 | (Q115) Java 25 and the latest Spring Boot 4.x. |
 | D132 | (Q117) The full roll always plays from +4 up; +1 to +3 offer an optional quick roll. |
 
+## Requirements deep-dive, round 4 ("yes to all", 2026-11)
+
+| # | Decision |
+|---|---|
+| D133 | (Q118) In the announcement feed, opted-out players appear as "Someone". |
+| D134 | (Q119) Spot the bug counts as correct only when both the line and the fix are right. |
+| D135 | (Q120) **Level pacing target:** finishing all v1 content once lands around level 12–15 (Senior Developer); higher levels come from reviews, replays and future chapters. |
+| D136 | (Q121) **Economy pacing target:** one passed lesson pays for about 3 attempts at +5; one Rubber Duck costs about a week of steady play. |
+| D137 | (Q122) **Rarity targets:** +10 reached by roughly the top 10% of active players after a month; +15 near-mythical. The success-rate table is tuned to hit these. |
+| D138 | (Q123) Leaderboards show the top 50 plus the player's own rank; the announcement feed keeps the last 50 entries. |
+| D139 | (Q124) The agent drafts `docs/syllabus.md` (every lesson of the 3 chapters, from the java-dojo notes) for approval before any challenge is written. |
+| D140 | (Q125) Agents draft all v1 challenges in original wording; the author reviews them. |
+| D141 | (Q126) One workplace scenario per lesson; 3–5 story beats per chapter. |
+| D142 | (Q127) 6–8 character sprites; about 15 desk items (5 slots × 3 variants). |
+| D143 | (Q128) The campus shows locked "coming soon" buildings for future chapters. |
+| D144 | (Q129) Dialogue shows Kenney-style character portraits next to the text. |
+| D145 | (Q130) Answer submissions are rate-limited to about 30 per minute per player. |
+| D146 | (Q131) Small blocklist of offensive words for usernames; admins can force-rename a player, recorded in the audit log. |
+| D147 | (Q132) Every challenge has a "report a problem" button; reports go to an admin queue. |
+| D148 | (Q133) Several devices at once are allowed; a login lasts up to 7 days of inactivity. |
+| D149 | (Q134) The AI mentor never receives the answer key: only the concept, the question and the player's wrong attempts. |
+| D150 | (Q135) Local-demo-only switch letting the presenter choose the next roll's outcome; the production profile refuses to start with it enabled. |
+| D151 | (Q136) No third-party analytics. |
+| D152 | (Q137) English only; no translation system in v1. |
+| D153 | (Author's new feature request) **Community challenges, LeetCode style:** players can add code challenges and are rewarded with points. Details: Q138+. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
 | Q116 | Reference clip (YouTube link) for the Silkroad fusing / BDO enhancing feel | Goes into Requirement 28 |
-| Q118 | Announcements for opted-out players | Agent's assumption in Req 21: shown as "Someone" |
-| Q119 | Spot the bug: must both the line and the fix be right? | Agent's assumption in Req 6: yes |
+| Q138+ | Community challenges and account/legal round | In chat |
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
