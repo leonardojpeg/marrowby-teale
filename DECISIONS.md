@@ -50,8 +50,8 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D27 | (Q22) The roadmap is an **isometric 2D scene built with Phaser** (a 2D game framework, loads Tiled maps). three.js and Babylon.js are not used: they are 3D engines and the target look is 2D isometric. Story and scenario dialogue are HTML panels over the game canvas; a plain HTML lesson list stays as a fallback. |
 | D28 | **Art sources:** Kenney isometric packs (CC0, credited in the README anyway) as the base, plus custom props, rewards and tiles produced in Blender through MCP for Blender, rendered with a fixed isometric camera rig into sprite sheets. Characters and portraits come from a pack or hand-drawing, not 3D. MCP for Blender is installed from the official repo only, with telemetry off and the add-on listening on localhost only. |
 
+| D29 | (Q23) **Kenney's clean, flat-shaded isometric style throughout.** No pixel-art filter. Custom Blender renders are matched to Kenney's camera angle, lighting and palette. |
+
 ## Open
 
-| # | Question | Answer |
-|---|---|---|
-| Q23 | Art style: Kenney's clean flat-shaded style throughout, or a pixel-art look (FFTA-style) applied to everything? | |
+None. Requirements v1.0 awaits review.

@@ -89,11 +89,12 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. THE player panel SHALL show the roadmap as a winding Duolingo-style path of lesson nodes grouped by chapter, each node marked locked, available, in progress or completed (D12).
-2. WHEN a new player opens the roadmap, THE system SHALL show only the first lesson of the first chapter as available.
-3. WHEN a player finishes a lesson run with at least 80% of its challenges correct, THE system SHALL mark the lesson passed and unlock the next lesson; after the last lesson of a chapter, the first lesson of the next chapter (D13).
-4. IF a player requests a challenge in a locked lesson, THEN THE system SHALL refuse it with `403 Forbidden`.
-5. Players SHALL be able to replay any lesson they have passed.
+1. THE player panel SHALL show the roadmap as a Duolingo-style progression of lesson nodes grouped by chapter, drawn as an interactive isometric 2D scene in Kenney's clean style, with each node marked locked, available, in progress or completed (D12, D27, D29).
+2. THE same roadmap SHALL also be available as a plain HTML list, usable by keyboard and screen readers and shown when the scene cannot load.
+3. WHEN a new player opens the roadmap, THE system SHALL show only the first lesson of the first chapter as available.
+4. WHEN a player finishes a lesson run with at least 80% of its challenges correct, THE system SHALL mark the lesson passed and unlock the next lesson; after the last lesson of a chapter, the first lesson of the next chapter (D13).
+5. IF a player requests a challenge in a locked lesson, THEN THE system SHALL refuse it with `403 Forbidden`.
+6. Players SHALL be able to replay any lesson they have passed.
 
 ### Requirement 6: Challenges
 
