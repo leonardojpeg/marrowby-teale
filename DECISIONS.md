@@ -155,7 +155,53 @@ Numbering: Dn = Qn + 16.
 |---|---|
 | D95 | (Q93, **replaced by the author**) **The enhancement roll is the single most important moment in the product.** It must feel satisfying on success and depressing on failure. Reference: Silkroad Online's fusing glow sweeping left to right, and BDO's enhancement window. A short 2-second build-up was rejected as too thin. Details in Requirement 28; it gets an early prototype the author tests by hand. |
 
+## Requirements deep-dive, round 3 ("yes to all", 2026-11)
+
+| # | Decision |
+|---|---|
+| D96 | (Q79) The landing page offers one real sample challenge without an account, then invites sign-up. |
+| D97 | (Q80) First session: register → character → placement question → intro story scene → first lesson → alchemy tutorial after passing. |
+| D98 | (Q81) Placement question at sign-up: "New to Java, or know some?"; "know some" points to the test-outs. |
+| D99 | (Q82) Free, no paid tier; the landing page says so. |
+| D100 | (Q83) Predict the output: typed; leading/trailing whitespace trimmed, otherwise exact match. |
+| D101 | (Q84) Fill in the blank: typed, case-sensitive, content may list accepted alternatives. |
+| D102 | (Q85) Spot the bug: select the faulty line, then pick the fix from options. |
+| D103 | (Q86) New challenge type **order the lines** (Parsons problems). |
+| D104 | (Q87) Code shown with syntax highlighting, line numbers, monospace font. |
+| D105 | (Q88) Explanation shown after every answer, right or wrong. |
+| D106 | (Q89) Daily goal: Casual 30 / Regular 50 / Serious 100 XP; reaching it awards bonus Story Points. |
+| D107 | (Q90) Every level gives Story Points; every new title band also gives a desk item. |
+| D108 | (Q91) Badge rarity: common, rare, epic, legendary, colour-coded, cosmetic only. |
+| D109 | (Q92) Sound effects (Kenney audio packs) for answers, level-ups and the roll, with a mute toggle. No music. |
+| D110 | (Q94) In-app notification list for rewards not shown in an answer. No emails besides password reset. |
+| D111 | (Q95) No daily login bonus. |
+| D112 | (Q96) New players start with 100 Story Points. |
+| D113 | (Q97) Server-wide announcement feed on the leaderboard page when anyone reaches or loses +13 or higher. |
+| D114 | (Q98) Coffee Beans per attempt rise with the target level (cost table in config). |
+| D115 | (Q99) One item tier in v1; rarer base items are Future Work. |
+| D116 | (Q100) Glow tiers step up at +7, +10, +13 and +15. |
+| D117 | (Q101) Players can view their own enhancement history. |
+| D118 | (Q102) The first production admin is created from environment variables on first start and must change the password at first login. |
+| D119 | (Q103) Chapters and lessons have draft and published states. |
+| D120 | (Q104) Admins view a player's progress read-only; no progress reset. |
+| D121 | (Q105) Metrics cover the last 12 weeks; no CSV export. |
+| D122 | (Q106) Each lesson's concept explanation gets a public, indexable page; challenges stay behind login. |
+| D123 | (Q107) The agent drafts 3 seed blog posts for the author to approve. |
+| D124 | (Q108) Open Graph tags on public pages, and an RSS feed for the blog. |
+| D125 | (Q109) Theme follows the system light/dark setting. |
+| D126 | (Q110) HTML pages target WCAG 2.1 AA; the campus scene keeps its list fallback. |
+| D127 | (Q111) Tone: light, dry office humour (Phoenix Project stakes, The Office awkwardness). |
+| D128 | (Q112) The company is a mid-size online retailer whose checkout keeps breaking. |
+| D129 | (Q113) Second-person narration; no player name or gender beyond the username. |
+| D130 | (Q114) Frontend: Thymeleaf server-rendered pages with plain JavaScript, Phaser for the campus and the alchemy window. No SPA framework. |
+| D131 | (Q115) Java 25 and the latest Spring Boot 4.x. |
+| D132 | (Q117) The full roll always plays from +4 up; +1 to +3 offer an optional quick roll. |
+
 ## Open
 
-Round 3 questions (Q79–Q115, except Q93) in chat, plus Q116–Q117 on the roll.
+| # | Question | Notes |
+|---|---|---|
+| Q116 | Reference clip (YouTube link) for the Silkroad fusing / BDO enhancing feel | Goes into Requirement 28 |
+| Q118 | Announcements for opted-out players | Agent's assumption in Req 21: shown as "Someone" |
+| Q119 | Spot the bug: must both the line and the fix be right? | Agent's assumption in Req 6: yes |
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |

@@ -1,6 +1,6 @@
 # Requirements Document — Destiny
 
-> Status: **v1.4, in review** (deep-dive rounds 1–2 applied, round 3 in progress). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Criteria marked are the agent's proposals awaiting the author's confirmation. Design and tasks start only after this document is approved.
+> Status: **v1.5, in review** (deep-dive rounds 1–3 applied). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Criteria marked are the agent's proposals awaiting the author's confirmation. Design and tasks start only after this document is approved.
 
 ## Introduction
 
@@ -45,6 +45,10 @@ The project is the author's Ironhack final project. The constraints in "Project 
 - **Material**: an alchemy consumable: Coffee Beans, Lucky Commit or Rubber Duck.
 - **Enhancement level**: a desk item's level from +0 to +15, raised through alchemy.
 - **Failstack**: a bonus to the player's next enhancement attempt's success chance, gained on each failure and reset on success.
+- **Enhancement roll**: the animated sequence (build-up, then success, failure or destruction reveal) that presents an enhancement attempt's outcome.
+- **Announcement**: a public feed entry for a notable enhancement (+13 or higher reached or lost).
+- **Daily goal**: the XP target a player picks for each day.
+- **Concept page**: the public, indexable page for one lesson's concept explanation.
 
 ## Requirements
 
@@ -55,8 +59,10 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. THE system SHALL serve a public landing page at `/` without authentication.
-2. THE landing page SHALL describe the platform and link to registration, login and the blog.
+2. THE landing page SHALL describe the platform, state that it is free, and link to registration, login and the blog (D99).
 3. THE landing page SHALL be rendered on the server so search engines can index it without running JavaScript.
+4. THE landing page SHALL let a visitor answer one real sample challenge without an account, then invite them to sign up to keep going (D96).
+5. Public pages SHALL carry Open Graph tags so shared links show a preview (D124).
 
 ### Requirement 2: Registration, login and passwords
 
@@ -90,7 +96,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. WHEN a request to a protected API route arrives without a valid Bearer token, THE system SHALL return `401 Unauthorized`.
 3. WHEN an authenticated user calls a route their role does not allow, THE system SHALL return `403 Forbidden`.
 4. A Player SHALL only read and change their own profile, progress, attempts, inventory and rewards.
-5. Public routes SHALL stay reachable without a token: landing page, blog, `sitemap.xml`, `robots.txt`, privacy page, public profiles, registration, login and password reset.
+5. Public routes SHALL stay reachable without a token: landing page and its sample challenge, blog and its RSS feed, public concept pages, `sitemap.xml`, `robots.txt`, privacy page, public profiles, registration, login and password reset.
 6. Leaderboards SHALL require login.
 
 ### Requirement 4: Syllabus structure
@@ -129,13 +135,19 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. THE system SHALL support these challenge types: multiple choice, predict the output, spot the bug, fill in the blank, and workplace scenario.
-2. THE system SHALL grade every answer on the server. Correct answers and explanations SHALL NOT be sent to the client before the player has submitted.
-3. WHEN a player submits an answer, THE system SHALL record the attempt and return whether it was correct, an explanation, the XP earned, and any level-up, mastery change, streak change, reward, Story Points or materials it caused.
-4. WHEN a player chooses an option in a workplace scenario, THE system SHALL apply that option's reputation changes for Security, Operations and Management and award its XP. The best option SHALL award the most XP; no option SHALL count as simply wrong (D20).
-5. Workplace scenarios SHALL NOT count toward the run score (D69).
-6. Wrong answers SHALL NOT cost lives or block play; they only lose the first-try bonus (D21).
-7. THE system SHALL NOT compile or run player-written code in the first version. Code execution is Future Work because it needs a container sandbox.
+1. THE system SHALL support these challenge types: multiple choice, predict the output, spot the bug, fill in the blank, order the lines, and workplace scenario (D103).
+2. **Predict the output** SHALL take a typed answer; leading and trailing whitespace SHALL be trimmed and the rest SHALL match exactly (D100).
+3. **Fill in the blank** SHALL take a typed answer, compared case-sensitively against the content's list of accepted answers (D101).
+4. **Spot the bug** SHALL ask the player to select the faulty line, then choose the fix from options; both SHALL be right for the answer to count as correct (D102).
+5. **Order the lines** SHALL present a method's lines shuffled; the player arranges them, and the answer is correct when the order matches one of the content's accepted orders (D103).
+6. Code SHALL be shown with syntax highlighting, line numbers and a monospace font (D104).
+7. THE explanation SHALL be shown after every answer, right or wrong (D105).
+8. THE system SHALL grade every answer on the server. Correct answers and explanations SHALL NOT be sent to the client before the player has submitted.
+9. WHEN a player submits an answer, THE system SHALL record the attempt and return whether it was correct, an explanation, the XP earned, and any level-up, mastery change, streak change, reward, Story Points or materials it caused.
+10. WHEN a player chooses an option in a workplace scenario, THE system SHALL apply that option's reputation changes for Security, Operations and Management and award its XP. The best option SHALL award the most XP; no option SHALL count as simply wrong (D20).
+11. Workplace scenarios SHALL NOT count toward the run score (D69).
+12. Wrong answers SHALL NOT cost lives or block play; they only lose the first-try bonus (D21).
+13. THE system SHALL NOT compile or run player-written code in the first version. Code execution is Future Work because it needs a container sandbox.
 
 ### Requirement 7: Experience points and levels
 
@@ -149,6 +161,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 4. THE system SHALL derive the level from total XP on a curve where each level costs more XP than the previous one (D16).
 5. THERE SHALL be 35 levels. Every 5 levels carry one title, in order: Intern, Junior Developer, Developer, Senior Developer, Tech Lead, Staff Engineer, Principal Engineer (D55).
 6. WHEN an attempt raises the player's level, THE submission response SHALL say so, so the UI can celebrate it.
+7. EACH level reached SHALL award Story Points, and EACH new title band SHALL also award a desk item (D107).
 
 ### Requirement 8: Mastery
 
@@ -184,7 +197,9 @@ The project is the author's Ironhack final project. The constraints in "Project 
 5. A player MAY own several desk items of the same kind; only one per slot is equipped.
 6. WHEN a player registers, THE system SHALL give them a +0 keyboard (D53).
 7. Rewards SHALL NOT affect grading, unlocking or XP.
-8. A desk item's enhancement level SHALL be shown on the player's desk, with a stronger visual effect at higher levels.
+8. A desk item's enhancement level SHALL be shown on the player's desk, with a visual effect that steps up at +7, +10, +13 and +15 (D116).
+9. Badges SHALL have a rarity (common, rare, epic, legendary), shown by colour; rarity is cosmetic only (D108).
+10. ALL desk items SHALL follow the same enhancement rules in v1; rarer base items are Future Work (D115).
 
 ### Requirement 11: Story
 
@@ -196,6 +211,9 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. THE story, company and characters SHALL be original, inspired by but not copied from *The Phoenix Project*.
 3. THE story SHALL be defined in `docs/story.md`: the company, the struggling department, one character each for Security, Operations and Management, and the mentor. The agent drafts it; the author approves it (D43, D71).
 4. THE story SHALL be linear in the first version. Branching story paths are Future Work.
+5. THE tone SHALL be light, dry office humour: the stakes of *The Phoenix Project* with the awkwardness of *The Office* (D127).
+6. THE company SHALL be a mid-size online retailer whose checkout keeps breaking (D128).
+7. THE story SHALL address the player in the second person ("you"), with no name or gender beyond their username (D129).
 
 ### Requirement 12: Player panel and profile
 
@@ -216,10 +234,11 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. An admin SHALL be able to list, search, view, update (including role and enabled status) and delete user accounts.
 2. An admin SHALL NOT be able to delete, disable or demote their own account.
-3. THE admin panel SHALL show: total players, new sign-ups per week, active players per week, completion rate per lesson, the 10 challenges with the lowest success rate (D23), Story Points in circulation, enhancement attempts per day, and items destroyed (D52).
-4. An admin SHALL be able to grant Story Points or materials to a player (D50).
-5. THE system SHALL record every admin action (who, what, on which record, when) in an audit log that admins can view and that cannot be edited or deleted through the application (D51).
-6. Admin accounts SHALL NOT appear on leaderboards or have public profiles (D82).
+3. An admin SHALL be able to view a player's progress read-only, and SHALL NOT be able to reset it (D120).
+4. THE admin panel SHALL show, over the last 12 weeks and without export (D121): total players, new sign-ups per week, active players per week, completion rate per lesson, the 10 challenges with the lowest success rate (D23), Story Points in circulation, enhancement attempts per day, and items destroyed (D52).
+5. An admin SHALL be able to grant Story Points or materials to a player (D50).
+6. THE system SHALL record every admin action (who, what, on which record, when) in an audit log that admins can view and that cannot be edited or deleted through the application (D51).
+7. Admin accounts SHALL NOT appear on leaderboards or have public profiles (D82).
 
 ### Requirement 14: Admin panel — content management
 
@@ -233,6 +252,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 4. WHEN an admin edits a challenge, THE change SHALL apply to future attempts only; past attempts SHALL keep the result they had (D86).
 5. IF content that players have attempts against is removed, THEN THE system SHALL keep existing player progress, XP and rewards intact.
 6. An admin SHALL be able to play any lesson in preview mode; preview SHALL NOT affect stats, metrics or leaderboards (D87).
+7. Chapters and lessons SHALL have a draft or published status; players SHALL only see published content (D119).
 
 ### Requirement 15: Blog
 
@@ -249,6 +269,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 7. An admin SHALL be able to create, read, update and delete posts.
 8. Blog posts SHALL NOT have comments.
 9. THE system SHALL NOT accept file uploads in the first version; posts SHALL use images bundled with the application (D88).
+10. THE system SHALL serve an RSS feed of published posts (D124).
+11. THE local demo SHALL ship 3 seed posts drafted by the agent and approved by the author (D123).
 
 ### Requirement 16: AI mentor (bonus)
 
@@ -274,6 +296,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 3. THE repository SHALL NOT contain any secret. All secrets SHALL come from environment variables or a git-ignored `.env` file, documented in a committed `.env.example`.
 4. THE local profile SHALL seed a documented demo admin account, the v1 content, about 10 fake players with varied progress (D59), and generate a random token signing key at startup if none is set.
 5. THE production profile SHALL refuse to start while the demo admin password is in use or no token signing key is configured.
+6. IN production, THE first admin SHALL be created on first start from environment variables, and SHALL be forced to change the password at first login (D118).
 
 ### Requirement 18: API quality and testing
 
@@ -301,6 +324,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 6. THE system SHALL NOT accept real money for anything, and SHALL NOT let Story Points, materials or items be cashed out.
 7. Players SHALL NOT be able to trade or give Story Points, materials or items to each other (D40), nor sell items back to the shop (D77).
 8. THE player's balance of Story Points and each material SHALL never go below zero.
+9. A new player SHALL start with 100 Story Points (D112).
+10. THE system SHALL NOT award anything for simply logging in (D111).
 
 ### Requirement 20: Alchemy (enhancement)
 
@@ -322,6 +347,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 12. Consuming the materials, rolling and applying the result SHALL happen in one transaction; concurrent attempts SHALL NOT spend the same materials twice or act on a destroyed item.
 13. IF the player lacks the required materials, or the item is already +15, THEN THE system SHALL refuse the attempt with `409 Conflict` and change nothing.
 14. THE system SHALL keep a record of every attempt: item, starting level, materials used, success chance, outcome, time.
+15. THE number of Coffee Beans per attempt SHALL rise with the target level, from a cost table in configuration (D114).
+16. A player SHALL be able to view the history of their own enhancement attempts (D117).
 
 ### Requirement 21: Leaderboards
 
@@ -335,6 +362,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 4. A player SHALL be able to opt out of appearing on leaderboards; an opted-out player SHALL still see their own rank.
 5. WHEN a week closes, THE system SHALL give each of the weekly top 3 a one-off "Employee of the Week" badge (D56).
 6. Admin preview activity SHALL NOT count toward leaderboards (D87).
+7. WHEN any player enhances an item to +13 or higher, or loses an item of +13 or higher, THE system SHALL post an announcement to a feed on the leaderboard page (e.g. "rubberduck_dev just enhanced Mechanical Keyboard to +14!"). Opted-out players SHALL appear as "Someone" (D113).
 
 ### Requirement 22: Public profiles
 
@@ -424,6 +452,57 @@ The project is the author's Ironhack final project. The constraints in "Project 
 8. THE intensity of the build-up and both reveals SHALL scale with the stakes: the higher the target level, the longer the build-up and the bigger the reveal.
 9. THE outcome SHALL be decided and saved on the server before the animation starts. Reloading, closing the page or cancelling the animation SHALL NOT change the outcome.
 10. THE roll SHALL be built as an early prototype, and its timing, visuals and sounds SHALL be tuned with the author's hands-on feedback before the rest of the alchemy UI is finished.
+11. Attempts toward +4 and above SHALL always play the full roll. Attempts toward +1, +2 and +3 SHALL offer an optional quick roll (D132).
+12. THE reference footage for the feel (Silkroad Online fusing, BDO enhancing) SHALL be linked here once the author provides it **[OPEN Q116]**.
+
+### Requirement 29: Onboarding
+
+**User Story:** As a new player, I want a guided first session, so that I understand the game and reach my first win quickly.
+
+#### Acceptance Criteria
+
+1. THE first session SHALL run: registration → character choice → placement question → intro story scene (your first day at the company) → first lesson → alchemy tutorial after passing it (D97).
+2. THE placement question SHALL ask "New to Java, or know some?"; "know some" SHALL point the player to the test-outs (D98).
+
+### Requirement 30: Daily goal
+
+**User Story:** As a player, I want a daily target, so that I know how much practice is enough today.
+
+#### Acceptance Criteria
+
+1. A player SHALL pick a daily goal: Casual (30 XP), Regular (50 XP) or Serious (100 XP), and be able to change it (D106).
+2. WHEN a player reaches their daily goal, THE system SHALL award bonus Story Points once per day (CET).
+3. THE player panel SHALL show progress toward today's goal.
+
+### Requirement 31: Notifications
+
+**User Story:** As a player, I want to know about rewards I got outside a lesson, so that nothing goes unnoticed.
+
+#### Acceptance Criteria
+
+1. THE system SHALL keep an in-app notification list for events not shown in an answer response: weekly badges, admin grants, and similar (D110).
+2. Players SHALL be able to mark notifications as read.
+3. THE system SHALL NOT send emails other than password reset.
+
+### Requirement 32: Sound, theme and accessibility
+
+**User Story:** As a player, I want the site to feel alive and still be comfortable to use, so that I enjoy coming back.
+
+#### Acceptance Criteria
+
+1. THE system SHALL play sound effects for correct and wrong answers, level-ups, and enhancement build-up, success, failure and destruction, with a mute toggle that is remembered. There SHALL be no music (D109).
+2. THE site SHALL follow the device's light or dark setting (D125).
+3. THE HTML pages SHALL meet WCAG 2.1 AA; the campus scene SHALL have its HTML list fallback (D126).
+
+### Requirement 33: Public concept pages
+
+**User Story:** As the platform owner, I want each lesson's explanation to be findable on search engines, so that people looking up Java topics discover Destiny.
+
+#### Acceptance Criteria
+
+1. EACH published lesson's concept explanation SHALL have a public, server-rendered page with its own title, meta description and canonical URL (D122).
+2. Concept pages SHALL link to registration to practise the lesson; the challenges SHALL stay behind login.
+3. `sitemap.xml` SHALL list every concept page.
 
 ## Project constraints (from the Ironhack brief)
 
@@ -436,6 +515,11 @@ The project is the author's Ironhack final project. The constraints in "Project 
 7. Tasks created up front in a project management tool.
 8. README sections: Description, Class Diagram, Setup, Technologies Used, Controllers and Routes structure, Extra links, Future Work, Resources, Team members, plus license and badges. The license is MIT for the author's code and content; Kenney assets keep CC0 and are credited (D89).
 9. A 5-minute presentation (7–11 slides) committed to the repository.
+
+## Chosen stack (author decisions)
+
+1. Java 25 and the latest Spring Boot 4.x (D131).
+2. Server-rendered pages with Thymeleaf and plain JavaScript; Phaser for the campus scene and the alchemy window. No SPA framework (D130).
 
 ## Out of scope for the first version (Future Work)
 
