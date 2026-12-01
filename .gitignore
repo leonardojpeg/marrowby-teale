@@ -1,0 +1,7 @@
+target/
+.agents/
+.idea/
+*.iml
+.vscode/
+*.log
+.env
