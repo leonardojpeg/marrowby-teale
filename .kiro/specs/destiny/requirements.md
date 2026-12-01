@@ -408,6 +408,23 @@ The project is the author's Ironhack final project. The constraints in "Project 
 3. Story beats MAY have alternative lines chosen by reputation thresholds (D70).
 4. Reputation SHALL NOT lock or unlock any content.
 
+### Requirement 28: The enhancement roll
+
+**User Story:** As a player, I want every enhancement roll to be a moment, so that success feels earned and failure stings, like fusing in Silkroad Online or enhancing in BDO.
+
+#### Acceptance Criteria
+
+1. THE enhancement roll SHALL be the most polished interaction in the product (D95).
+2. THE alchemy window SHALL show the item, the materials placed (Coffee Beans, and any Lucky Commit and Rubber Duck), the current level, the target level and the exact success chance.
+3. WHEN the player confirms, THE system SHALL play a build-up phase: a glow that sweeps across the item from left to right, intensifying as it fills, with a rising sound.
+4. WHEN the roll succeeds, THE system SHALL play a success reveal: a bright flash, particles, the item pulsing with its new level and its new glow tier, and a triumphant sound.
+5. WHEN the roll fails, THE system SHALL play a failure reveal that reads as a loss: the glow sputters and drains, the item's colour dulls, a low, heavy sound, and the item visibly dropping to its new level.
+6. WHEN the roll destroys the item, THE system SHALL play a distinct destruction reveal (the item cracks and shatters) with its own sound.
+7. WHEN a Rubber Duck saves the item, THE failure reveal SHALL show the save (the duck absorbing the hit) so the player sees what it cost them.
+8. THE intensity of the build-up and both reveals SHALL scale with the stakes: the higher the target level, the longer the build-up and the bigger the reveal.
+9. THE outcome SHALL be decided and saved on the server before the animation starts. Reloading, closing the page or cancelling the animation SHALL NOT change the outcome.
+10. THE roll SHALL be built as an early prototype, and its timing, visuals and sounds SHALL be tuned with the author's hands-on feedback before the rest of the alchemy UI is finished.
+
 ## Project constraints (from the Ironhack brief)
 
 1. Java and Spring Boot backend with full CRUD, including at least one GET, POST, PUT/PATCH and DELETE route.

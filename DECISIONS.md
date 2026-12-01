@@ -149,7 +149,13 @@ Numbering: Dn = Qn + 16.
 | D93 | (Q77) A challenge leaves the player's review pool once answered correctly in a review session. |
 | D94 | (Q78) Leaderboards require login; public profiles stay public. |
 
+## Enhancement roll presentation (2026-11)
+
+| # | Decision |
+|---|---|
+| D95 | (Q93, **replaced by the author**) **The enhancement roll is the single most important moment in the product.** It must feel satisfying on success and depressing on failure. Reference: Silkroad Online's fusing glow sweeping left to right, and BDO's enhancement window. A short 2-second build-up was rejected as too thin. Details in Requirement 28; it gets an early prototype the author tests by hand. |
+
 ## Open
 
-Round 3 questions (Q79+) in chat.
+Round 3 questions (Q79–Q115, except Q93) in chat, plus Q116–Q117 on the roll.
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
