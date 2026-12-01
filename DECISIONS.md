@@ -103,7 +103,49 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D59 | (Q43) The local demo seeds **about 10 fake players** with varied progress. |
 | D60 | (Q44) Blog posts are **Markdown**, sanitized before display, with **tags**. **No comments.** |
 
+## Requirements deep-dive, round 2 ("yes to all", except Q52 changed, 2026-11)
+
+Numbering: Dn = Qn + 16.
+
+| # | Decision |
+|---|---|
+| D61 | (Q45) The first answer to each challenge counts toward the run score. Wrong ones come back at the end of the run for practice, without changing the score. |
+| D62 | (Q46) Run progress saves after every answer; players resume where they left off. An unfinished run expires after 24 hours. |
+| D63 | (Q47) Answer options are shuffled per run; challenge order stays fixed. |
+| D64 | (Q48) No timers. |
+| D65 | (Q49) Each challenge can have a written hint; using it forfeits the first-try bonus. The AI mentor gives deeper help on top. |
+| D66 | (Q50) A daily **Review** node built from previously wrong challenges; earns XP and Story Points. |
+| D67 | (Q51) Each chapter ends with a **Performance Review** lesson mixing all its topics; passing it unlocks the next building. |
+| D68 | (Q52, **changed by the author**) **Testing out is available from the start** in v1: a player can take any chapter's Performance Review to skip ahead. Details in Q74–Q77. |
+| D69 | (Q53) Workplace scenarios do not count toward the 80% pass mark. |
+| D70 | (Q54) Reputation thresholds unlock badges and change some story-beat lines; reputation never locks content. |
+| D71 | (Q55) The AI mentor is a story character (a senior engineer at the company). |
+| D72 | (Q56, **revises D34**) The Alchemy leaderboard ranks the highest item a player **currently owns**; a destroyed item drops them. The all-time record shows on the profile. |
+| D73 | (Q57) Failstacks belong to the player and are shared across items (BDO style). |
+| D74 | (Q58) The exact success chance, including failstacks and Lucky Commit, is shown before rolling. |
+| D75 | (Q59) Equipped items can be enhanced in place; if destroyed, the slot becomes empty. |
+| D76 | (Q60) Fixed shop catalog in v1; no rotating or limited-time stock. |
+| D77 | (Q61) No selling items back; the shop is the only Story Points sink. |
+| D78 | (Q62) Login is by email. The username is the public display name: 3–20 letters, digits and underscore, unique regardless of case. |
+| D79 | (Q63) Passwords: at least 10 characters, rejected if on a common-passwords list, no composition rules (NIST). |
+| D80 | (Q64) After 5 failed logins, that account is slowed for 15 minutes; password reset requests are rate-limited. |
+| D81 | (Q65) Account deletion erases email, username and profile; attempts stay as anonymous records so metrics do not change. |
+| D82 | (Q66) Admin accounts never appear on leaderboards or public profiles. |
+| D83 | (Q67) 20 mentor messages per player per day. |
+| D84 | (Q68) Mentor chats are kept per lesson and deleted after 7 days or on account deletion. |
+| D85 | (Q69) The v1 syllabus lives as JSON files in the repo and loads into MySQL on first start; later admin edits live in the database. |
+| D86 | (Q70) Content edits apply going forward; past attempts keep their result. |
+| D87 | (Q71) Admins can preview any lesson without affecting stats or leaderboards. |
+| D88 | (Q72) No file uploads in v1; blog images are bundled with the app. |
+| D89 | (Q73) MIT license for the author's code and content; Kenney assets keep CC0, credited in the README. |
+
 ## Open
 
-Round 2 questions (Q45+) in chat.
+| # | Question | Proposal |
+|---|---|---|
+| Q74 | Test-out pass mark | 90% (stricter than 80%) |
+| Q75 | What skipped lessons get | Marked passed with mastery Familiar; no XP or Story Points of their own (the exam run awards its normal XP) |
+| Q76 | Test-out cooldown | One attempt per chapter per 24 hours |
+| Q77 | Review pool exit | A challenge leaves the pool once answered correctly in a review |
+| Q78 | Leaderboard visibility | Logged-in players only (profiles stay public) |
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
