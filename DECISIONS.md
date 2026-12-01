@@ -139,13 +139,17 @@ Numbering: Dn = Qn + 16.
 | D88 | (Q72) No file uploads in v1; blog images are bundled with the app. |
 | D89 | (Q73) MIT license for the author's code and content; Kenney assets keep CC0, credited in the README. |
 
+## Testing out follow-ups (accepted with "ok", 2026-11)
+
+| # | Decision |
+|---|---|
+| D90 | (Q74) A test-out passes at a run score of **90%**. |
+| D91 | (Q75) Lessons skipped by testing out are marked passed with mastery **Familiar** and award no XP or Story Points of their own; the Performance Review run awards its normal XP. |
+| D92 | (Q76) One test-out attempt per chapter every **24 hours**. |
+| D93 | (Q77) A challenge leaves the player's review pool once answered correctly in a review session. |
+| D94 | (Q78) Leaderboards require login; public profiles stay public. |
+
 ## Open
 
-| # | Question | Proposal |
-|---|---|---|
-| Q74 | Test-out pass mark | 90% (stricter than 80%) |
-| Q75 | What skipped lessons get | Marked passed with mastery Familiar; no XP or Story Points of their own (the exam run awards its normal XP) |
-| Q76 | Test-out cooldown | One attempt per chapter per 24 hours |
-| Q77 | Review pool exit | A challenge leaves the pool once answered correctly in a review |
-| Q78 | Leaderboard visibility | Logged-in players only (profiles stay public) |
+Round 3 questions (Q79+) in chat.
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |

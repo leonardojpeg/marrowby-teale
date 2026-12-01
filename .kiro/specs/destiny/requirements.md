@@ -1,6 +1,6 @@
 # Requirements Document — Destiny
 
-> Status: **v1.3, in review** (deep-dive rounds 1 and 2 applied). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Criteria marked **[PROPOSED]** are the agent's proposals awaiting the author's confirmation. Design and tasks start only after this document is approved.
+> Status: **v1.4, in review** (deep-dive rounds 1–2 applied, round 3 in progress). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Criteria marked are the agent's proposals awaiting the author's confirmation. Design and tasks start only after this document is approved.
 
 ## Introduction
 
@@ -91,7 +91,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 3. WHEN an authenticated user calls a route their role does not allow, THE system SHALL return `403 Forbidden`.
 4. A Player SHALL only read and change their own profile, progress, attempts, inventory and rewards.
 5. Public routes SHALL stay reachable without a token: landing page, blog, `sitemap.xml`, `robots.txt`, privacy page, public profiles, registration, login and password reset.
-6. **[PROPOSED]** Leaderboards SHALL require login.
+6. Leaderboards SHALL require login.
 
 ### Requirement 4: Syllabus structure
 
@@ -379,7 +379,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. THE roadmap SHALL offer a daily Review node built from gradable challenges the player previously answered wrongly (D66).
-2. WHEN a player answers a challenge correctly in a review session, **[PROPOSED]** THE system SHALL remove it from that player's review pool.
+2. WHEN a player answers a challenge correctly in a review session, THE system SHALL remove it from that player's review pool.
 3. Review sessions SHALL award XP and Story Points and count toward the streak.
 4. IF the player's review pool is empty, THEN THE Review node SHALL show as unavailable.
 
@@ -391,10 +391,10 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. EACH chapter's Performance Review SHALL mix challenges from all of that chapter's lessons and SHALL use the 80% pass mark when taken in order (D67).
 2. FROM the first login, a player SHALL be able to take any chapter's Performance Review as a test-out, even when the chapter is locked (D68).
-3. **[PROPOSED]** A test-out SHALL pass at a run score of **90%**, stricter than the normal 80%.
+3. A test-out SHALL pass at a run score of **90%**, stricter than the normal 80%.
 4. WHEN a player passes a test-out, THE system SHALL mark that chapter and every earlier chapter as passed, and unlock the first lesson of the next chapter.
-5. **[PROPOSED]** Lessons passed by testing out SHALL get mastery Familiar, and SHALL NOT award XP or Story Points of their own; only the Performance Review run itself awards its normal XP.
-6. **[PROPOSED]** A player SHALL be able to attempt each chapter's test-out at most once every 24 hours, so it cannot be brute-forced.
+5. Lessons passed by testing out SHALL get mastery Familiar, and SHALL NOT award XP or Story Points of their own; only the Performance Review run itself awards its normal XP.
+6. A player SHALL be able to attempt each chapter's test-out at most once every 24 hours, so it cannot be brute-forced.
 7. Skipped lessons SHALL stay replayable like any passed lesson.
 
 ### Requirement 27: Reputation
