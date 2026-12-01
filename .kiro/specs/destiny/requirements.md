@@ -63,6 +63,10 @@ The project is the author's Ironhack final project. The constraints in "Project 
 6. IF the credentials are invalid, THEN THE system SHALL return `401 Unauthorized` without revealing which field was wrong.
 7. Public registration SHALL always create the `PLAYER` role. Admin accounts SHALL NOT be creatable through public registration.
 8. IF an account is disabled, THEN THE system SHALL refuse its login with `401 Unauthorized` and reject its existing tokens.
+9. WHEN a user requests a password reset, THE system SHALL email a single-use reset link that expires, and SHALL respond the same way whether or not the email is registered (D46).
+10. Locally, password-reset emails SHALL be delivered to a mail catcher (Mailpit) started with the rest of the demo.
+11. THE system SHALL NOT require email verification at sign-up, and SHALL NOT offer social login (D46, D47).
+12. AT registration, THE player SHALL pick a character sprite; it is cosmetic only and can be changed later (D45).
 
 ### Requirement 3: Roles and authorization
 
@@ -86,6 +90,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. EACH chapter SHALL have a title, a summary and its story beats.
 3. EACH lesson SHALL have a title, a short concept explanation and an ordered set of challenges.
 4. EACH challenge SHALL have a difficulty of 1, 2 or 3.
+5. THE first version SHALL ship 3 chapters (Java fundamentals; OOP; collections and streams), each with 4–6 lessons of 5–8 challenges (D42).
 
 ### Requirement 5: Roadmap and unlocking
 
@@ -99,6 +104,9 @@ The project is the author's Ironhack final project. The constraints in "Project 
 4. WHEN a player finishes a lesson run with at least 80% of its challenges correct, THE system SHALL mark the lesson passed and unlock the next lesson; after the last lesson of a chapter, the first lesson of the next chapter (D13).
 5. IF a player requests a challenge in a locked lesson, THEN THE system SHALL refuse it with `403 Forbidden`.
 6. Players SHALL be able to replay any lesson they have passed.
+7. THE roadmap scene SHALL depict a company campus: each chapter is a building or department that visibly changes from run-down to restored as its lessons are completed (D44).
+8. THE player's character sprite SHALL walk the campus to the selected or next available lesson.
+9. THE roadmap scene SHALL scale to the screen and be usable in phone browsers (D58).
 
 ### Requirement 6: Challenges
 
@@ -123,7 +131,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. WHEN the correct answer is the player's first attempt at that challenge, THE system SHALL add a 50% bonus.
 3. WHEN the player is replaying a lesson they have already passed, THE system SHALL award 25% of the normal XP.
 4. THE system SHALL derive the level from total XP on a curve where each level costs more XP than the previous one (D16).
-5. EACH level SHALL carry a title from the sequence Intern, Junior Developer, Developer, Senior Developer, Tech Lead, Staff Engineer, Principal Engineer.
+5. THERE SHALL be 35 levels. Every 5 levels carry one title, in order: Intern, Junior Developer, Developer, Senior Developer, Tech Lead, Staff Engineer, Principal Engineer (D55).
 6. WHEN an attempt raises the player's level, THE submission response SHALL say so, so the UI can celebrate it.
 
 ### Requirement 8: Mastery
@@ -156,9 +164,11 @@ The project is the author's Ironhack final project. The constraints in "Project 
 1. THE system SHALL support three reward types: badges, titles and desk items (D18).
 2. WHEN a player first meets a milestone, THE system SHALL grant its reward once and report it in the response that caused it (D19).
 3. Badges and titles SHALL be earned only through milestones. Desk items SHALL be earned through milestones or bought in the shop (Requirement 19).
-4. A player SHALL be able to equip one title and arrange their earned desk items on their profile.
-5. Rewards SHALL NOT affect grading, unlocking or XP.
-6. A desk item's enhancement level SHALL be shown on the player's desk, with a stronger visual effect at higher levels.
+4. A player SHALL be able to equip one title, and one desk item per desk slot (keyboard, monitor, mug, chair, plant, and others defined in the design) (D54).
+5. A player MAY own several desk items of the same kind; only one per slot is equipped.
+6. WHEN a player registers, THE system SHALL give them a +0 keyboard (D53).
+7. Rewards SHALL NOT affect grading, unlocking or XP.
+8. A desk item's enhancement level SHALL be shown on the player's desk, with a stronger visual effect at higher levels.
 
 ### Requirement 11: Story
 
@@ -168,7 +178,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. THE system SHALL show a chapter's story beats at defined points: chapter start, after a given lesson, and chapter end.
 2. THE story, company and characters SHALL be original, inspired by but not copied from *The Phoenix Project*.
-3. THE story SHALL be linear in the first version. Branching story paths are Future Work.
+3. THE story SHALL be defined in `docs/story.md`: the company, the struggling department, and one character each for Security, Operations and Management. The agent drafts it; the author approves it (D43).
+4. THE story SHALL be linear in the first version. Branching story paths are Future Work.
 
 ### Requirement 12: Player panel
 
@@ -176,7 +187,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. THE player panel SHALL show the roadmap, the current level and title, XP progress to the next level, the current and longest streak, reputation per department, mastery per lesson and earned rewards.
+1. THE player panel SHALL show the roadmap, the current level and title, XP progress to the next level, the current and longest streak, reputation per department, mastery per lesson, earned rewards, the desk, the Story Points balance and material counts.
 2. THE player panel SHALL offer a "continue" action that opens the next available lesson.
 3. A player SHALL be able to view and edit their own profile (display name, avatar, equipped title, desk items) and delete their own account.
 
@@ -188,7 +199,9 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. An admin SHALL be able to list, search, view, update (including role and enabled status) and delete user accounts.
 2. An admin SHALL NOT be able to delete, disable or demote their own account.
-3. THE admin panel SHALL show: total players, new sign-ups per week, active players per week, completion rate per lesson, and the 10 challenges with the lowest success rate (D23).
+3. THE admin panel SHALL show: total players, new sign-ups per week, active players per week, completion rate per lesson, the 10 challenges with the lowest success rate (D23), Story Points in circulation, enhancement attempts per day, and items destroyed (D52).
+4. An admin SHALL be able to grant Story Points or materials to a player (D50).
+5. THE system SHALL record every admin action (who, what, on which record, when) in an audit log that admins can view and that cannot be edited or deleted through the application (D51).
 
 ### Requirement 14: Admin panel — content management
 
@@ -196,9 +209,10 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. An admin SHALL be able to create, read, update and delete chapters, lessons, challenges, story beats and milestones with their rewards.
-2. THE system SHALL validate content on save: required fields, a valid correct answer for the challenge type, and unique positions within a parent.
-3. IF content that players have attempts against is removed, THEN THE system SHALL keep existing player progress, XP and rewards intact.
+1. An admin SHALL be able to create, read, update and delete chapters, lessons, challenges, story beats, milestones with their rewards, and shop items with their prices (D50).
+2. THE alchemy success-rate table SHALL be set in configuration, not editable in the admin panel (D50).
+3. THE system SHALL validate content on save: required fields, a valid correct answer for the challenge type, and unique positions within a parent.
+4. IF content that players have attempts against is removed, THEN THE system SHALL keep existing player progress, XP and rewards intact.
 
 ### Requirement 15: Blog
 
@@ -207,11 +221,13 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. THE system SHALL serve a public blog index and one page per post, without authentication.
-2. EACH post SHALL have a unique URL slug, a title, a meta description, a body, a publication date and a published or draft status.
-3. Blog pages SHALL be rendered on the server, with a unique `<title>`, a meta description and a canonical URL per page.
-4. THE system SHALL serve `sitemap.xml` listing the landing page and every published post, and a `robots.txt`.
-5. Draft posts SHALL NOT be publicly reachable.
-6. An admin SHALL be able to create, read, update and delete posts.
+2. EACH post SHALL have a unique URL slug, a title, a meta description, a Markdown body, tags, a publication date and a published or draft status (D60).
+3. THE system SHALL render post Markdown to HTML on the server and remove unsafe HTML before display.
+4. Blog posts SHALL NOT have comments.
+5. Blog pages SHALL be rendered on the server, with a unique `<title>`, a meta description and a canonical URL per page.
+6. THE system SHALL serve `sitemap.xml` listing the landing page and every published post, and a `robots.txt`.
+7. Draft posts SHALL NOT be publicly reachable.
+8. An admin SHALL be able to create, read, update and delete posts.
 
 ### Requirement 16: AI mentor (bonus)
 
@@ -232,7 +248,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 1. THE repository SHALL start the application, MySQL and a free local AI model with one documented Docker command (D11, D25).
 2. THE local demo SHALL work with no API key. Using OpenAI SHALL be an optional setting that takes the tester's own key.
 3. THE repository SHALL NOT contain any secret. All secrets SHALL come from environment variables or a git-ignored `.env` file, documented in a committed `.env.example`.
-4. THE local profile SHALL seed a documented demo admin account and demo content, and generate a random token signing key at startup if none is set.
+4. THE local profile SHALL seed a documented demo admin account, the v1 content, about 10 fake players with varied progress (D59), and generate a random token signing key at startup if none is set.
 5. THE production profile SHALL refuse to start while the demo admin password is in use or no token signing key is configured.
 
 ### Requirement 18: API quality
@@ -244,6 +260,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 1. THE API SHALL follow REST conventions: plural resource nouns, correct HTTP methods and status codes (`200`, `201` with `Location`, `204`, `400`, `401`, `403`, `404`, `409`).
 2. THE API SHALL validate input on every route that accepts input and return one consistent error body format.
 3. EVERY API route SHALL be covered by a request in a Bruno collection committed to the repository.
+4. THE game rules (XP, levels, mastery, streaks, unlocking, purchases, alchemy odds and penalties) SHALL be covered by automated JUnit tests (D57).
+5. THE authorization rules SHALL be covered by automated tests that check each role against each protected route group.
 
 ### Requirement 19: Story Points and the shop
 
@@ -267,17 +285,18 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. A player SHALL be able to attempt to raise any owned desk item one enhancement level, from +0 up to +15 (D37).
-2. EACH attempt SHALL consume Coffee Beans. The player MAY add one Lucky Commit to raise that attempt's success chance and one Rubber Duck to cancel that attempt's failure penalty (D33).
-3. THE success chance SHALL fall as the level rises, from about 95% for +1 to about 3% for +15, from a rate table defined in the design (D38).
-4. WHEN an attempt fails, THE system SHALL add one failstack, which raises the player's next attempt's success chance. WHEN an attempt succeeds, THE system SHALL reset the failstacks to zero.
-5. WHEN an attempt toward +1, +2 or +3 fails, THE item SHALL keep its level; only the materials are lost.
-6. WHEN an attempt toward +4 through +9 fails without a Rubber Duck, THE item SHALL reset to +0.
-7. WHEN an attempt toward +10 through +15 fails without a Rubber Duck, THE item SHALL be destroyed.
-8. A destroyed item SHALL be re-obtainable at +0 from the shop or a milestone.
-9. THE system SHALL roll every attempt on the server with a cryptographically secure random generator. The client SHALL only display the result (D36).
-10. Consuming the materials, rolling and applying the result SHALL happen in one transaction; concurrent attempts SHALL NOT spend the same materials twice or act on a destroyed item.
-11. IF the player lacks the required materials, or the item is already +15, THEN THE system SHALL refuse the attempt with `409 Conflict` and change nothing.
-12. THE system SHALL keep a record of every attempt: item, starting level, materials used, success chance, outcome, time.
+2. Alchemy SHALL unlock when the player passes their first lesson, and its first use SHALL be guided as a tutorial (D53).
+3. EACH attempt SHALL consume Coffee Beans. The player MAY add one Lucky Commit to raise that attempt's success chance and one Rubber Duck to cancel that attempt's failure penalty (D33).
+4. THE success chance SHALL fall as the level rises, from about 95% for +1 to about 3% for +15, from a rate table defined in the design (D38).
+5. WHEN an attempt fails, THE system SHALL add one failstack, which raises the player's next attempt's success chance. WHEN an attempt succeeds, THE system SHALL reset the failstacks to zero.
+6. WHEN an attempt toward +1, +2 or +3 fails, THE item SHALL keep its level; only the materials are lost.
+7. WHEN an attempt toward +4 through +9 fails without a Rubber Duck, THE item SHALL reset to +0.
+8. WHEN an attempt toward +10 through +15 fails without a Rubber Duck, THE item SHALL be destroyed.
+9. A destroyed item SHALL be re-obtainable at +0 from the shop or a milestone.
+10. THE system SHALL roll every attempt on the server with a cryptographically secure random generator. The client SHALL only display the result (D36).
+11. Consuming the materials, rolling and applying the result SHALL happen in one transaction; concurrent attempts SHALL NOT spend the same materials twice or act on a destroyed item.
+12. IF the player lacks the required materials, or the item is already +15, THEN THE system SHALL refuse the attempt with `409 Conflict` and change nothing.
+13. THE system SHALL keep a record of every attempt: item, starting level, materials used, success chance, outcome, time.
 
 ### Requirement 21: Leaderboards
 
@@ -289,6 +308,28 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. THE system SHALL show a Weekly XP leaderboard ranking players by XP earned since Monday 00:00 CET, resetting every week.
 3. Leaderboards SHALL show display names only, never emails or other personal data.
 4. A player SHALL be able to opt out of appearing on leaderboards; an opted-out player SHALL still see their own rank.
+5. WHEN a week closes, THE system SHALL give each of the weekly top 3 a one-off "Employee of the Week" badge (D56).
+
+### Requirement 22: Public profiles
+
+**User Story:** As a player, I want others to see my desk and achievements, so that my progress has an audience.
+
+#### Acceptance Criteria
+
+1. EACH player who has not opted out SHALL have a read-only public profile page showing display name, character, level and title, badges and the equipped desk with enhancement levels (D48).
+2. Leaderboard entries SHALL link to these profiles.
+3. Profile pages SHALL be marked `noindex` and SHALL NOT appear in `sitemap.xml`.
+4. IF a player has opted out, THEN THE system SHALL respond to their profile URL with `404 Not Found`.
+
+### Requirement 23: Privacy
+
+**User Story:** As a player, I want to know what data is kept and to be able to remove it, so that I can trust the platform.
+
+#### Acceptance Criteria
+
+1. THE system SHALL serve a public privacy page describing what personal data is stored and why (D49).
+2. WHEN a player deletes their account, THE system SHALL erase their personal data and remove them from leaderboards and public profiles.
+3. THE system SHALL NOT set tracking or advertising cookies.
 
 ## Project constraints (from the Ironhack brief)
 

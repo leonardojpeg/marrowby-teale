@@ -79,7 +79,31 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D40 | (Q24d) The currency is called **Story Points**. **No trading** between players (prevents farming with second accounts). |
 | D41 | (Q25, covered by the same "yes to all") Approved: a disabled account cannot log in and its tokens stop working; players can delete their own account; an admin cannot delete, disable or demote themselves; removing content keeps player progress, XP and rewards. |
 
+## Requirements deep-dive, round 1 ("agree to all", 2026-11)
+
+| # | Decision |
+|---|---|
+| D42 | (Q26) **v1 content:** 3 chapters (Java fundamentals, OOP, collections and streams), 4–6 lessons each, 5–8 challenges per lesson (about 100 challenges). Spring/JPA chapters later. |
+| D43 | (Q27) The agent drafts `docs/story.md` (company, the struggling department, one character per department: Security, Operations, Management); the author rewrites or approves it. |
+| D44 | (Q28) The map is a **company campus** built from Kenney's city builder pack. Each chapter is a building/department that visibly "comes back to life" as it is completed. |
+| D45 | (Q29) The player picks a **character sprite** at registration; it walks the campus to the next lesson. Cosmetic only. |
+| D46 | (Q30) **Password reset by email** is in v1. Locally, a mail catcher (Mailpit) runs in the Docker setup so testers see the emails. **No email verification** at sign-up. |
+| D47 | (Q31) **No social login** (Google/GitHub). One auth mechanism. |
+| D48 | (Q32) Each player has a **read-only public profile** (desk, level, badges), linked from the leaderboards. Opted-out players are hidden. Profile pages are `noindex`. |
+| D49 | (Q33) A **privacy page**. Account deletion erases personal data and removes the player from leaderboards. **No tracking cookies**, so no cookie banner. |
+| D50 | (Q34) Admins manage **shop items and prices**, and can **grant** Story Points or materials to a player. The alchemy success-rate table lives in **config**, not the admin panel. |
+| D51 | (Q35) An **audit log** records every admin action (who, what, when); admins can view it. |
+| D52 | (Q36) Extra admin metrics: Story Points in circulation, enhancement attempts per day, items destroyed. |
+| D53 | (Q37) New players get a **+0 keyboard**. **Alchemy unlocks after passing the first lesson** and doubles as its tutorial. |
+| D54 | (Q38) The desk has **fixed slots** (keyboard, monitor, mug, chair, plant, …), one equipped item per slot. Players can own duplicates. |
+| D55 | (Q39) **35 levels**, a new title every 5 levels; "Principal Engineer" is the last band. |
+| D56 | (Q40) The weekly top 3 each get a one-off **"Employee of the Week"** badge. |
+| D57 | (Q41) **Automated tests:** JUnit tests for the game rules (XP, mastery, streaks, alchemy odds, purchases) and security tests per role, in addition to the Bruno collection for every route. (Overrides the labs' no-test-framework habit for this project.) |
+| D58 | (Q42) **Desktop-first, usable on phone browsers**; the campus scene scales to the screen. |
+| D59 | (Q43) The local demo seeds **about 10 fake players** with varied progress. |
+| D60 | (Q44) Blog posts are **Markdown**, sanitized before display, with **tags**. **No comments.** |
+
 ## Open
 
-None. Requirements v1.1 awaits final sign-off.
+Round 2 questions (Q45+) in chat.
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
