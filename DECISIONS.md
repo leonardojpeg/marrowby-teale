@@ -2,7 +2,7 @@
 
 One authoritative record of decisions. Implementation follows this file; nothing is re-decided from memory.
 
-## Settled
+## Project and scope
 
 | # | Decision | Date |
 |---|---|---|
@@ -14,30 +14,35 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D6 | Seed content comes from the java-dojo study material. | 2026-11 |
 | D7 | (Q13) No fixed project length: it ships when the author says it ships. | 2026-11 |
 | D8 | (Q14, Q16) Local git repo for now. The GitHub repo (and GitHub Projects board) comes later; it will not be called `destiny`, name to be chosen then. | 2026-11 |
-| D9 | (Q15) The AI bonus is in scope. Provider (OpenAI key or a free local model) still to be chosen. The demo should run on a real website. | 2026-11 |
+| D9 | (Q15) The AI bonus is in scope. | 2026-11 |
 | D10 | (Q17) All player-facing content, code and docs in English. | 2026-11 |
 | D11 | (Q18) Built ready for real deployment, demoed locally. Testers must be able to clone the repo and run a fully working local demo, AI features included. | 2026-11 |
 | D12 | The player-facing UI is visually modelled on the Duolingo roadmap: a winding path of lesson nodes grouped into units, each node locked / available / completed. Ironhack's learning platform (module grid of Day 1 / Day 2 / Async columns with item cards) is what Destiny moves AWAY from, not a model. (Corrects an earlier entry that wrongly took the Ironhack layout as the model.) | 2026-11 |
 
+## Game mechanics ("yes to all" on the proposals, 2026-11)
+
+| # | Decision |
+|---|---|
+| D13 | (Q1) A lesson is passed at **80% correct**. Passing unlocks the next lesson. |
+| D14 | (Q2) Khan Academy style **mastery per lesson**, from the player's best score: **Attempted** (any attempt), **Familiar** (60%+), **Proficient** (80%+, which is also the pass mark), **Mastered** (100%, or 80%+ on two different days). No decay in v1. |
+| D15 | (Q3) **XP per correct answer by difficulty: 10 / 20 / 30.** **+50%** when correct on the first try. Replaying a lesson already passed earns **25%** of normal XP. |
+| D16 | (Q4) Level comes from total XP on an **increasing curve** (each level costs more than the last; exact numbers fixed in design). Level titles follow the story: **Intern → Junior Developer → Developer → Senior Developer → Tech Lead → Staff Engineer → Principal Engineer.** |
+| D17 | (Q5) **Daily streak** in v1: any correct answer on a calendar day keeps it alive. No streak-freeze items. |
+| D18 | (Q6) Vanity items are **badges**, **titles** and **desk items** (cosmetics on the player's profile "office desk"). They share a `Reward` parent class. No gameplay effect. |
+| D19 | (Q7) Rewards are earned **only through milestones** (e.g. finishing a chapter, mastering 5 lessons, a 7-day streak). **No currency or shop** in v1. |
+| D20 | (Q8) Workplace scenario choices change **reputation with three departments: Security, Operations, Management**, and earn XP. The best choice earns the most; no choice is simply "wrong". |
+| D21 | (Q9) **No hearts or lives.** A wrong answer only loses the first-try bonus. |
+
+## Roles, admin and AI
+
+| # | Decision |
+|---|---|
+| D22 | (Q10) Two roles: **`PLAYER`** and **`ADMIN`**. Admins also manage content. No separate author role. |
+| D23 | (Q11) Admin metrics: total players, new sign-ups per week, active players per week, completion rate per lesson, the 10 challenges with the lowest success rate. |
+| D24 | (Q12) Which AI features is decided **after the core design**. Leading candidate: an AI mentor that gives hints by reading the player's failed attempts (tool calling), without revealing the answer. |
+| D25 | (Q15b, Q19) **Secrets and clone-and-run demo:** (1) the default AI provider is a **free local model (Ollama)**, started with the app and MySQL by one Docker command, so no key is needed; OpenAI is an optional switch for anyone with their own key. (2) All secrets (AI key, DB password, token signing key) live in a git-ignored `.env`; the repo ships `.env.example`. (3) Locally the app seeds a documented demo admin and generates a random signing key at startup; in production mode it **refuses to start** with the demo password or without a real signing key. (4) If no AI model is reachable, AI features report "unavailable" and the rest of the app keeps working. A key shared with testers is an OpenAI project key with a spending limit, sent privately, never through the repo. |
+| D26 | (Q21) Seed lessons are **rewritten in the author's own words**; no Ironhack text pasted in (the repo will be public). Layout ideas may be borrowed, but no Ironhack name or logo. |
+
 ## Open
 
-Each open question gets an answer here before design starts. Proposed answers are in the chat and in the requirements draft.
-
-| # | Question | Answer |
-|---|---|---|
-| Q1 | Pass threshold to unlock the next lesson | |
-| Q2 | Mastery scale per lesson | |
-| Q3 | XP amounts (per challenge, first try, replays) | |
-| Q4 | Level curve and level titles | |
-| Q5 | Streaks in v1, and how | |
-| Q6 | Vanity item types | |
-| Q7 | How vanity items are earned (milestones vs currency) | |
-| Q8 | Scoring for workplace scenario challenges | |
-| Q9 | Hearts / lives for wrong answers | |
-| Q10 | Separate content-author role | |
-| Q11 | Admin metrics list | |
-| Q12 | Which AI features (bonus is in scope, see D9) | |
-| Q15b | AI provider: OpenAI key or a free local model | |
-| Q19 | Secrets and the clone-and-run demo: how testers get working AI without a key in git | |
-| Q20 | Closed by D12: the Duolingo-style path is the main view; no Ironhack-style board. | D12 |
-| Q21 | Seed content: rewritten in own words (repo will be public), not pasted Ironhack text | |
+None. Requirements are ready for review.
