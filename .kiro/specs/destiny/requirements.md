@@ -1,6 +1,6 @@
 # Requirements Document — Destiny
 
-> Status: **v1.0, ready for review.** Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Design and tasks start only after this document is approved.
+> Status: **v1.1, ready for final sign-off** (adds Requirements 19–21: currency and shop, alchemy, leaderboards). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Design and tasks start only after this document is approved.
 
 ## Introduction
 
@@ -32,6 +32,10 @@ The project is the author's Ironhack final project. The constraints in "Project 
 - **Reputation**: a per-department score (Security, Operations, Management) changed by workplace scenario choices.
 - **Reward**: a cosmetic vanity item: a badge, a title or a desk item.
 - **Milestone**: a condition that grants a reward when first met.
+- **Story Points**: the in-game currency, earned by learning and spent in the shop. Never bought with real money.
+- **Material**: an alchemy consumable: Coffee Beans, Lucky Commit or Rubber Duck.
+- **Enhancement level**: a desk item's level from +0 to +15, raised through alchemy.
+- **Failstack**: a bonus to the next enhancement attempt's success chance, gained on each failure and reset on success.
 
 ## Requirements
 
@@ -104,7 +108,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. THE system SHALL support these challenge types: multiple choice, predict the output, spot the bug, fill in the blank, and workplace scenario.
 2. THE system SHALL grade every answer on the server. Correct answers and explanations SHALL NOT be sent to the client before the player has submitted.
-3. WHEN a player submits an answer, THE system SHALL record the attempt and return whether it was correct, an explanation, the XP earned, and any level-up, mastery change, streak change or reward it caused.
+3. WHEN a player submits an answer, THE system SHALL record the attempt and return whether it was correct, an explanation, the XP earned, and any level-up, mastery change, streak change, reward, Story Points or materials it caused.
 4. WHEN a player chooses an option in a workplace scenario, THE system SHALL apply that option's reputation changes for Security, Operations and Management and award its XP. The best option SHALL award the most XP; no option SHALL count as simply wrong (D20).
 5. Wrong answers SHALL NOT cost lives or block play; they only lose the first-try bonus (D21).
 6. THE system SHALL NOT compile or run player-written code in the first version. Code execution is Future Work because it needs a container sandbox.
@@ -151,9 +155,10 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. THE system SHALL support three reward types: badges, titles and desk items (D18).
 2. WHEN a player first meets a milestone, THE system SHALL grant its reward once and report it in the response that caused it (D19).
-3. Rewards SHALL be earned only through milestones. THE system SHALL have no currency or shop in the first version.
+3. Badges and titles SHALL be earned only through milestones. Desk items SHALL be earned through milestones or bought in the shop (Requirement 19).
 4. A player SHALL be able to equip one title and arrange their earned desk items on their profile.
 5. Rewards SHALL NOT affect grading, unlocking or XP.
+6. A desk item's enhancement level SHALL be shown on the player's desk, with a stronger visual effect at higher levels.
 
 ### Requirement 11: Story
 
@@ -240,6 +245,51 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. THE API SHALL validate input on every route that accepts input and return one consistent error body format.
 3. EVERY API route SHALL be covered by a request in a Bruno collection committed to the repository.
 
+### Requirement 19: Story Points and the shop
+
+**User Story:** As a player, I want to earn currency by learning and spend it on alchemy materials, so that studying feeds my progress on the desk.
+
+#### Acceptance Criteria
+
+1. THE system SHALL award Story Points for passing a lesson, reaching a new mastery level, streak milestones and workplace scenarios (D32, D39).
+2. WHEN the player replays a lesson already passed, THE system SHALL award 25% of the normal Story Points and material drops, up to a daily cap reset at midnight CET.
+3. THE shop SHALL sell Coffee Beans, Lucky Commits, Rubber Ducks (at a high price) and desk items at +0, for Story Points only.
+4. IF a player lacks the Story Points for a purchase, THEN THE system SHALL refuse it with `409 Conflict` and change nothing.
+5. A purchase SHALL deduct the Story Points and add the goods in one transaction; concurrent purchases SHALL NOT spend the same Story Points twice.
+6. THE system SHALL NOT accept real money for anything, and SHALL NOT let Story Points, materials or items be cashed out.
+7. Players SHALL NOT be able to trade or give Story Points, materials or items to each other (D40).
+8. THE player's balance of Story Points and each material SHALL never go below zero.
+
+### Requirement 20: Alchemy (enhancement)
+
+**User Story:** As a player, I want to risk materials to enhance my desk items, so that a high-level item is a real achievement.
+
+#### Acceptance Criteria
+
+1. A player SHALL be able to attempt to raise any owned desk item one enhancement level, from +0 up to +15 (D37).
+2. EACH attempt SHALL consume Coffee Beans. The player MAY add one Lucky Commit to raise that attempt's success chance and one Rubber Duck to cancel that attempt's failure penalty (D33).
+3. THE success chance SHALL fall as the level rises, from about 95% for +1 to about 3% for +15, from a rate table defined in the design (D38).
+4. WHEN an attempt fails, THE system SHALL add one failstack, which raises the player's next attempt's success chance. WHEN an attempt succeeds, THE system SHALL reset the failstacks to zero.
+5. WHEN an attempt toward +1, +2 or +3 fails, THE item SHALL keep its level; only the materials are lost.
+6. WHEN an attempt toward +4 through +9 fails without a Rubber Duck, THE item SHALL reset to +0.
+7. WHEN an attempt toward +10 through +15 fails without a Rubber Duck, THE item SHALL be destroyed.
+8. A destroyed item SHALL be re-obtainable at +0 from the shop or a milestone.
+9. THE system SHALL roll every attempt on the server with a cryptographically secure random generator. The client SHALL only display the result (D36).
+10. Consuming the materials, rolling and applying the result SHALL happen in one transaction; concurrent attempts SHALL NOT spend the same materials twice or act on a destroyed item.
+11. IF the player lacks the required materials, or the item is already +15, THEN THE system SHALL refuse the attempt with `409 Conflict` and change nothing.
+12. THE system SHALL keep a record of every attempt: item, starting level, materials used, success chance, outcome, time.
+
+### Requirement 21: Leaderboards
+
+**User Story:** As a player, I want to compare myself with others, so that progress has bragging rights.
+
+#### Acceptance Criteria
+
+1. THE system SHALL show an Alchemy leaderboard ranking players by the highest enhancement level they have ever reached, ties going to whoever reached it first (D34).
+2. THE system SHALL show a Weekly XP leaderboard ranking players by XP earned since Monday 00:00 CET, resetting every week.
+3. Leaderboards SHALL show display names only, never emails or other personal data.
+4. A player SHALL be able to opt out of appearing on leaderboards; an opted-out player SHALL still see their own rank.
+
 ## Project constraints (from the Ironhack brief)
 
 1. Java and Spring Boot backend with full CRUD, including at least one GET, POST, PUT/PATCH and DELETE route.
@@ -256,6 +306,6 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 - Compiling and running player-written code (needs a container sandbox).
 - Branching story paths.
-- Currency, shop, streak freezes, mastery decay.
+- Streak freezes, mastery decay, player-to-player trading.
 - Payments, subscriptions, social features (friends, comments).
 - Native mobile apps.

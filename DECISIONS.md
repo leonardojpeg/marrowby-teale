@@ -69,12 +69,17 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D35 | Alchemy **failure rules must be harsh, BDO / Silkroad style.** The lenient first proposal (never destroy, mild drops) was rejected. Exact rules: Q24b. |
 | D36 | Every enhancement roll happens on the server with a secure random generator; spending materials and applying the result happen in one transaction that cannot double-spend. The client only displays the result. (Required for a fair leaderboard; not optional.) |
 
+## Alchemy details ("yes to all" on the proposals, 2026-11)
+
+| # | Decision |
+|---|---|
+| D37 | (Q24a) **Every desk item** can be enhanced, from **+0 to +15**. |
+| D38 | (Q24b) Failure rules: **+1 to +3** safe (a failure costs only the materials); **+4 to +9** a failure **resets the item to +0**; **+10 to +15** a failure **destroys the item**. A **Rubber Duck** cancels the reset or destruction on one attempt (expensive, rare). Success chance falls from **~95% at +1 to ~3% at +15**; the exact table lives in the design and is tunable. **Failstacks** (BDO): each failure adds to the next attempt's chance, reset on success. A destroyed item can be re-obtained at +0 from the shop or a milestone; only the enhancement progress is lost. |
+| D39 | (Q24c) **Story Points** are earned from passing lessons, mastery level-ups, streak milestones and workplace scenarios. Material drops: Coffee Beans common (lessons), Lucky Commit rare (mastery, streaks), Rubber Duck rarest (or expensive in the shop). Replays of passed lessons earn **25%**, with a **daily cap**. |
+| D40 | (Q24d) The currency is called **Story Points**. **No trading** between players (prevents farming with second accounts). |
+| D41 | (Q25, covered by the same "yes to all") Approved: a disabled account cannot log in and its tokens stop working; players can delete their own account; an admin cannot delete, disable or demote themselves; removing content keeps player progress, XP and rewards. |
+
 ## Open
 
-| # | Question | Answer |
-|---|---|---|
-| Q24a | What gets enhanced, and the level cap | |
-| Q24b | Harsh failure rules: drops, resets, item destruction | |
-| Q24c | How materials and currency are earned, and anti-farming | |
-| Q24d | Currency name, and player-to-player trading | |
+None. Requirements v1.1 awaits final sign-off.
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
