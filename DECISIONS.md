@@ -43,6 +43,15 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D25 | (Q15b, Q19) **Secrets and clone-and-run demo:** (1) the default AI provider is a **free local model (Ollama)**, started with the app and MySQL by one Docker command, so no key is needed; OpenAI is an optional switch for anyone with their own key. (2) All secrets (AI key, DB password, token signing key) live in a git-ignored `.env`; the repo ships `.env.example`. (3) Locally the app seeds a documented demo admin and generates a random signing key at startup; in production mode it **refuses to start** with the demo password or without a real signing key. (4) If no AI model is reachable, AI features report "unavailable" and the rest of the app keeps working. A key shared with testers is an OpenAI project key with a spending limit, sent privately, never through the repo. |
 | D26 | (Q21) Seed lessons are **rewritten in the author's own words**; no Ironhack text pasted in (the repo will be public). Layout ideas may be borrowed, but no Ironhack name or logo. |
 
+## Graphics
+
+| # | Decision |
+|---|---|
+| D27 | (Q22) The roadmap is an **isometric 2D scene built with Phaser** (a 2D game framework, loads Tiled maps). three.js and Babylon.js are not used: they are 3D engines and the target look is 2D isometric. Story and scenario dialogue are HTML panels over the game canvas; a plain HTML lesson list stays as a fallback. |
+| D28 | **Art sources:** Kenney isometric packs (CC0, credited in the README anyway) as the base, plus custom props, rewards and tiles produced in Blender through MCP for Blender, rendered with a fixed isometric camera rig into sprite sheets. Characters and portraits come from a pack or hand-drawing, not 3D. MCP for Blender is installed from the official repo only, with telemetry off and the add-on listening on localhost only. |
+
 ## Open
 
-None. Requirements are ready for review.
+| # | Question | Answer |
+|---|---|---|
+| Q23 | Art style: Kenney's clean flat-shaded style throughout, or a pixel-art look (FFTA-style) applied to everything? | |
