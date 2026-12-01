@@ -52,6 +52,16 @@ One authoritative record of decisions. Implementation follows this file; nothing
 
 | D29 | (Q23) **Kenney's clean, flat-shaded isometric style throughout.** No pixel-art filter. Custom Blender renders are matched to Kenney's camera angle, lighting and palette. |
 
+## Requirements review (2026-11)
+
+| # | Decision |
+|---|---|
+| D30 | Streak calendar days use **Central European Time**, implemented as the `Europe/Madrid` time zone (CET in winter, CEST in summer), so a day always ends at local midnight. |
+| D31 | **A leaderboard is in v1** (reverses the earlier "Future Work" placement). What it ranks is tied to the alchemy system, see Q24. |
+
 ## Open
 
-None. Requirements v1.0 awaits review.
+| # | Question | Answer |
+|---|---|---|
+| Q24 | Alchemy / enhancement system (Silkroad Online, BDO, Mu Online style) and the leaderboard tied to it: proposals in chat | |
+| Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |

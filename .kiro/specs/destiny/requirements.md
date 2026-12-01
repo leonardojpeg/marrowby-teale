@@ -141,7 +141,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 1. WHEN a player gives at least one correct answer on a calendar day, THE system SHALL count that day toward their streak (D17).
 2. IF a full calendar day passes with no correct answer, THEN THE streak SHALL reset to zero.
 3. THE system SHALL keep the player's longest streak as well as the current one.
-4. Calendar days SHALL be computed in a single, documented time zone.
+4. Calendar days SHALL be computed in Central European Time (`Europe/Madrid`, observing summer time), ending at local midnight (D30).
 
 ### Requirement 10: Rewards (vanity items)
 
@@ -257,5 +257,5 @@ The project is the author's Ironhack final project. The constraints in "Project 
 - Compiling and running player-written code (needs a container sandbox).
 - Branching story paths.
 - Currency, shop, streak freezes, mastery decay.
-- Payments, subscriptions, social features (friends, comments, leaderboards).
+- Payments, subscriptions, social features (friends, comments).
 - Native mobile apps.
