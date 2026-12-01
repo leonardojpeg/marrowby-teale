@@ -223,10 +223,37 @@ Numbering: Dn = Qn + 16.
 | D152 | (Q137) English only; no translation system in v1. |
 | D153 | (Author's new feature request) **Community challenges, LeetCode style:** players can add code challenges and are rewarded with points. Details: Q138+. |
 
+## Community challenges and accounts/legal, round 5 ("yes to all", 2026-11)
+
+| # | Decision |
+|---|---|
+| D154 | (Q138) Community challenges are gradable types only; workplace scenarios stay official. |
+| D155 | (Q139) Submitting unlocks at level 10. |
+| D156 | (Q140) A separate Community library (filters by topic and difficulty), outside the roadmap and story; no effect on unlocking or mastery. Admins can promote one into the syllabus. |
+| D157 | (Q141) Admin review queue: approve, reject with reason, or request changes. Edits to approved challenges are re-reviewed; the old version stays live meanwhile. |
+| D158 | (Q142) Author rewards: 200 Story Points on approval; ~2 Story Points royalty per unique solver, capped per challenge per day; Contributor badges at 1 / 5 / 25 approved. Nothing for solving your own. |
+| D159 | (Q143) Solvers earn normal XP (counts toward Weekly XP) and 50% Story Points. |
+| D160 | (Q144) Max 3 pending submissions per player. Royalties only from solvers with accounts at least 7 days old and level 5+. |
+| D161 | (Q145) Thumbs up/down after solving, with a "% liked" score; admins can unpublish. |
+| D162 | (Q146) Author username shown; "Former player" after account deletion. |
+| D163 | (Q147) Authors confirm original work and license it under CC BY-SA 4.0. |
+| D164 | (Q148) Plain text and code only; no links or images; sanitized. |
+| D165 | (Q149) AI pre-check of community submissions added to the AI-bonus candidate list (final pick in design). |
+| D166 | (Q150) Admin metrics add community submissions pending / approved / rejected per week. |
+| D167 | (Q151) Minimum age 14 (Spain's age of digital consent), confirmed at registration. |
+| D168 | (Q152) A terms-of-use page next to the privacy page. |
+| D169 | (Q153) Players can download their own data as JSON. |
+| D170 | (Q154) Account settings: change email (with password), change password, log out everywhere. |
+| D171 | (Q155) Friendly 404 / 500 pages in the site's style. |
+| D172 | (Q156) One public health-check endpoint; nothing else internal exposed. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
 | Q116 | Reference clip (YouTube link) for the Silkroad fusing / BDO enhancing feel | Goes into Requirement 28 |
-| Q138+ | Community challenges and account/legal round | In chat |
+| Q157 | Level title vs earned title: which one shows next to the username? | Found in the consistency pass |
+| Q158 | What counts toward the streak and daily goal (scenario answers, community solves)? | Found in the consistency pass |
+| Q159 | Do community challenges answered wrongly enter the review pool? | Found in the consistency pass |
+| Q160 | Do community-challenge drops include materials? | Found in the consistency pass |
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |

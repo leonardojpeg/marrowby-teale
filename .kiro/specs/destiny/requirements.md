@@ -1,6 +1,6 @@
 # Requirements Document — Destiny
 
-> Status: **v1.6, in review** (deep-dive rounds 1–4 applied; community challenges pending). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Criteria marked are the agent's proposals awaiting the author's confirmation. Design and tasks start only after this document is approved.
+> Status: **v1.7, in review** (deep-dive rounds 1–5 applied, consistency pass done). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Design and tasks start only after this document is approved.
 
 ## Introduction
 
@@ -8,7 +8,7 @@ Destiny is a gamified web platform for learning and practising Java, in the styl
 
 The syllabus is wrapped in an original workplace story inspired by *The Phoenix Project*. The player is a new hire brought in to get a struggling department back on track. Most challenges are about code, but some reflect the non-code side of the job: office politics, deadlines and security reviews.
 
-The first syllabus is seeded from the author's own Java Backend bootcamp study material, rewritten in his own words (D6, D26).
+The first syllabus is based on the author's own Java Backend bootcamp study material, written in original wording (drafted by agents, reviewed by the author) with no course text copied (D6, D26, D140). Players can also contribute challenges to a community library (D153).
 
 The project is the author's Ironhack final project. The constraints in "Project constraints" come from the course brief (`docs/ironhack-brief.md`) and are not negotiable.
 
@@ -86,8 +86,9 @@ The project is the author's Ironhack final project. The constraints in "Project 
 14. Locally, password-reset emails SHALL be delivered to a mail catcher (Mailpit) started with the rest of the demo.
 15. THE system SHALL NOT require email verification at sign-up, and SHALL NOT offer social login (D46, D47).
 16. THE system SHALL offer 6–8 character sprites to choose from (D142).
-17. IF a username contains a word on the offensive-words blocklist, THEN THE system SHALL reject it with `400 Bad Request` (D146).
-18. A user SHALL be able to stay logged in on several devices at once; a login SHALL last up to 7 days of inactivity (D148).
+17. AT registration, THE visitor SHALL confirm they are at least 14 years old and accept the terms of use; IF they do not, THEN THE system SHALL refuse the registration (D167, D168).
+18. IF a username contains a word on the offensive-words blocklist, THEN THE system SHALL reject it with `400 Bad Request` (D146).
+19. A user SHALL be able to stay logged in on several devices at once; a login SHALL last up to 7 days of inactivity (D148).
 
 ### Requirement 3: Roles and authorization
 
@@ -98,8 +99,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 1. THE system SHALL have exactly two roles: `PLAYER` and `ADMIN` (D22).
 2. WHEN a request to a protected API route arrives without a valid Bearer token, THE system SHALL return `401 Unauthorized`.
 3. WHEN an authenticated user calls a route their role does not allow, THE system SHALL return `403 Forbidden`.
-4. A Player SHALL only read and change their own profile, progress, attempts, inventory and rewards.
-5. Public routes SHALL stay reachable without a token: landing page and its sample challenge, blog and its RSS feed, public concept pages, `sitemap.xml`, `robots.txt`, privacy page, public profiles, registration, login and password reset.
+4. A Player SHALL only change their own profile, progress, attempts, inventory, rewards and community submissions. A Player SHALL see other players' data only through public profiles, leaderboards, the announcement feed and the Community library.
+5. Public routes SHALL stay reachable without a token: landing page and its sample challenge, blog and its RSS feed, public concept pages, `sitemap.xml`, `robots.txt`, privacy page, terms-of-use page, public profiles, registration, login, password reset, error pages and the health check.
 6. Leaderboards SHALL require login.
 
 ### Requirement 4: Syllabus structure
@@ -133,7 +134,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 7. WHEN a new player opens the roadmap, THE system SHALL show only the first lesson of the first chapter as available, plus the test-out option for every chapter (Requirement 26).
 8. WHEN a player finishes a lesson run with a run score of at least 80%, THE system SHALL mark the lesson passed and unlock the next lesson (D13).
 9. WHEN a player passes a chapter's Performance Review, THE system SHALL unlock the first lesson of the next chapter (D67).
-10. IF a player requests a challenge in a locked lesson, THEN THE system SHALL refuse it with `403 Forbidden`.
+10. IF a player requests a challenge in a locked lesson, THEN THE system SHALL refuse it with `403 Forbidden`. The one exception is a chapter's Performance Review taken as a test-out (Requirement 26).
 11. Players SHALL be able to replay any lesson they have passed.
 
 ### Requirement 6: Challenges
@@ -200,7 +201,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. THE system SHALL support three reward types: badges, titles and desk items (D18).
 2. WHEN a player first meets a milestone, THE system SHALL grant its reward once and report it in the response that caused it.
-3. Badges and titles SHALL be earned only through milestones. Desk items SHALL be earned through milestones or bought in the shop (Requirement 19).
+3. Badges and titles SHALL only be earned through play (milestones, reputation thresholds, the weekly leaderboard, community contributions), never bought. Desk items SHALL be earned through milestones and title bands, or bought in the shop (Requirement 19).
 4. A player SHALL be able to equip one title, and one desk item per desk slot (keyboard, monitor, mug, chair, plant, and others defined in the design) (D54).
 5. A player MAY own several desk items of the same kind; only one per slot is equipped.
 6. WHEN a player registers, THE system SHALL give them a +0 keyboard (D53).
@@ -236,6 +237,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. THE player panel SHALL offer a "continue" action that resumes an unfinished run or opens the next available lesson.
 3. A player SHALL be able to edit their own profile: username (same rules as registration), character sprite, equipped title, equipped desk items, and leaderboard opt-out.
 4. A player SHALL be able to delete their own account (Requirement 23).
+5. A user SHALL be able to change their email (confirming with their password), change their password, and log out of all devices at once (D170).
 
 ### Requirement 13: Admin panel — users, metrics and audit
 
@@ -246,7 +248,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 1. An admin SHALL be able to list, search, view, update (including role and enabled status) and delete user accounts.
 2. An admin SHALL NOT be able to delete, disable or demote their own account.
 3. An admin SHALL be able to view a player's progress read-only, and SHALL NOT be able to reset it (D120).
-4. THE admin panel SHALL show, over the last 12 weeks and without export (D121): total players, new sign-ups per week, active players per week, completion rate per lesson, the 10 challenges with the lowest success rate (D23), Story Points in circulation, enhancement attempts per day, and items destroyed (D52).
+4. THE admin panel SHALL show, over the last 12 weeks and without export (D121): total players, new sign-ups per week, active players per week, completion rate per lesson, the 10 challenges with the lowest success rate (D23), Story Points in circulation, enhancement attempts per day, items destroyed (D52), and community submissions pending, approved and rejected per week (D166).
 5. An admin SHALL be able to grant Story Points or materials to a player (D50).
 6. THE system SHALL record every admin action (who, what, on which record, when) in an audit log that admins can view and that cannot be edited or deleted through the application (D51).
 7. Admin accounts SHALL NOT appear on leaderboards or have public profiles (D82).
@@ -277,7 +279,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. EACH post SHALL have a unique URL slug, a title, a meta description, a Markdown body, tags, a publication date and a published or draft status (D60).
 3. THE system SHALL render post Markdown to HTML on the server and remove unsafe HTML before display.
 4. Blog pages SHALL be rendered on the server, with a unique `<title>`, a meta description and a canonical URL per page.
-5. THE system SHALL serve `sitemap.xml` listing the landing page and every published post, and a `robots.txt`.
+5. THE system SHALL serve `sitemap.xml` listing the landing page, every published post and every concept page (Requirement 33), and a `robots.txt`.
 6. Draft posts SHALL NOT be publicly reachable.
 7. An admin SHALL be able to create, read, update and delete posts.
 8. Blog posts SHALL NOT have comments.
@@ -292,7 +294,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. THE mentor SHALL be a character from the story (a senior engineer at the company), not a generic assistant (D71).
-2. THE specific AI features beyond hints SHALL be chosen in the design phase, after the core is designed (D24).
+2. THE specific AI features beyond hints SHALL be chosen in the design phase, after the core is designed (D24). Candidates: mentor hints from the player's wrong attempts; AI grading of "explain this code" answers; an AI pre-check that flags likely errors or duplicates in community submissions before admin review (D165).
 3. AI features SHALL NOT reveal a challenge's correct answer before the player has submitted it. To guarantee this, THE mentor SHALL NOT receive the answer key: only the concept, the question and the player's wrong attempts (D149).
 4. EACH player SHALL be limited to 20 mentor messages per calendar day (CET) (D83).
 5. Mentor conversations SHALL be kept per lesson and deleted after 7 days or when the account is deleted (D84).
@@ -320,9 +322,11 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. THE API SHALL follow REST conventions: plural resource nouns, correct HTTP methods and status codes (`200`, `201` with `Location`, `204`, `400`, `401`, `403`, `404`, `409`, `429`).
 2. THE API SHALL validate input on every route that accepts input and return one consistent error body format.
-3. EVERY API route SHALL be covered by a request in a Bruno collection committed to the repository.
-4. THE game rules (XP, levels, mastery, streaks, unlocking, testing out, purchases, alchemy odds and penalties) SHALL be covered by automated JUnit tests (D57).
-5. THE authorization rules SHALL be covered by automated tests that check each role against each protected route group.
+3. Web pages SHALL show friendly 404 and 500 error pages in the site's style, without stack traces or internal details (D171).
+4. THE system SHALL expose one public health-check endpoint reporting only whether the application is up. No other internal monitoring endpoints SHALL be publicly reachable (D172).
+5. EVERY API route SHALL be covered by a request in a Bruno collection committed to the repository.
+6. THE game rules (XP, levels, mastery, streaks, unlocking, testing out, purchases, alchemy odds and penalties) SHALL be covered by automated JUnit tests (D57).
+7. THE authorization rules SHALL be covered by automated tests that check each role against each protected route group.
 
 ### Requirement 19: Story Points and the shop
 
@@ -330,17 +334,18 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. THE system SHALL award Story Points for passing a lesson, reaching a new mastery level, streak milestones, workplace scenarios and review sessions (D32, D39, D66).
-2. WHEN the player replays a lesson already passed, THE system SHALL award 25% of the normal Story Points and material drops, up to a daily cap reset at midnight CET.
-3. THE shop SHALL sell Coffee Beans, Lucky Commits, Rubber Ducks (at a high price) and desk items at +0, for Story Points only, from a fixed catalog (D76).
-4. IF a player lacks the Story Points for a purchase, THEN THE system SHALL refuse it with `409 Conflict` and change nothing.
-5. A purchase SHALL deduct the Story Points and add the goods in one transaction; concurrent purchases SHALL NOT spend the same Story Points twice.
-6. THE system SHALL NOT accept real money for anything, and SHALL NOT let Story Points, materials or items be cashed out.
-7. Players SHALL NOT be able to trade or give Story Points, materials or items to each other (D40), nor sell items back to the shop (D77).
-8. THE player's balance of Story Points and each material SHALL never go below zero.
-9. A new player SHALL start with 100 Story Points (D112).
-10. THE system SHALL NOT award anything for simply logging in (D111).
-11. Prices and rewards SHALL be tuned so that one passed lesson pays for about 3 enhancement attempts at +5, and one Rubber Duck costs about a week of steady play (D136).
+1. THE system SHALL award Story Points for: passing a lesson, reaching a new mastery level, streak milestones, workplace scenarios, review sessions (D32, D39, D66), each level reached (Requirement 7), reaching the daily goal (Requirement 30), and community contributions and solves (Requirement 34).
+2. THE system SHALL award material drops: Coffee Beans commonly from lessons; Lucky Commits rarely, from mastery level-ups and streak milestones; Rubber Ducks most rarely. Drop rates SHALL be set in configuration (D39).
+3. WHEN the player replays a lesson already passed, THE system SHALL award 25% of the normal Story Points and material drops, up to a daily cap reset at midnight CET.
+4. THE shop SHALL sell Coffee Beans, Lucky Commits, Rubber Ducks (at a high price) and desk items at +0, for Story Points only, from a fixed catalog (D76).
+5. IF a player lacks the Story Points for a purchase, THEN THE system SHALL refuse it with `409 Conflict` and change nothing.
+6. A purchase SHALL deduct the Story Points and add the goods in one transaction; concurrent purchases SHALL NOT spend the same Story Points twice.
+7. THE system SHALL NOT accept real money for anything, and SHALL NOT let Story Points, materials or items be cashed out.
+8. Players SHALL NOT be able to trade or give Story Points, materials or items to each other (D40), nor sell items back to the shop (D77).
+9. THE player's balance of Story Points and each material SHALL never go below zero.
+10. A new player SHALL start with 100 Story Points (D112).
+11. THE system SHALL NOT award anything for simply logging in (D111).
+12. Prices and rewards SHALL be tuned so that one passed lesson pays for about 3 enhancement attempts at +5, and one Rubber Duck costs about a week of steady play (D136).
 
 ### Requirement 20: Alchemy (enhancement)
 
@@ -373,7 +378,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. THE system SHALL show an Alchemy leaderboard ranking players by the highest enhancement level among the desk items they **currently own**, ties going to whoever reached that level first. A destroyed item no longer counts (D72, revises D34).
-2. THE system SHALL show a Weekly XP leaderboard ranking players by XP earned since Monday 00:00 CET, resetting every week.
+2. THE system SHALL show a Weekly XP leaderboard ranking players by XP earned since Monday 00:00 CET, resetting every week; ties go to whoever reached that XP first.
 3. Leaderboards SHALL show usernames only, never emails or other personal data.
 4. EACH leaderboard SHALL show the top 50 plus the viewing player's own rank; the announcement feed SHALL keep the last 50 entries (D138).
 5. A player SHALL be able to opt out of appearing on leaderboards; an opted-out player SHALL still see their own rank.
@@ -399,9 +404,11 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. THE system SHALL serve a public privacy page describing what personal data is stored and why (D49).
-2. WHEN a player deletes their account, THE system SHALL erase their email, username and profile, remove them from leaderboards and public profiles, and delete their mentor conversations (D81).
-3. THE player's attempts SHALL be kept as anonymous records, so lesson metrics do not change retroactively (D81).
-4. THE system SHALL NOT set tracking or advertising cookies, and SHALL NOT use third-party analytics (D151).
+2. THE system SHALL serve a public terms-of-use page covering acceptable use, the community content license and submission rules (D168).
+3. A player SHALL be able to download all of their own data as a JSON file (D169).
+4. WHEN a player deletes their account, or an admin deletes it, THE system SHALL erase their email, username and profile, remove them from leaderboards and public profiles, show them as "Former player" in past announcements and on their community challenges, and delete their mentor conversations (D81, D162).
+5. THE player's attempts SHALL be kept as anonymous records, so lesson metrics do not change retroactively (D81).
+6. THE system SHALL NOT set tracking or advertising cookies, and SHALL NOT use third-party analytics (D151).
 
 ### Requirement 24: Lesson runs
 
@@ -440,7 +447,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. FROM the first login, a player SHALL be able to take any chapter's Performance Review as a test-out, even when the chapter is locked (D68).
 3. A test-out SHALL pass at a run score of **90%**, stricter than the normal 80%.
 4. WHEN a player passes a test-out, THE system SHALL mark that chapter and every earlier chapter as passed, and unlock the first lesson of the next chapter.
-5. Lessons passed by testing out SHALL get mastery Familiar, and SHALL NOT award XP or Story Points of their own; only the Performance Review run itself awards its normal XP.
+5. Lessons passed by testing out SHALL get mastery Familiar, and SHALL NOT award XP or Story Points of their own; only the Performance Review run itself awards its normal XP. Lessons the player had already passed SHALL keep their existing mastery.
 6. A player SHALL be able to attempt each chapter's test-out at most once every 24 hours, so it cannot be brute-forced.
 7. Skipped lessons SHALL stay replayable like any passed lesson.
 
@@ -530,7 +537,23 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. Players SHALL be able to submit challenges, and SHALL be rewarded with points for contributing (D153).
-2. **[OPEN Q138–Q150]** Remaining criteria (eligible types, unlock level, review flow, rewards, anti-abuse, voting, attribution, licensing, content safety) follow the answers to the community round.
+2. Community challenges SHALL be of the gradable types only: multiple choice, predict the output, spot the bug, fill in the blank, order the lines (D154).
+3. Submitting SHALL unlock at level 10 (D155).
+4. Approved community challenges SHALL live in a separate Community library, filterable by topic and difficulty, outside the roadmap and story. They SHALL NOT affect unlocking or mastery (D156).
+5. An admin SHALL be able to promote a community challenge into the official syllabus (D156).
+6. EVERY submission SHALL go to an admin review queue, where an admin approves it, rejects it with a reason, or requests changes. Only approved challenges SHALL be visible to other players (D157).
+7. WHEN an author edits an approved challenge, THE new version SHALL go to review, and the approved version SHALL stay live until the new one is approved (D157).
+8. WHEN a submission is approved, THE author SHALL receive 200 Story Points (D158).
+9. WHEN an eligible player solves a community challenge for the first time, THE author SHALL receive a royalty of about 2 Story Points, capped per challenge per day (D158). A solver is eligible when their account is at least 7 days old and level 5 or higher (D160).
+10. Authors SHALL earn nothing from solving their own challenges (D158).
+11. Authors SHALL earn "Contributor" badges at 1, 5 and 25 approved challenges (D158).
+12. Solvers SHALL earn normal XP, counted toward the Weekly XP leaderboard, and Story Points at 50% of the normal rate (D159).
+13. A player SHALL have at most 3 submissions pending review at a time (D160).
+14. AFTER solving a community challenge, a player SHALL be able to vote it up or down once; THE challenge SHALL show its "% liked" score. An admin SHALL be able to unpublish a community challenge (D161).
+15. EACH community challenge SHALL show its author's username, or "Former player" if the author's account was deleted (D162).
+16. WHEN submitting, THE author SHALL confirm the challenge is their own work and license it to Destiny under CC BY-SA 4.0 (D163).
+17. Community challenges SHALL contain only plain text and code: no links, no images. All content SHALL be sanitized before display (D164).
+18. Problem reports (Requirement 24) SHALL work on community challenges too.
 
 ## Project constraints (from the Ironhack brief)
 
@@ -541,7 +564,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 5. GitHub repository (created later, D8), multiple commits per day, feature-branch workflow.
 6. UML class diagram made before building, included in the README and approved by the teaching staff.
 7. Tasks created up front in a project management tool.
-8. README sections: Description, Class Diagram, Setup, Technologies Used, Controllers and Routes structure, Extra links, Future Work, Resources, Team members, plus license and badges. The license is MIT for the author's code and content; Kenney assets keep CC0 and are credited (D89).
+8. README sections: Description, Class Diagram, Setup, Technologies Used, Controllers and Routes structure, Extra links, Future Work, Resources, Team members, plus license and badges. The license is MIT for the author's code and content; Kenney assets keep CC0 and are credited (D89); community submissions are CC BY-SA 4.0 (D163).
 9. A 5-minute presentation (7–11 slides) committed to the repository.
 
 ## Chosen stack (author decisions)
