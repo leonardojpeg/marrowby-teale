@@ -16,6 +16,8 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D8 | (Q14, Q16) Local git repo for now. The GitHub repo (and GitHub Projects board) comes later; it will not be called `destiny`, name to be chosen then. | 2026-11 |
 | D9 | (Q15) The AI bonus is in scope. Provider (OpenAI key or a free local model) still to be chosen. The demo should run on a real website. | 2026-11 |
 | D10 | (Q17) All player-facing content, code and docs in English. | 2026-11 |
+| D11 | (Q18) Built ready for real deployment, demoed locally. Testers must be able to clone the repo and run a fully working local demo, AI features included. | 2026-11 |
+| D12 | The player-facing UI takes Ironhack's learning platform as its model: module (week) view with Day 1 / Day 2 / Async columns, typed item cards (Lesson, Self guided CFU, Exercises, Advanced Exercises, mandatory Lab) with completion ticks, previous/next module, search, and an "Ask the AI Tutor" button. Gamification sits on top. | 2026-11 |
 
 ## Open
 
@@ -36,4 +38,6 @@ Each open question gets an answer here before design starts. Proposed answers ar
 | Q11 | Admin metrics list | |
 | Q12 | Which AI features (bonus is in scope, see D9) | |
 | Q15b | AI provider: OpenAI key or a free local model | |
-| Q18 | "Real website" for the demo: publicly hosted on the internet, or the full site running on this laptop? | |
+| Q19 | Secrets and the clone-and-run demo: how testers get working AI without a key in git | |
+| Q20 | Main logged-in view: Duolingo-style path of modules, Ironhack-style day board inside each module? | |
+| Q21 | Seed content: rewritten in own words (repo will be public), not pasted Ironhack text | |
