@@ -59,9 +59,22 @@ One authoritative record of decisions. Implementation follows this file; nothing
 | D30 | Streak calendar days use **Central European Time**, implemented as the `Europe/Madrid` time zone (CET in winter, CEST in summer), so a day always ends at local midnight. |
 | D31 | **A leaderboard is in v1** (reverses the earlier "Future Work" placement). What it ranks is tied to the alchemy system, see Q24. |
 
+## Alchemy and economy (2026-11)
+
+| # | Decision |
+|---|---|
+| D32 | **Revises D19.** There is an **in-game shop that sells alchemy materials for an in-game currency**. The currency is earned in the game only. **Real money is never involved**: nothing is bought with money, and nothing can be cashed out. |
+| D33 | Alchemy materials are office-themed: **Coffee Beans** (basic enhancement material), **Lucky Commit** (raises one attempt's success chance, like Silkroad's lucky powder), **Rubber Duck** (protects the item from the failure penalty on one attempt, like BDO's Cron stones). |
+| D34 | **Two leaderboards:** *Alchemy* (highest enhancement level reached, ties to whoever reached it first) and *Weekly XP* (resets Monday 00:00 CET). Display names only, never emails; players can opt out of appearing. |
+| D35 | Alchemy **failure rules must be harsh, BDO / Silkroad style.** The lenient first proposal (never destroy, mild drops) was rejected. Exact rules: Q24b. |
+| D36 | Every enhancement roll happens on the server with a secure random generator; spending materials and applying the result happen in one transaction that cannot double-spend. The client only displays the result. (Required for a fair leaderboard; not optional.) |
+
 ## Open
 
 | # | Question | Answer |
 |---|---|---|
-| Q24 | Alchemy / enhancement system (Silkroad Online, BDO, Mu Online style) and the leaderboard tied to it: proposals in chat | |
+| Q24a | What gets enhanced, and the level cap | |
+| Q24b | Harsh failure rules: drops, resets, item destruction | |
+| Q24c | How materials and currency are earned, and anti-farming | |
+| Q24d | Currency name, and player-to-player trading | |
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
