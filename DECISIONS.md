@@ -284,6 +284,8 @@ Numbering: Dn = Qn + 16.
 
 | D188 | (Story S3) Characters: **Ruth Adeyemi** (mentor, the AI tutor's persona), **Sunniva Brekke** (Security), **Barty Nwosu** (Operations), **Gavin Thorne-Ellery** (Management). |
 
+| D189 | (Story S4) **Ruth is a woman in her late fifties** who has been at Marrowby & Teale since the catalogue days; calm, dry voice. Only the player is genderless (D129). |
+
 ## Open
 
 | # | Question | Notes |
