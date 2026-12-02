@@ -306,6 +306,8 @@ Numbering: Dn = Qn + 16.
 
 | D199 | (Story S14) **One visible repair per lesson passed**, full restored look at the Performance Review. Repairs are prop layers added or removed on the same building (Kenney pieces plus Blender props), not separate full drawings. |
 
+| D200 | (Story S15) **Performance Review scenarios ask for the player's recommendation**, not a decision, because the story is linear (Req 11.4). The advice moves reputation; the end beat shows the decision the characters actually made. C2-B4's alternative lines follow Operations reputation only and never refer to the specific advice given. |
+
 ## Open
 
 | # | Question | Notes |
