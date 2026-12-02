@@ -23,6 +23,8 @@ This outline lists every v1 lesson: 3 chapters of 5–6 lessons each, plus a clo
 
 **Source pointers** name a file in `C:\Users\leonacue\java-dojo` and the section anchor inside it, for example `coursework.html#w1d2` (Week 1, Day 2). Pointers show where the topic appears; no wording is taken from those files (D26). Where the source covers a topic only lightly, the pointer says so.
 
+**Buildings** change a step with each lesson passed and are fully restored by the Performance Review (Req 5.3); the stages are listed in `docs/story.md` under "Restoration stages".
+
 **Scenario premises** are one-line situations for the challenge writer, tied to the chapter's story arc. Departments in brackets are the ones whose reputation the options are expected to move.
 
 ## Totals
@@ -34,7 +36,7 @@ This outline lists every v1 lesson: 3 chapters of 5–6 lessons each, plus a clo
 | 3. Collections and streams | Head Office | 5 | 32 | 8 | 40 |
 | **All** | | **17** | **107** | **24** | **131** |
 
-The lesson challenges come to about 100, as D42 expects; the Performance Reviews add their own challenges on top (see open question 2).
+The lesson challenges come to about 100, as D42 expects. In this proposal the Performance Reviews add 24 challenges of their own; open question 2 sets that against the wording of Req 26.1.
 
 ## Chapter 1: Java fundamentals (the Annex)
 
@@ -149,7 +151,7 @@ The lesson challenges come to about 100, as D42 expects; the Performance Reviews
 
 ### 2.2 Encapsulation and static members
 
-- **Concept.** Encapsulation keeps fields `private` and lets other code reach them only through methods that can check what comes in, such as a setter that rejects a negative price. Access modifiers set who can see a member: `private` (the class), package-private (no keyword, the package), `protected` (package and subclasses) and `public` (everyone). `static` fields and methods belong to the class, shared by every object; a static method cannot use instance fields directly. `final` stops a variable from being reassigned.
+- **Concept.** Encapsulation keeps fields `private` and lets other code reach them only through methods that can check what comes in, such as a setter that rejects a negative price. Access modifiers set who can see a member: `private` (the class), package-private (no keyword, the package), `protected` (package and subclasses) and `public` (everyone). Marking a field `static` gives the class one copy instead of one per object: a count of orders created can live on `Order` itself, and every order sees the same number. A `static` method runs without any object, so it has no `this` and can only reach an instance field through an object it is handed. `final` stops a variable from being reassigned.
 - **Objectives.**
   - Make fields private and add getters and validating setters.
   - Pick the narrowest access modifier that works.
@@ -176,7 +178,7 @@ The lesson challenges come to about 100, as D42 expects; the Performance Reviews
 
 ### 2.4 Polymorphism and abstract classes
 
-- **Concept.** A variable of a parent type can hold any subclass object. The declared type decides which methods can be called; the object's actual type decides which version runs, at run time. `instanceof` checks the actual type, and a cast (or a pattern such as `if (p instanceof GiftCard g)`) gives access to subclass methods. An `abstract` class cannot be instantiated and may declare abstract methods that every concrete subclass must implement.
+- **Concept.** A variable of a parent type can hold any subclass object. The declared type decides which methods can be called; the object's actual type decides which version runs, at run time. `instanceof` checks the actual type, and a cast (or a pattern such as `if (p instanceof GiftCard g)`) gives access to subclass methods. Some parents only make sense as a starting point: the shop sells lamps, pans and gift cards, never a plain "product". Marking `Product` as `abstract` makes `new Product()` a compile error, and an `abstract` method (a signature with no body) is a promise the compiler holds each concrete subclass to.
 - **Objectives.**
   - Predict which overridden method runs through a parent-type reference.
   - Tell a compile error (method not on the declared type) from a run-time result.
@@ -189,14 +191,14 @@ The lesson challenges come to about 100, as D42 expects; the Performance Reviews
 
 ### 2.5 Interfaces and enums
 
-- **Concept.** An interface is a contract: a set of methods a class promises to provide. A class can implement several interfaces but extend only one class. Interface methods are public; a `default` method supplies a shared body. Use an interface for a capability that unrelated classes share, an abstract class for shared state and code in one family. An `enum` is a fixed set of named constants; it can have fields, a constructor and methods, works in `switch`, and `values()` lists all its constants.
+- **Concept.** An interface says what a class can do without saying how: a `PaymentProvider` interface might list `charge` and `refund`, and each provider class writes its own versions. A class may implement any number of interfaces while still extending at most one class. An interface method without a body is implicitly `public` and `abstract`. A `default` method adds a body that implementing classes inherit, and since Java 9 a `private` method with a body can hold helper code for those defaults. A private method therefore always needs a body: no implementing class could see it to supply one. To choose between the two, ask whether the types share data. If they share fields and set-up code, an abstract class can hold them; if they only share an ability, an interface lets types from different families sign up to it. An `enum` names every allowed value of a type, such as `OrderStatus.PAID` and `OrderStatus.SHIPPED`. Each constant is an object, so an enum can carry data per constant (a display label, say) and define methods; a `switch` can branch on it, and `values()` returns the constants in the order they are declared.
 - **Objectives.**
   - Define an interface and implement it in two classes.
   - Choose between an interface and an abstract class for a design.
   - Write an enum with a field and a method, and use it in a `switch`.
   - Spot illegal interface code, such as a private abstract method.
 - **Challenge mix (7).** MC 2, PO 1, SB 1, FB 1, OL 1, WS 1.
-- **Workplace scenario.** Gavin has signed with a new payment provider without asking anyone and promised go-live next week. [Management, Operations, Security]
+- **Workplace scenario.** The Depot is adding a second courier. Barty wants both couriers handled the same way, Sunniva asks where each courier's access key will be kept, and Gavin has already told the new courier "Monday". [Operations, Security, Management]
 - **Difficulty.** 1: 2, 2: 3, 3: 2.
 - **Story.** Followed by beat C2-B3 (PayPlume).
 - **Source.** `coursework.html#w3d1` (interfaces, abstract classes, the comparison table, enums), `coursework.html#w3d1-cfu` (interface debug exercise, enum with behaviour), `coursework.html#w3-async-lab`.
@@ -219,7 +221,7 @@ The lesson challenges come to about 100, as D42 expects; the Performance Reviews
 - **Concept.** Mixes all six lessons: classes and objects, encapsulation and static, inheritance, polymorphism and abstract classes, interfaces and enums, exceptions. Passing at 80% in order, or 90% as a test-out, restores the Depot and unlocks chapter 3.
 - **Objectives.** Read and reason about a small hierarchy that uses an interface, an abstract class, an enum and a custom exception together.
 - **Challenge mix (8).** MC 1, PO 2, SB 2, FB 1, OL 1, WS 1. At least one gradable challenge per lesson topic.
-- **Workplace scenario.** The payment switch-over is ready on Friday afternoon; Gavin wants it done now, Barty says Thursday or never. [Operations, Management, Security]
+- **Workplace scenario.** The PayPlume switch-over is ready at 4 p.m. on a Friday. Gavin wants it live before the weekend; Barty wants to wait until the following Thursday evening, when his whole team is in. Gavin asks for your recommendation before he decides. The options are advice, not the outcome: the decision is made in beat C2-B4. [Operations, Management, Security]
 - **Difficulty.** 1: 2, 2: 3, 3: 3.
 - **Story.** Followed by beat C2-B4 (chapter end).
 - **Source.** As lessons 2.1–2.6.
@@ -291,7 +293,7 @@ The lesson challenges come to about 100, as D42 expects; the Performance Reviews
   - Group and count with `Collectors.groupingBy`.
   - Handle an `Optional` result without a `NullPointerException`.
 - **Challenge mix (7).** MC 1, PO 2, SB 1, FB 1, OL 1, WS 1.
-- **Workplace scenario.** The All-Hands dashboard is ready, and Gavin asks whether the "orders failed" number could be rounded down a little for the slide. [Management, Security]
+- **Workplace scenario.** Gavin wants the live order feed on the big screen in the Head Office lobby. Sunniva points out that, as built, it would show customers' names and postcodes to anyone walking past. [Management, Security]
 - **Difficulty.** 1: 2, 2: 2, 3: 3.
 - **Story.** Followed by beat C3-B4 (the dashboard).
 - **Source.** `coursework.html#w9-async-records-exercises` and `coursework.html#w9-async-records-advanced` (streams with `map`, `toList()`, `Collectors.groupingBy`, `Collectors.toMap`, `max` with a comparator); `coursework.html#w10d1-cfu` (stream pipelines in tool methods). Streams appear only inside later exercises in the source; this lesson goes beyond it.
@@ -301,7 +303,7 @@ The lesson challenges come to about 100, as D42 expects; the Performance Reviews
 - **Concept.** Mixes all five lessons: lists, maps, sets and equality, lambdas and comparators, streams. Passing at 80% in order, or 90% as a test-out, restores Head Office and completes the v1 syllabus.
 - **Objectives.** Pick the right collection for a task and read a short program that fills it, sorts it and reports on it with a stream.
 - **Challenge mix (8).** MC 1, PO 2, SB 2, FB 1, OL 1, WS 1. At least one gradable challenge per lesson topic.
-- **Workplace scenario.** At 11 p.m. on stocktake night one aisle is a few units short. Report it as is, recount, or adjust the number so the dashboard is green for the morning? [Operations, Management, Security]
+- **Workplace scenario.** At 11 p.m. on stocktake night one aisle is a few units short, and the Depot crew ask what you would tell Barty: report the gap, recount the aisle, or nudge the count so the dashboard is green by morning. The options are advice, not the outcome: beat C3-B5 shows the gap reported. [Operations, Management, Security]
 - **Difficulty.** 1: 2, 2: 3, 3: 3.
 - **Story.** Followed by beat C3-B5 (chapter end).
 - **Source.** As lessons 3.1–3.5.
@@ -331,7 +333,7 @@ Topics the java-dojo material covers that this outline leaves out, for the autho
 Each is the drafter's proposal; approve, change or reject.
 
 1. **Lesson boundaries.** Proposed: 6 / 6 / 5 lessons as above. Strings get their own lesson (1.3) and methods close chapter 1; exceptions close chapter 2 because the source teaches them right after interfaces; records sit with sets (3.3) because their generated `equals()` and `hashCode()` are the point.
-2. **Performance Review challenges.** Proposed: each Performance Review has 8 challenges of its own, written for it, rather than reusing lesson challenges. A test-out then cannot be passed by memory of the lessons, and review sessions stay separate from the reviews. This puts the total at 131 challenges (107 in lessons). Alternative: build each review from existing lesson challenges, keeping the total near 107.
+2. **Performance Review challenges.** Req 26.1 says each review "SHALL mix challenges from all of that chapter's lessons". Read literally, a review is assembled from the lessons' own challenges; it can also be read as "covers every lesson". Proposed (the second reading): each Performance Review has 8 challenges written for it, at least one per lesson topic, so a test-out cannot be passed from memory of the lesson challenges. The cost is 24 more challenges, 131 in total against "about 100" in D42. Alternative (the literal reading): draw each review's 8 challenges from its lessons' challenges, which keeps the total at 107 and matches Req 26.1 word for word; the review mix lines above would then describe the draw rather than new content. If you choose the proposal, Req 26.1 needs rewording to match.
 3. **Scenario difficulty.** Proposed: workplace scenarios are difficulty 1 (10 XP for the best option, less for the others), because they are not graded. Alternative: set difficulty per scenario by how subtle the trade-off is.
 4. **`BigDecimal`.** Proposed: leave it out of v1 (the lessons are full) and keep it for a later chapter. Alternative: replace 1.2's ternary and `switch` material with a short money-math section, or add it to 2.6 as the source does.
 5. **Source beyond the notes.** Proposed: lessons 3.4 (lambdas) and 3.5 (streams) and parts of 3.3 (sets) go beyond what the java-dojo notes teach directly, using standard Java knowledge. The challenge writer flags anything not traceable to a source section.

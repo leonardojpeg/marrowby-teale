@@ -29,6 +29,20 @@ The company lives on a small **campus** at the edge of town, which is the roadma
 | 2. Object-oriented programming | **The Depot** | Operations (warehouse, shipping, the servers in the back room) | Stalled conveyors, parcels piled at the loading bay | Conveyors running, vans coming and going |
 | 3. Collections and streams | **Head Office** | Management | Flickering sign ("H LLOWELL & F NCH"), dry lobby fountain | Full sign, fountain running, lights on every floor |
 
+### Restoration stages
+
+A building changes a step each time one of its chapter's lessons is first passed, and reaches its restored look when the chapter's Performance Review is passed (Req 5.3). Lessons passed by a test-out count, so a test-out takes the building straight to restored. Proposed stages:
+
+| Step | The Annex (chapter 1) | The Depot (chapter 2) | Head Office (chapter 3) |
+|---|---|---|---|
+| Lesson 1 passed | Lights on inside | Loading bay cleared | Lobby lights on |
+| Lesson 2 passed | Boards off the first window | Parcels stacked and labelled | One letter of the sign fixed: "HOLLOWELL & F NCH" |
+| Lesson 3 passed | Whiteboard counter readable from outside | First conveyor moving | Upper floors lit |
+| Lesson 4 passed | Boards off the second window | Server-room fan spinning | Fountain dripping |
+| Lesson 5 passed | Neon sign flickering | Second conveyor moving | Revolving door turns all the way |
+| Lesson 6 passed | Desks filling up | A van parked at the bay | (chapter 3 has 5 lessons) |
+| Performance Review passed | Restored look | Restored look | Restored look |
+
 Locked **"coming soon"** buildings stand at the edge of the campus for later chapters (D143). They are named but not described in v1: **The Greenhouse** (Spring), **The Archive** (data and JPA) and **The Gatehouse** (security).
 
 ## The struggling department
@@ -43,7 +57,7 @@ One character per department, plus the mentor (D43, D71). Portrait notes are wri
 
 ### Ruth Adeyemi, the mentor (senior engineer)
 
-- **Role.** Senior engineer in Checkout Engineering, and the only person left who has read all of the checkout code. She has turned down promotion four times "because then I'd have to go to meetings about the code instead of reading it".
+- **Role.** Senior engineer in Checkout Engineering since the catalogue days. She knows the checkout code well and is working to make sure she is not the only one who does, which is why she spends her time teaching rather than fixing. She has turned down promotion four times "because then I'd have to go to meetings about the code instead of reading it".
 - **Personality.** Calm, patient, quietly funny. Has seen every kind of outage and is surprised by none of them. Answers a question with a better question. Believes anyone can learn this if they slow down and read what the code actually says.
 - **Running gag.** A yellow rubber duck called **Gerald** sits on her monitor. She explains every bug to Gerald out loud before she touches the keyboard, and expects you to do the same. The **Rubber Duck** material is "one of Gerald's cousins" (D33).
 - **Portrait.** Late fifties, short grey natural hair, reading glasses pushed up on her head, a cardigan in teal over a plain shirt, Gerald the duck visible at the shoulder. Neutral: a level look over the glasses. Pleased: a small, warm smile. Worried: glasses down, one eyebrow up.
@@ -104,6 +118,8 @@ Workplace scenario choices move reputation with Security, Operations and Managem
 | **Trusted** | at or above the threshold that also grants the "Trusted by …" badge (Req 27.2) | The character is warmer, or lets you in on something |
 
 Exact numbers belong in the design. In the beats below, a line marked **[Alt: Security Trusted]** replaces the line just above it when that band applies; Neutral always uses the default line.
+
+The same line-swap mechanism carries one more condition. A line marked **[Recap: tested out]** replaces the line just above it only for a player who passed the previous chapter by a test-out instead of playing its lessons. It gives that player the story so far in one sentence; everyone else hears the default line.
 
 ## Intro scene: your first day (onboarding)
 
@@ -195,7 +211,8 @@ Plays once, after registration, character choice and the placement question, and
 
 > *The Depot is quiet in the way a warehouse should never be. The conveyors are still. Parcels lean against the loading bay doors.*
 >
-> **Barty:** Welcome to the Depot. If you came here straight from a test-out, the short version: the checkout works now. What happens after "Pay" doesn't.
+> **Barty:** Welcome to the Depot. The checkout stays up now, thanks to you. What happens after "Pay" is another matter.
+> **[Recap: tested out]** **Barty:** Welcome to the Depot. Ruth says you went through the Annex test like it wasn't there, so here's the short version: the checkout stays up now. What happens after "Pay" is another matter.
 >
 > **Barty:** Every order goes through one class. It's called `OrderManager2_FINAL`. There's no `OrderManager1`. Nobody knows why. Every time someone adds a new kind of product, they copy a chunk of it and change three lines. Last month we shipped a gift card in a box the size of a fridge.
 >
@@ -247,6 +264,7 @@ Plays once, after registration, character choice and the placement question, and
 >
 > **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. I want that on my gravestone.
 > **[Alt: Operations Trusted]** **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. You're on my good list, {username}. It's a short list. It's you and the forklift.
+> **[Alt: Operations Wary]** **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. Whatever anyone recommended last week, {username}. I've decided to let it go. Slowly.
 >
 > *The conveyors start. A van backs up to the loading bay, beeping.*
 >
@@ -256,13 +274,14 @@ Plays once, after registration, character choice and the placement question, and
 
 ## Chapter 3: Stocktake (collections and streams, Head Office)
 
-**Arc.** Customers can pay and parcels arrive, but the company doesn't know what it owns. Stock lives in several lists that disagree, the same product exists under three codes, the same customer has five accounts, and the website keeps selling garden gnomes the warehouse doesn't have, which breaks checkout in a new and creative way. Gavin has promised upstairs a clean count at the annual stocktake and a live dashboard at the All-Hands. You learn to group, count, deduplicate and report on collections of data. The chapter ends on stocktake night with the numbers matching and Head Office's lights back on.
+**Arc.** Customers can pay and parcels arrive, but the company doesn't know what it owns. Stock lives in several lists that disagree, the same product exists under three codes, the same customer has five accounts, and the website keeps selling garden gnomes the warehouse doesn't have, which breaks checkout in a new and creative way. Gavin has promised upstairs a clean count at the annual stocktake and a live dashboard at the All-Hands. You learn to group, count, deduplicate and report on collections of data. The chapter ends on stocktake night with every number on the dashboard a real one, including the two that are short, and Head Office's lights back on.
 
 ### C3-B1: Four hundred gnomes (chapter start, before lesson 3.1)
 
 > *Gavin's office is on the top floor of Head Office. The view takes in the whole campus. The carpet is from 1994.*
 >
-> **Gavin:** Thanks for coming up. If you skipped straight here: checkout works, payments work, you're a legend in the Depot. Now. We sold four hundred garden gnomes last week.
+> **Gavin:** Thanks for coming up. Now. We sold four hundred garden gnomes last week.
+> **[Recap: tested out]** **Gavin:** Thanks for coming up. You've come straight to the top floor, so the short version: checkout works, payments work, and the Depot thinks you're a legend. Now. We sold four hundred garden gnomes last week.
 >
 > **Barty:** *(on speakerphone)* We have twelve.
 >
@@ -308,9 +327,9 @@ Plays once, after registration, character choice and the placement question, and
 
 ### C3-B5: Stocktake night (chapter end, after the Performance Review)
 
-> *Late evening. The Depot crew count shelves; the numbers stream onto the dashboard in Head Office. At 11:40 p.m., the last aisle is counted.*
+> *Late evening. The Depot crew count shelves; the numbers stream onto the dashboard in Head Office. At 11:40 p.m., the last aisle is recounted.*
 >
-> **Barty:** Gnomes. Twelve, thirty, and none. Under one code. Matching. *(He opens the biscuit tin anyway, for celebration.)*
+> **Barty:** Gnomes: forty-two, under one code. Garden hoses: two short, and the board says two short. Every number up there is a real one. *(He opens the biscuit tin anyway, for celebration.)*
 >
 > **Sunniva:** Every customer exactly once. Lovely. I may cry. I won't. But I may.
 >
@@ -326,18 +345,18 @@ Plays once, after registration, character choice and the placement question, and
 
 ## Beat summary
 
-| Beat | Chapter | Trigger | Speakers | Reputation alternatives |
+| Beat | Chapter | Trigger | Speakers | Conditional lines |
 |---|---|---|---|---|
 | Intro | (onboarding) | After the placement question, before lesson 1.1 | Gavin | none |
 | C1-B1 | 1 | Chapter start | Ruth, Barty | none |
 | C1-B2 | 1 | After lesson 1.3 | Ruth, Gavin, Sunniva | Security |
 | C1-B3 | 1 | After lesson 1.5 | Ruth, Barty, Gavin | Operations |
 | C1-B4 | 1 | Chapter end | Gavin, Sunniva, Barty, Ruth | none |
-| C2-B1 | 2 | Chapter start | Barty, Ruth | none |
+| C2-B1 | 2 | Chapter start | Barty, Ruth | Recap (tested out of chapter 1) |
 | C2-B2 | 2 | After lesson 2.2 | Sunniva, Ruth, Gavin, Barty | Security |
 | C2-B3 | 2 | After lesson 2.5 | Gavin, Barty, Ruth | Management |
-| C2-B4 | 2 | Chapter end | Barty, Ruth, Sunniva, Gavin | Operations |
-| C3-B1 | 3 | Chapter start | Gavin, Barty, Ruth | none |
+| C2-B4 | 2 | Chapter end | Barty, Ruth, Sunniva, Gavin | Operations (Trusted and Wary) |
+| C3-B1 | 3 | Chapter start | Gavin, Barty, Ruth | Recap (tested out of chapter 2) |
 | C3-B2 | 3 | After lesson 3.2 | Ruth, Barty | none |
 | C3-B3 | 3 | After lesson 3.3 | Sunniva, Ruth | Security |
 | C3-B4 | 3 | After lesson 3.5 | Gavin, Ruth | Management |
@@ -350,7 +369,7 @@ Chapters 1 and 2 have 4 beats each and chapter 3 has 5, inside the 3–5 range (
 For the reviewer and the author. *The Phoenix Project* gave the brief its premise (a struggling IT function in a company under pressure) and its stakes. Nothing else is taken:
 
 - **Company and setting.** An online homewares retailer with a mail-order past, on a small campus. No manufacturing, no plant, no factory-floor lessons.
-- **Characters.** Every name is new. No character is a counterpart of a book character: the mentor is a working senior engineer on the player's own team, not an outsider or board member; Security is cheerful and practical from the first scene, with no conversion arc; Operations is a manager, not an overloaded single expert everyone depends on; Management is an awkward, well-meaning VP, not an executive in crisis.
+- **Characters.** Every name is new. No character is a counterpart of a book character: the mentor is a working senior engineer on the player's own team, not an outsider or board member, and is written as someone spreading her knowledge rather than as the one person everything depends on (she is never shown as a bottleneck); Security is cheerful and practical from the first scene, with no conversion arc; Operations is a manager, not an overloaded single expert everyone depends on; Management is an awkward, well-meaning VP, not an executive in crisis.
 - **Plot.** Each arc is built from the chapter's Java topic (string comparison, an off-by-one loop, public fields, an interface swap, exception handling, duplicate keys, equality, stream reports). There is no troubled flagship project, no audit, no promotion of the player into a leadership post, no change-approval meetings and no named management philosophy.
 - **Text.** All lines are written for this document.
 
@@ -365,9 +384,11 @@ Each is the drafter's proposal; approve, change or reject.
 5. **Chapter-to-building mapping.** Proposed: chapter 1 → the Annex (your team), chapter 2 → the Depot (Operations), chapter 3 → Head Office (Management). Security has no v1 building; Sunniva appears in every chapter, and her Gatehouse is a coming-soon building.
 6. **Coming-soon building names.** Proposed: the Greenhouse (Spring), the Archive (data and JPA), the Gatehouse (security). Final topics follow the later syllabus.
 7. **Intro scene versus chapter 1 start beat.** Proposed: keep them separate. The intro (Head Office lobby, Gavin) plays once during onboarding; C1-B1 (the Annex, Ruth) plays when lesson 1.1 is first opened, so a new player sees them back to back as one continuous first morning. Alternative: merge them and count the intro as chapter 1's first beat.
-8. **Beats skipped by testing out.** Proposed: a player who tests out of a chapter does not see that chapter's start and mid-chapter beats, but does see its end beat. Each chapter-start beat includes a one-line recap so it makes sense without the earlier chapter.
+8. **Beats skipped by testing out.** Proposed: a player who tests out of a chapter does not see that chapter's start and mid-chapter beats, but does see its end beat. The next chapter's start beat then plays its **[Recap: tested out]** line instead of the default, so it makes sense without the skipped chapter; players who played through hear the default line. When one test-out passes several chapters at once (Req 26.4, for example testing out of chapter 3 on day one), the player sees the end beat of every chapter it passes, in chapter order, back to back, and each building's restoration plays with its beat. Alternative: show only the end beat of the chapter actually tested, and let the campus restorations stand in for the earlier end beats.
 9. **Reputation bands.** Proposed: three bands per department (Wary below 0, Neutral, Trusted at the badge threshold), with alternative lines only for the Trusted and Wary bands, on 7 of the 13 chapter beats. Thresholds are set in the design.
 10. **The level-title joke.** Proposed: the job advert said "Checkout Lead" and HR said "Intern", which explains starting at Intern (D16). Characters reference it lightly (intro, C3-B5) and never imply the player is underpaid or mistreated in a way that stops being funny.
 11. **Mentor-unavailable line.** Proposed: when no AI model is reachable (D25), show "Ruth is in a meeting. Gerald is available, if you want to talk it through with him." instead of a technical error.
 12. **Material tie-ins.** Proposed: Rubber Ducks are "Gerald's cousins" and Coffee Beans come from the Annex coffee machine. Flavour text only; no story beat depends on alchemy.
 13. **The payment provider's name.** Proposed: *PayPlume*, fictional. A quick check that no real provider uses it is advisable.
+14. **Restoration stages.** Proposed: one visible repair per lesson passed and the full restored look at the Performance Review, as in the "Restoration stages" table. Alternative: three stages per building (run-down, half restored after half the lessons, restored), which needs less art.
+15. **Performance Review scenarios.** Proposed: the chapter 2 and chapter 3 review scenarios ask for the player's recommendation rather than letting the player decide, because the story is linear (Req 11.4) and the end beat that follows shows the actual outcome (Thursday go-live, the shortfall reported). Reputation still moves with the advice given, and the Wary alternative in C2-B4 acknowledges a player who argued for Friday.
