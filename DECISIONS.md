@@ -282,6 +282,8 @@ Numbering: Dn = Qn + 16.
 
 | D187 | (Story S2) The player's department is **Checkout Engineering**, working out of **the Annex**. |
 
+| D188 | (Story S3) Characters: **Ruth Adeyemi** (mentor, the AI tutor's persona), **Sunniva Brekke** (Security), **Barty Nwosu** (Operations), **Gavin Thorne-Ellery** (Management). |
+
 ## Open
 
 | # | Question | Notes |
