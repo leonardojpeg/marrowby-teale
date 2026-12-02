@@ -276,6 +276,8 @@ Numbering: Dn = Qn + 16.
 
 | D184 | (Syllabus Y7) **Workplace scenarios are tied to the story**: each follows the story at that point and keeps its departments, so reputation feeds the next beat. The author asked for **special attention** here: scenarios and their beats get a dedicated continuity review before the author's own review. |
 
+| D185 | (Syllabus Y8) Within a lesson, challenges run **easy to hard, with the workplace scenario placed in the middle** of the run. |
+
 ## Open
 
 | # | Question | Notes |
