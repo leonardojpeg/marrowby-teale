@@ -288,6 +288,8 @@ Numbering: Dn = Qn + 16.
 
 | D190 | (Story S5) Buildings: chapter 1 → **the Annex** (your team), chapter 2 → **the Depot** (Operations), chapter 3 → **Head Office** (Management). Security's **Gatehouse** is a coming-soon building; Sunniva appears in every chapter. |
 
+| D191 | (Story S6) Coming-soon buildings: **the Greenhouse** (Spring), **the Archive** (databases and JPA), **the Gatehouse** (security), and **the Lab** (Spring AI and MCP, the coursework's Week 10, which the coverage audit found unaccounted for). |
+
 ## Open
 
 | # | Question | Notes |
