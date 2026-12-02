@@ -296,6 +296,8 @@ Numbering: Dn = Qn + 16.
 
 | D194 | (Story S9) Reputation has **three bands per department: Wary, Neutral, Trusted** (Trusted = the badge threshold, D70). Neutral uses default lines; Wary and Trusted get alternative lines on **7 of the 13** chapter beats. Band thresholds are set in the design. |
 
+| D195 | (Story S10) Running joke: **the job advert said "Checkout Lead", HR's system says "Intern"**, explaining why the player starts at Intern. Referenced lightly (intro, C3-B5); never played as mistreatment. |
+
 ## Open
 
 | # | Question | Notes |
