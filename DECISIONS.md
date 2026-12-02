@@ -308,10 +308,12 @@ Numbering: Dn = Qn + 16.
 
 | D200 | (Story S15) **Performance Review scenarios ask for the player's recommendation**, not a decision, because the story is linear (Req 11.4). The advice moves reputation; the end beat shows the decision the characters actually made. C2-B4's alternative lines follow Operations reputation only and never refer to the specific advice given. |
 
+| D201 | (Q116, closed by description instead of a clip) **The roll's reference, in the author's words (Silkroad Online):** an alchemy box where you place the item and materials and press **Fuse**; a glow animation starts on top of the item. **Success:** the glow sweeps again from left to right, then a bright visual effect "seals in" the new level. **Failure:** a puff of purple dust degrades the item, and instead of the bright effect the screen goes dark. Captured in Req 28.2–28.6. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Q116 | Reference clip (YouTube link) for the Silkroad fusing / BDO enhancing feel | Goes into Requirement 28 |
+| Q201 | Apply the coursework coverage audit's fixes to `docs/syllabus.md` (all priorities, or only 1–2) | Report: `.agents/tasks/coverage-check/report.md` |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |

@@ -472,17 +472,17 @@ The project is the author's Ironhack final project. The constraints in "Project 
 #### Acceptance Criteria
 
 1. THE enhancement roll SHALL be the most polished interaction in the product (D95).
-2. THE alchemy window SHALL show the item, the materials placed (Coffee Beans, and any Lucky Commit and Rubber Duck), the current level, the target level and the exact success chance.
-3. WHEN the player confirms, THE system SHALL play a build-up phase: a glow that sweeps across the item from left to right, intensifying as it fills, with a rising sound.
-4. WHEN the roll succeeds, THE system SHALL play a success reveal: a bright flash, particles, the item pulsing with its new level and its new glow tier, and a triumphant sound.
-5. WHEN the roll fails, THE system SHALL play a failure reveal that reads as a loss: the glow sputters and drains, the item's colour dulls, a low, heavy sound, and the item visibly dropping to its new level.
-6. WHEN the roll destroys the item, THE system SHALL play a distinct destruction reveal (the item cracks and shatters) with its own sound.
+2. THE alchemy window SHALL be a box, like Silkroad Online's, with a slot for the item and slots for the materials (Coffee Beans, and any Lucky Commit and Rubber Duck), showing the current level, the target level and the exact success chance, and a **Fuse** button that starts the roll (D201).
+3. WHEN the player presses Fuse, THE system SHALL play a build-up phase: a glow animation that starts on top of the item, intensifying, with a rising sound.
+4. WHEN the roll succeeds, THE glow SHALL sweep across the item again from left to right, followed by a bright visual effect that converges onto the item and "seals in" the new level and its new glow tier, with a triumphant sound (D201).
+5. WHEN the roll fails, THE item SHALL release a puff of purple dust and visibly degrade to its new level; instead of a bright effect, THE screen SHALL darken, with a low, heavy sound (D201).
+6. WHEN the roll destroys the item, THE system SHALL play a distinct destruction reveal that builds on the failure reveal (purple dust, darkened screen) and ends with the item cracking and shattering, with its own sound.
 7. WHEN a Rubber Duck saves the item, THE failure reveal SHALL show the save (the duck absorbing the hit) so the player sees what it cost them.
 8. THE intensity of the build-up and both reveals SHALL scale with the stakes: the higher the target level, the longer the build-up and the bigger the reveal.
 9. THE outcome SHALL be decided and saved on the server before the animation starts. Reloading, closing the page or cancelling the animation SHALL NOT change the outcome.
 10. THE roll SHALL be built as an early prototype, and its timing, visuals and sounds SHALL be tuned with the author's hands-on feedback before the rest of the alchemy UI is finished.
 11. Attempts toward +4 and above SHALL always play the full roll. Attempts toward +1, +2 and +3 SHALL offer an optional quick roll (D132).
-12. THE reference footage for the feel (Silkroad Online fusing, BDO enhancing) SHALL be linked here once the author provides it **[OPEN Q116]**.
+12. THE reference for the feel is the author's description of Silkroad Online's fusing (D201), captured in criteria 2–6; the author judges the prototype against his memory of it.
 
 ### Requirement 29: Onboarding
 
