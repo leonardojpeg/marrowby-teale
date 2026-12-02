@@ -264,6 +264,8 @@ Numbering: Dn = Qn + 16.
 
 | D178 | (Syllabus Y5) Lessons **may go beyond the course notes** using standard Java knowledge (e.g. lambdas 3.4, streams 3.5, parts of sets 3.3); anything not traceable to the notes is flagged for the author's review. The coursework is the starting base; the author plans to add more material over time. |
 
+| D179 | (Design finding, **corrects D135**) Finishing all v1 content once lands at **level 12–15, which is the Developer band (levels 11–15)**, not Senior Developer. D135's title was the agent's error; the numeric range stands. |
+
 ## Open
 
 | # | Question | Notes |
