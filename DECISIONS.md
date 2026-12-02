@@ -302,6 +302,8 @@ Numbering: Dn = Qn + 16.
 
 | D197 | (Story S12) Material flavour text: **Rubber Ducks are "Gerald's cousins"**, **Coffee Beans come from the Annex coffee machine**. Item descriptions only; no story beat depends on alchemy. |
 
+| D198 | (Story S13) The fictional payment provider is **TallyBird**. Replaces the drafter's "PayPlume" (payplume.com is a live site). `tallybirdpay.com` does not resolve and `tallybird.com` is a parked domain for sale; a proper trademark check is still due before the repo goes public. |
+
 ## Open
 
 | # | Question | Notes |
