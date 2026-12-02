@@ -1,6 +1,6 @@
 # Destiny: v1 syllabus outline
 
-> Status: **draft for the author's review.** Drafted by the agent under D139, then revised with the author's decisions D177–D185 and D200 and with the coursework coverage audit (D180, D202). The author approves it before any challenge is written (Req 4.7). Challenges themselves are drafted later (D140). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
+> Status: **draft for the author's review.** Drafted by the agent under D139, then revised with the author's decisions D177–D185, D191, D198–D200 and D202, the last of which applies the coursework coverage audit in full. The author approves it before any challenge is written (Req 4.7). Challenges themselves are drafted later (D140). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
 
 This outline lists every v1 lesson: 3 chapters of 5–6 lessons each, plus a closing Performance Review per chapter (D42, D67, D180, Req 4.5). Story beats and buildings referenced here are defined in `docs/story.md`.
 
@@ -84,7 +84,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
 - **Workplace scenario.** Marketing wants "free shipping over 50" live within the hour, and nobody can say whether an order of exactly 50 qualifies. [Management, Operations] Feeds C1-B3 (Operations lines).
 - **Difficulty.** 1: 2, 2: 3, 3: 2.
 - **Beyond the notes.** Short-circuit evaluation of `&&` and `||`: no source card teaches it.
-- **Source.** `coursework.html#w1d1` (operators, conditionals, precedence quiz item; the ternary in the worked example, with a note that it is shorthand for `if` / `else`), `coursework.html#w1d1-cfu` (the empty-statement debug exercise), `coursework.html#w1d1-exercises` and `coursework.html#w1d1-advanced` (the ternary in use); `coursework.html#w1d2` (a `(double)` cast in a worked example, `++` and `+=`); `coursework.html#w1d2-advanced` and `coursework.html#w2d1-advanced` (classic `switch` with `break` and `default`); `coursework.html#w8d1-advanced` (arrow `switch`); `precourse.html#lesson-3`, `precourse.html#challenges` (the fall-through gotcha and the modern-Java note).
+- **Source.** `coursework.html#w1d1` (operators, conditionals, precedence quiz item; the ternary in the worked example, with a note that it is shorthand for `if` / `else`), `coursework.html#w1d1-cfu` (the empty-statement debug exercise), `coursework.html#w1d1-exercises` and `coursework.html#w1d1-advanced` (the ternary in use); `coursework.html#w1d2` (a `(double)` cast in a worked example, `++` and `+=`); `coursework.html#w1d2-advanced` (classic `switch` with `break` and `default`), `coursework.html#w2d1-advanced` (a `switch` in a menu loop); `coursework.html#w8d1-advanced` (arrow `switch`); `precourse.html#lesson-3`, `precourse.html#challenges` (the fall-through gotcha and the modern-Java note).
 
 ### 1.3 Working with text
 
@@ -113,7 +113,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
   - Trace the effect of `break` and `continue` on the output.
   - Find off-by-one and never-ending loops.
 - **Challenge mix (6).** MC 1, PO 2, SB 1, OL 1, WS 1. The order-the-lines: a menu loop.
-- **Workplace scenario.** At 2 a.m. Barty rings: an overnight job is sending every customer the same email again and again. Stop it now, wait for morning, or wake Ruth? [Operations, Management] Feeds C1-B3 (Operations lines).
+- **Workplace scenario.** At 2 a.m. Barty rings: an overnight job is sending every customer the same text message again and again. Stop it now, wait for morning, or wake Ruth? [Operations, Management] Feeds C1-B3 (Operations lines).
 - **Difficulty.** 1: 2, 2: 2, 3: 2.
 - **Source.** `coursework.html#w1d2` (when to use which loop, `break` versus `continue`, the `continue` infinite-loop example), `coursework.html#w1d2-cfu` (pattern printing); `coursework.html#w2d1-advanced` (a menu loop); `precourse.html#lesson-3`.
 
@@ -126,11 +126,11 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
   - Loop over an array to find a sum, a maximum or a minimum, with a correct starting value.
   - Swap two elements, and put the steps of a simple sort in order.
   - Traverse a two-dimensional array with nested loops.
-- **Challenge mix (8).** MC 1, PO 2, SB 2, FB 1, OL 1, WS 1. The spot-the-bugs: a minimum that starts at 0, and a loop that runs while `i <= length`. The order-the-lines: a swap, or one pass of bubble sort.
+- **Challenge mix (8).** MC 1, PO 2, SB 2, FB 1, OL 1, WS 1. The spot-the-bugs: a minimum that starts at 0, and a basket-total loop that stops one item early (`i < prices.length - 1`), the bug C1-B3 credits the player with fixing. The `i <= length` overrun suits the multiple choice. The order-the-lines: a swap, or one pass of bubble sort.
 - **Workplace scenario.** Support forwards you an email: a customer ordered four lamps, was charged for three and received all four. Before the fix is even written, who do you tell first, and what do you say? [Operations, Management, Security] Feeds C1-B3 (Operations lines).
 - **Difficulty.** 1: 2, 2: 4, 3: 2.
 - **Story.** Followed by beat C1-B3 (the free lamp).
-- **Source.** `coursework.html#w1d2` (arrays), `coursework.html#w1d2-cfu` (array operations and manipulation), `coursework.html#w1d2-advanced` (swap, shuffle with `Math.random`, bubble sort, merge, `Arrays.fill`); `coursework.html#w2-async-lab` (finding the smallest values, `Integer.MAX_VALUE`); `coursework.html#w1d1` and `coursework.html#w1d1-advanced` (command-line arguments and the `args.length` guard); `precourse.html#lesson-3` (default values, the `<=` bound quiz item), `precourse.html#challenges` (the max-initialisation gotcha).
+- **Source.** `coursework.html#w1d2` (arrays), `coursework.html#w1d2-cfu` (array operations and manipulation, bubble sort, merging two arrays), `coursework.html#w1d2-advanced` (swap, shuffle with `Math.random`, `Arrays.fill`); `coursework.html#w2-async-lab` (finding the smallest values, `Integer.MAX_VALUE`); `coursework.html#w1d1` and `coursework.html#w1d1-advanced` (command-line arguments and the `args.length` guard); `precourse.html#lesson-3` (default values, the `<=` bound quiz item), `precourse.html#challenges` (the max-initialisation gotcha).
 
 ### 1.6 Methods
 
@@ -142,7 +142,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
   - Call static helpers such as `Math.sqrt`, and explain why they need no object.
   - Tell which overload a call picks.
 - **Challenge mix (6).** MC 1, PO 1, SB 1, FB 1, OL 1, WS 1.
-- **Workplace scenario.** Ruth's code review asks you to split a 200-line method before merging; Gavin wants the change live today. [Management, Operations] Feeds C2-B3 (Management lines); C1-B4 has no alternative lines.
+- **Workplace scenario.** Ruth's code review asks you to split a 200-line method before merging; Gavin wants the change live today, and Barty's last deploy window of the day closes at 4 p.m. [Management, Operations] Feeds C2-B3 (Management lines); C1-B4 has no alternative lines.
 - **Difficulty.** 1: 2, 2: 2, 3: 2.
 - **Beyond the notes.** Pass-by-value and local scope: the course uses methods throughout but teaches neither as theory.
 - **Source.** `precourse.html#lesson-7` (method declarations, access modifiers, `static`, why `Math` methods are static), `precourse.html#lesson-6` (overloading); `coursework.html#w2d2` (static methods), `coursework.html#w1d2-advanced` (a helper method in an exercise, `Math.random`), `coursework.html#w2d2-exercises` and `coursework.html#w2d2-advanced` (`Math` in use).
@@ -171,7 +171,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
   - Give one class a field of another class, and tell a has-a link from an is-a link.
   - Predict the printed form of an object with and without `toString()`.
 - **Challenge mix (6).** MC 2, PO 1, SB 1, FB 1, WS 1. The spot-the-bug: the constructor parameter that hides a field.
-- **Workplace scenario.** Barty asks you to add gift cards by copying the order class "like everyone else does". Doing it properly will take longer, and the copied code would also copy the order class's habit of printing the full gift card number in the log. [Operations, Management, Security] Feeds C2-B2 (Security lines).
+- **Workplace scenario.** Barty asks you to add gift cards by copying the order class "like everyone else does", because Gavin has promised upstairs gift cards by Friday. Doing it properly will take longer than that, and the copied code would also copy the order class's habit of printing the full gift card number in the log. [Operations, Management, Security] Feeds C2-B2 (Security lines).
 - **Difficulty.** 1: 3, 2: 2, 3: 1.
 - **Source.** `coursework.html#w2d1` (classes, objects and encapsulation), `coursework.html#w2d1-cfu` (the field-hiding debug exercise), `coursework.html#w2d1-advanced` (objects that hold and call other objects); `precourse.html#lesson-4`, `precourse.html#lesson-6` (constructors, overloaded constructors).
 
@@ -184,7 +184,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
   - Tell static from instance members, and predict a shared static counter's value.
   - Explain what `final` prevents on a variable, and declare a `static final` constant.
 - **Challenge mix (6).** MC 2, PO 1, SB 1, FB 1, WS 1.
-- **Workplace scenario.** Sunniva wants all deploys frozen until the public fields are fixed; Gavin wants the spring sale banner out today. [Security, Management] Feeds C2-B2 (Security lines).
+- **Workplace scenario.** Sunniva has found that any code can set an order's total, even to a negative number, and wants all deploys frozen until the public fields are fixed; Gavin wants the spring sale banner out today. C2-B2 refers back to this as "the feature I mentioned this morning" and does not say whether the banner went out. [Security, Management] Feeds C2-B2 (Security lines).
 - **Difficulty.** 1: 2, 2: 3, 3: 1.
 - **Story.** Followed by beat C2-B2 (refund yourself).
 - **Source.** `precourse.html#lesson-5` (getters, setters and encapsulation, boolean getter naming), `precourse.html#lesson-7` (access modifiers, static versus non-static); `coursework.html#w2d1`, `coursework.html#w2d2` (static members); `coursework.html#w2-async-lab` (`static final` constants).
@@ -289,7 +289,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
 - **Difficulty.** 1: 2, 2: 3, 3: 2.
 - **Story.** Followed by beat C3-B2 (three gnomes, one gnome).
 - **Beyond the notes.** `merge` as a counting shortcut: the source counts with `getOrDefault` only.
-- **Source.** `coursework.html#w3-async-hashmaps` (key-value basics, iteration, HashMap versus ArrayList, TreeMap and LinkedHashMap, word-counter drill), `coursework.html#w3-async-cfu` (`keySet` versus `entrySet`, missing keys).
+- **Source.** `coursework.html#w3-async-hashmaps` (key-value basics, iteration with `keySet`, HashMap versus ArrayList, TreeMap and LinkedHashMap, word-counter drill), `coursework.html#w3-async-cfu` (`entrySet` iteration, `getOrDefault` for missing keys).
 
 ### 3.3 Sets, equality and records
 
@@ -300,7 +300,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
   - Declare a record, predict how two records with the same values compare, and validate its values in a compact constructor.
   - Choose between a list, a set and a map for a task.
 - **Challenge mix (7).** MC 2, PO 1, SB 1, FB 2, WS 1.
-- **Workplace scenario.** Marketing wants duplicate customer accounts merged automatically tonight; Sunniva wants to review the list first; a customer has asked what data you hold about her. [Security, Management] Feeds C3-B3 (Security lines).
+- **Workplace scenario.** Marketing wants duplicate customer accounts merged automatically tonight; Sunniva wants to review the list first; a customer has asked what data you hold about her. C3-B3 follows up on that customer and reveals how many accounts she has. [Security, Management] Feeds C3-B3 (Security lines).
 - **Difficulty.** 1: 2, 2: 3, 3: 2.
 - **Story.** Followed by beat C3-B3 (fifty-seven emails).
 - **Beyond the notes.** Most of the set material, including `TreeSet` and `add` returning `false`: the source uses sets only inside the Spring weeks.
@@ -335,7 +335,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
 - **Difficulty.** 1: 2, 2: 2, 3: 3.
 - **Story.** Followed by beat C3-B4 (the dashboard).
 - **Beyond the notes.** Streams as a topic, and `sorted`, `distinct`, `limit`, `mapToInt` and `forEach`: the source uses streams only inside later exercises.
-- **Source.** `coursework.html#w10d1` and `coursework.html#w10d1-exercises` (stream pipelines in tool methods, `entrySet().stream()`), `coursework.html#w9-async-records-exercises` and `coursework.html#w9-async-records-advanced` (`map`, `toList()`, `Collectors.groupingBy`, `Collectors.toMap`, `max` with a comparator); `coursework.html#w7d1`, `coursework.html#w7d1-cfu` and `coursework.html#w7d2` (`Optional` with `map`, `orElse` and `orElseThrow`).
+- **Source.** `coursework.html#w10d1` and `coursework.html#w10d1-exercises` (stream pipelines in tool methods), `coursework.html#w9-async-records-exercises` and `coursework.html#w9-async-records-advanced` (`map`, `toList()`, `Collectors.groupingBy`, `Collectors.toMap`, `max` with a comparator, `entrySet().stream()`); `coursework.html#w7d1`, `coursework.html#w7d1-cfu` and `coursework.html#w7d2` (`Optional` with `map`, `orElse` and `orElseThrow`).
 
 ### Chapter 3 Performance Review
 

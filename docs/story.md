@@ -1,6 +1,6 @@
 # Destiny: the story
 
-> Status: **draft for the author's review.** Drafted by the agent under D43, then revised with the author's decisions D184 and D186–D200; the author rewrites or approves it (Req 11.3). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
+> Status: **draft for the author's review.** Drafted by the agent under D43, then revised with the author's decisions D182, D184 and D186–D200; the author rewrites or approves it (Req 11.3). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
 
 This document defines the workplace story that wraps the v1 syllabus: the company, the struggling department, the characters, the onboarding intro scene and one arc per chapter with its story beats. Lesson numbers (1.1, 2.3, …) refer to `docs/syllabus.md`, which also holds each lesson's workplace scenario premise.
 
@@ -144,19 +144,19 @@ Each lesson's scenario premise is in `docs/syllabus.md`. This table lines each o
 | 1.1 | Gavin wants a "quick fix" pushed before you have access | Security, Management, Operations | Intro, C1-B1 | C1-B2 | C1-B2 (Security) |
 | 1.2 | "Free shipping over 50": does exactly 50 qualify? | Management, Operations | C1-B1 | C1-B2 | C1-B3 (Operations) |
 | 1.3 | Codes in any capitalisation; Sunniva warns they are guessable | Security, Management | C1-B1 | C1-B2 | C1-B2 (Security) |
-| 1.4 | 2 a.m.: an overnight job emails every customer again and again | Operations, Management | C1-B2 | C1-B3 | C1-B3 (Operations) |
+| 1.4 | 2 a.m.: an overnight job texts every customer again and again | Operations, Management | C1-B2 | C1-B3 | C1-B3 (Operations) |
 | 1.5 | The four-lamp email: who do you tell first? | Operations, Management, Security | C1-B2 | C1-B3 | C1-B3 (Operations) |
 | 1.6 | Ruth wants a long method split; Gavin wants it live today | Management, Operations | C1-B3 | C1-B4 | C2-B3 (Management) |
 | Review 1 | Advice: what should Gavin tell the press at 7 days? | Management, Security, Operations | C1-B3 | C1-B4 | C2-B2 (Security) |
 | 2.1 | Copy the order class for gift cards, logging card numbers too | Operations, Management, Security | C2-B1 | C2-B2 | C2-B2 (Security) |
-| 2.2 | Sunniva wants a deploy freeze; Gavin wants the sale banner | Security, Management | C2-B1 | C2-B2 | C2-B2 (Security) |
+| 2.2 | Sunniva finds the public order total and wants a deploy freeze; Gavin wants the sale banner | Security, Management | C2-B1 | C2-B2 | C2-B2 (Security) |
 | 2.3 | Reviewing a contractor's refund override that Gavin approved | Operations, Management, Security | C2-B2 | C2-B3 | C2-B3 (Management) |
 | 2.4 | Gavin's "Swiss army knife" class | Management, Operations | C2-B2 | C2-B3 | C2-B3 (Management) |
 | 2.5 | A second courier: shared handling, access keys, Gavin's "Monday" | Operations, Security, Management | C2-B2 | C2-B3 | C2-B3 (Management) |
 | 2.6 | Forty double charges; Gavin wants a name for the post-mortem | Management, Security, Operations | C2-B3 | C2-B4 | C2-B4 (Operations) |
 | Review 2 | Advice: TallyBird on Friday, or the following Thursday? | Operations, Management, Security | C2-B3 | C2-B4 | C2-B4 (Operations) |
 | 3.1 | A paper list of broken products that nobody owns | Operations, Management | C3-B1 | C3-B2 | C3-B4 (Management) |
-| 3.2 | Two product codes for one item: which wins? | Operations, Management | C3-B1 | C3-B2 | C3-B4 (Management) |
+| 3.2 | Different product codes for one item: which wins? | Operations, Management | C3-B1 | C3-B2 | C3-B4 (Management) |
 | 3.3 | Merge duplicate accounts tonight, or review first? | Security, Management | C3-B2 | C3-B3 | C3-B3 (Security) |
 | 3.4 | Sort "by what matters most": newest, lowest stock, or both? | Management, Operations | C3-B3 | C3-B4 | C3-B4 (Management) |
 | 3.5 | Customer names and postcodes on the lobby screen | Management, Security | C3-B3 | C3-B4 | C3-B4 (Management) |
@@ -214,7 +214,7 @@ Plays once, after registration, character choice and the placement question, and
 
 ### C1-B3: The free lamp (after lesson 1.5)
 
-> *A support email, read aloud by Ruth: "I ordered four lamps and was charged for three. I'm not complaining. I just wanted someone to know."*
+> *Ruth reads the support email that was forwarded to you this morning out to the room: "I ordered four lamps and was charged for three. I'm not complaining. I just wanted someone to know."*
 >
 > **Ruth:** The loop over the basket stopped one item early. The last item in every basket has been free since Tuesday.
 >
@@ -265,7 +265,7 @@ Plays once, after registration, character choice and the placement question, and
 
 ### C2-B2: Refund yourself (after lesson 2.2)
 
-> **Sunniva:** Lovely news, everyone. I've found a feature. Any part of the system can set an order's total to whatever it likes. Including a negative number. Which, technically, is a refund.
+> **Sunniva:** Lovely news, everyone. The feature I mentioned this morning is gone. Until an hour ago, any part of the system could set an order's total to whatever it liked. Including a negative number. Which, technically, is a refund.
 >
 > **Ruth:** The fields were public. Anyone could reach in. {username} has just made them private and put a check on the way in.
 >
@@ -273,9 +273,9 @@ Plays once, after registration, character choice and the placement question, and
 > **[Alt: Security Trusted]** **Sunniva:** Then I have nothing to report upstairs, which is my favourite kind of report. Here, {username}: a laminated copy of the access policy. I only give these to people who'd actually read it.
 > **[Alt: Security Wary]** **Sunniva:** Then I have nothing to report upstairs. Yet. I'll be reviewing the next few changes myself, {username}. Nothing personal. Everything's personal.
 >
-> **Gavin:** *(from the doorway)* Does this delay the spring sale banner?
+> **Gavin:** *(from the doorway)* Quick one. Now the fields are private, can we talk about the summer sale banner?
 >
-> **Ruth, Sunniva and Barty:** Yes.
+> **Ruth, Sunniva and Barty:** Later.
 
 ### C2-B3: TallyBird (after lesson 2.5)
 
@@ -301,11 +301,11 @@ Plays once, after registration, character choice and the placement question, and
 >
 > *The customer sees "Payment didn't go through. You have not been charged." The order waits. The retry succeeds.*
 >
-> **Ruth:** Last time this happened, the old code caught the error, said nothing, and charged them again. Now it says what went wrong and stops.
+> **Ruth:** Last time this happened, our code caught the error, said nothing, and charged them again. Now it says what went wrong and stops.
 >
 > **Sunniva:** Lovely. Nobody charged twice. I'm almost disappointed. I'd written such a good incident report in advance.
 >
-> **Ruth:** And the retry charged £24.99. Not £24.990000000000002, like the old code on a bad day. Money is counted in exact decimals now.
+> **Ruth:** And the retry charged £24.99. Not £24.990000000000002, like the checkout used to on a bad day. Money is counted in exact decimals now.
 >
 > **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. I want that on my gravestone.
 > **[Alt: Operations Trusted]** **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. You're on my good list, {username}. It's a short list. It's you and the forklift.
@@ -350,11 +350,11 @@ Plays once, after registration, character choice and the placement question, and
 
 ### C3-B3: Fifty-seven emails (after lesson 3.3)
 
-> **Sunniva:** Lovely morning. A customer has written in. She received fifty-seven copies of our spring newsletter. She would like us to stop. She has also asked, politely, how many copies of her we have.
+> **Sunniva:** Lovely morning. You remember the customer who asked what data we hold about her? She has written again. She has now received fifty-seven copies of our spring newsletter, and she would like us to stop. She also asked, politely, how many copies of her we have.
 >
-> **Ruth:** Five. Five accounts, same person, each slightly different. The system thought they were five strangers because it was never told what makes two customers the same.
+> **Ruth:** Five. Five accounts, same person, each spelled slightly differently, and every one of them signed up to the newsletter more than once. The mailing list never checked for duplicates, and the system thought they were five strangers because it was never told what makes two customers the same.
 >
-> **Sunniva:** {username}, you've now told it. Thank you. Before anyone merges anything, I'd like a list of exactly what we're merging, and I'd like to read it myself. With a coffee. Slowly.
+> **Sunniva:** {username}, you've now told it. Thank you. As I said this morning, nobody merges anything until I've read the list of exactly what we're merging. Myself. With a coffee. Slowly.
 > **[Alt: Security Trusted]** **Sunniva:** {username}, you've now told it. Thank you. Send me the merge list when it's ready. I'll read it, but honestly, I trust yours. Don't let it go to your head. Do laminate it.
 > **[Alt: Security Wary]** **Sunniva:** {username}, you've now told it. Before anyone merges anything, I'd like the list, the code, and a signed statement that nobody will "just quickly" run it on a Friday.
 
@@ -435,4 +435,4 @@ The author settled the draft's open questions one at a time.
 - **Payment provider.** TallyBird (D198). It replaces the first draft's name, which belongs to a live website. A proper trademark check is still due before the repository goes public.
 - **Restoration.** One visible repair per lesson passed, made as prop layers on the same building, and the full restored look at the Performance Review (D199).
 - **Performance Review scenarios.** Ask for advice; the end beat shows what the characters decided; C2-B4's alternative lines follow Operations only (D200). C1-B4 now shows what Gavin told the press, so the chapter 1 review follows the same pattern.
-- **Scenarios and continuity.** Every scenario is tied to the beats around it, and scenarios and beats get a dedicated continuity review before the author's (D184). Two lines changed for this: the C1-B2 Security Trusted line and the C1-B3 Barty lines no longer assume a particular scenario choice.
+- **Scenarios and continuity.** Every scenario is tied to the beats around it, and scenarios and beats get a dedicated continuity review before the author's (D184). The beats changed to match: the C1-B2 Security Trusted line, the C1-B3 Barty lines and the end of C2-B2 no longer assume a particular scenario choice; C1-B3, C2-B2 and C3-B3 refer back to the scenario that came before them instead of presenting its incident as news; and in C2-B4 Ruth calls the error-swallowing code "our code", since the player worked on it in lesson 2.6.
