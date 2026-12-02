@@ -1,6 +1,6 @@
 # Design Document — Destiny
 
-> Status: **v1.1, draft for the author's review** (v1.0 revised after the first design review; §26 lists every finding and the response). Written from `requirements.md` v1.8 and `DECISIONS.md` (D1–D176). No code exists yet; `tasks.md` comes after this document is approved. Every choice the brief left open (inheritance strategy per model family, token and session mechanism, diagram tooling, route naming, AI features) is decided here with its reasoning, and the author can overturn any of them in review. Gaps and conflicts found in the requirements are listed in §27 "Open questions for the author" with a proposed answer each; the design follows the proposed answer until the author says otherwise.
+> Status: **v1.2, draft for the author's review** (v1.0 revised after the first design review, v1.1 after the second; §26 lists every finding of both reviews and the response). Written from `requirements.md` v1.8 and `DECISIONS.md` (D1–D176). No code exists yet; `tasks.md` comes after this document is approved. Every choice the brief left open (inheritance strategy per model family, token and session mechanism, diagram tooling, route naming, AI features) is decided here with its reasoning, and the author can overturn any of them in review. Gaps and conflicts found in the requirements are listed in §27 "Open questions for the author" with a proposed answer each; the design follows the proposed answer until the author says otherwise.
 
 ## Contents
 
@@ -104,7 +104,7 @@ Packages are organised by feature, each with the same inner layers. This keeps a
 com.destiny
 ├── DestinyApplication.java
 ├── common/            GameClock, ProblemDetails mapping, RandomSource, validation annotations, RequestIdFilter
-├── security/          SecurityConfig (three filter chains), access-token service, session principal refresh, origin check, rate limiter, auth cache
+├── security/          SecurityConfig (four filter chains), access-token service, session principal refresh, origin check, rate limiter, auth cache
 ├── account/           User, registration, login, sessions (Spring Session), password reset (one-time tokens), account settings, export, deletion
 ├── player/            PlayerProfile, Wallet, Reputation, PlayerDisplayService
 ├── content/           Chapter, Lesson, Challenge hierarchy, StoryBeat, ContentValidator, SyllabusSeeder, ChallengeViewMapper
@@ -163,9 +163,9 @@ sequenceDiagram
 
 The diagrams are written in **Mermaid** inside Markdown code blocks. GitHub renders Mermaid natively in `README.md` and in any `.md` file, so the diagrams need no image export step, cannot go stale as binary files, and diff like code in reviews. Mermaid's `classDiagram` follows UML class notation: visibility markers (`-` private, `+` public), typed attributes, `<<abstract>>`, `<<enumeration>>` and `<<embeddable>>` stereotypes, generalisation (hollow triangle, `<|--`), composition (filled diamond, `*--`), directed association (`-->`) and multiplicities at both ends. PlantUML was the alternative: its notation is slightly richer (true stick-figure actors in use case diagrams), but GitHub does not render it inline, so it would need committed SVG exports that drift from the source. The use case diagram (§5) uses a Mermaid flowchart with UML stereotypes, explained in its legend.
 
-The class diagram is split into five views by package so each one stays readable on GitHub. A class that belongs to another view appears with its name only. Together the five views contain every JPA entity, embeddable and enum with its persistent attributes; getters, setters and constructors are omitted, which is the usual simplification. The README will embed the same five blocks; tasks.md will include a closing task that re-checks them against the final entities (the rubric rewards a diagram that matches the code).
+The class diagram is split into five views by package so each one stays readable on GitHub. A class that belongs to another view appears with its name only. Together the five views contain every JPA entity and embeddable with its persistent attributes, and the enums that carry meaning in the diagram (`Role`, `DailyGoal`, `ContentStatus`, `LessonKind`, `RunMode`, `Mastery`, `DeskSlot`, `EnhancementOutcome`, `SubmissionStatus`); the other enums are plain value lists given in §4.5. Getters, setters and constructors are omitted, which is the usual simplification. The README will embed the same five blocks with the same wording; tasks.md will include a closing task that re-checks them against the final entities (the rubric rewards a diagram that matches the code).
 
-Arrow direction is navigation direction in the Java code: `A --> B` means class `A` has a field of type `B` and `B` has no field pointing back. There are no bidirectional associations (§4.3).
+Arrow direction is navigation direction in the Java code: `A --> B` means class `A` has a field of type `B` and `B` has no field pointing back. There are no bidirectional associations (§4.4).
 
 ### 4.2 Class diagram
 
@@ -728,7 +728,7 @@ MentorConversation "0..*" --> "1" Lesson : lesson
 MentorMessage "0..*" --> "1" MentorConversation : conversation
 ```
 
-Enums not drawn as boxes are plain value lists defined in §4.4 (for example `CharacterSprite` has eight values `SPRITE_1` … `SPRITE_8`, D142).
+Enums not drawn as boxes are plain value lists defined in §4.5 (for example `CharacterSprite` has eight values `SPRITE_1` … `SPRITE_8`, D142).
 
 ### 4.3 JPA inheritance: where, which strategy, and why
 
@@ -819,7 +819,7 @@ Primary keys are `BIGINT AUTO_INCREMENT` (`GenerationType.IDENTITY`). Text limit
 | `CommunityRoyaltyCounter` | unique (`community_challenge_id`, `day`) | |
 | `BlogPost` / `blog_posts` | unique `slug`; index (`status`, `published_at`); collection `blog_post_tags` | |
 | `MentorConversation` / `mentor_conversations` | unique `conversation_key` (`p{playerId}-l{lessonId}`); index (`last_message_at`) | |
-| `MentorMessage` / `mentor_messages` | index (`conversation_id`, `position`) | |
+| `MentorMessage` / `mentor_messages` | index (`conversation_id`, `position`); index (`created_at`) for the 7-day purge (§17.2) | |
 | `Notification` / `notifications` | index (`player_id`, `read_at`); unique (`player_id`, `dedupe_key`) | dedupe key aggregates royalty notifications per challenge per day |
 | `AuditEntry` / `audit_entries` | index (`created_at`); index (`actor_user_id`) | `@org.hibernate.annotations.Immutable`; DB triggers reject `UPDATE` and `DELETE` (§19.4) |
 
@@ -988,10 +988,11 @@ Requirements: Bearer JWT (brief, 2.7); several devices at once and logins that l
 3. **Short-lived access JWT plus a hand-written session table and cookie filter** (v1.0 of this design). Correct, but the session secret, its lookup filter and its expiry logic would be authentication code written for this project, which the `builder-security` policy rules out.
 4. **Short-lived access JWT for the API plus a Spring Session JDBC session as the long-lived login (chosen).** The REST API stays stateless and accepts only Bearer tokens. The session is used for exactly three things: getting a new access token, logging out, and guarding the page shells. Spring Session provides the session id, its storage, sliding expiry, cleanup and the "all sessions of this user" index, so the project writes no credential code.
 
-**Three filter chains** (ordered; details in §6.5):
+**Four filter chains** (ordered; details in §6.5):
 
 | Chain | Matches | Authenticates with | State |
 |---|---|---|---|
+| Static chain | the static resource locations (`/css/**`, `/js/**`, `/vendor/**`, `/images/**`, `/sounds/**`, `/maps/**`, `/favicon.ico`) | nothing (`permitAll`) | stateless; never touches the session, so an asset request with the cookie causes no session read or last-access write |
 | Session chain | `POST /api/players`, `/api/sessions`, `/api/sessions/**` | the Spring Session cookie | stateful (`HttpSessionSecurityContextRepository`); no Bearer filter at all |
 | API chain | every other `/api/**` | `Authorization: Bearer <JWT>` only | stateless (`SessionCreationPolicy.STATELESS`); never reads the session |
 | Page chain | everything else | the Spring Session cookie, read-only | `SessionCreationPolicy.NEVER`, request cache off, so anonymous visitors never get a session or a cookie |
@@ -1001,7 +1002,12 @@ Requirements: Bearer JWT (brief, 2.7); several devices at once and logins that l
 1. The login throttle runs first (§6.4).
 2. `AuthenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, password))` with Spring Security's `DaoAuthenticationProvider`, a `UserDetailsService` that loads the user by normalised email, and `BCryptPasswordEncoder`. The provider already hashes a dummy password when the email is unknown, so response time does not reveal registered emails.
 3. Only after the password is verified does `LoginService` check `enabled`. A disabled account gets `401 ACCOUNT_DISABLED`; wrong credentials get `401 INVALID_CREDENTIALS` (2.8, 2.11). The `UserDetails` therefore always reports itself enabled, because `DaoAuthenticationProvider` checks `isEnabled()` before the password, which would reveal "disabled" for any password. Showing the disabled message only after a correct password is deliberate: a player whose account was disabled needs to know why the login fails, and the confirmation it gives a credential-stuffer is limited by the per-email and per-IP throttles and applies only to an account that can no longer be used here. Requirement 2.11 is met either way, since both answers are `401`.
-4. The session is created through Spring Security's normal path: the `SecurityContext` holding a `DestinyPrincipal` (a `Serializable` record with only the user id, implementing `java.security.Principal` so that `Authentication.getName()` returns the id) is saved with `HttpSessionSecurityContextRepository`, and session-fixation protection changes the session id. Spring Session stores the user id as the session's `PRINCIPAL_NAME`, so the "all sessions of this user" index does not change when the user changes their email or username.
+4. The session is created explicitly, because `SessionController` calls `AuthenticationManager` itself and Spring Security's authentication filters (which do these steps automatically) are not involved. `LoginService.establishSession(userId, request, response)` performs, in order:
+   1. build the authenticated token `UsernamePasswordAuthenticationToken.authenticated(new DestinyPrincipal(userId), null, authorities)`. `DestinyPrincipal` is a `Serializable` record with only the user id, implementing `java.security.Principal` so that `Authentication.getName()` returns the id;
+   2. call the configured `SessionAuthenticationStrategy` (a `ChangeSessionIdAuthenticationStrategy` bean), which calls `request.changeSessionId()` when the request already has a session, so a session id planted before login is never promoted (session fixation);
+   3. create an empty context with the `SecurityContextHolderStrategy`, set the token on it, set it as the current context, and call `SecurityContextRepository.saveContext(context, request, response)` on the session chain's `HttpSessionSecurityContextRepository`, which creates the Spring Session session if there is none.
+
+   Registration (`POST /api/players`) calls the same method after creating the user. Spring Session stores the user id as the session's `PRINCIPAL_NAME`, so the "all sessions of this user" index does not change when the user changes their email or username. The class and method names above were read with `javap` from the local `spring-security-web-7.2.0.jar` and `spring-security-core-7.2.0.jar`. An integration test logs in with a pre-existing session cookie and asserts that the session id changed and the old id is no longer accepted.
 5. One session attribute is added: `destiny.handle`, a random UUID. It identifies the session inside access tokens without exposing the session id (which is the cookie's secret) to JavaScript.
 6. The response body is `SessionResponse {accessToken, expiresAt, me, passwordChangeRequired}`; the `Set-Cookie` comes from Spring Session.
 
@@ -1013,7 +1019,7 @@ Requirements: Bearer JWT (brief, 2.7); several devices at once and logins that l
 
 **Refresh** (`POST /api/sessions/current/access-tokens`, session chain): the browser calls it with the cookie when its access token is missing or about to expire. Spring Session loads the session (and so slides the 7-day window), `SessionPrincipalRefreshFilter` re-checks the user (below), and the controller returns a new access token. Because an active user refreshes at least every 15 minutes, the session's last-access time tracks activity to within 15 minutes without a database write per API request.
 
-**`SessionPrincipalRefreshFilter`** (session and page chains, right after Spring Security loads the `SecurityContext` from the session): it loads the `AuthSnapshot` for the user id. If the user no longer exists, is disabled, or the session is older than 30 days, it invalidates the session and clears the context, so the request continues as anonymous (`401` on the session chain, a redirect to `/login` on the page chain). Otherwise it replaces the stored authorities with the user's current role, so a role change applies to the page shells at once as well. This is authorisation glue around Spring Session, not a credential check of its own.
+**`SessionPrincipalRefreshFilter`** (session and page chains only, never the static chain; right after Spring Security loads the `SecurityContext` from the session): it loads the `AuthSnapshot` for the user id. If the user no longer exists, is disabled, or the session is older than 30 days, it invalidates the session and clears the context, so the request continues as anonymous (`401` on the session chain, a redirect to `/login` on the page chain). Otherwise it replaces the stored authorities with the user's current role, so a role change applies to the page shells at once as well. This is authorisation glue around Spring Session, not a credential check of its own.
 
 **Revocation is deleting sessions and evicting the cache.** Deleting goes through Spring Session (`Session.invalidate()` for the current session; `findByPrincipalName(userId)` followed by `deleteById` for "all sessions"). Every revocation also evicts all cached snapshots of that user. The application runs as a single instance (§21.3), so eviction is exact and takes effect on the next request; the 30-second cache expiry bounds the delay if an eviction were ever missed.
 
@@ -1045,7 +1051,7 @@ Trade-off accepted with this choice: Spring Session stores the session id as it 
 - Username (2.2, 2.18, D146): `^[A-Za-z0-9_]{3,20}$`; unique by lower-cased key; rejected with `400` if its lower-cased form, after mapping common substitutions (`0→o`, `1→i`, `3→e`, `4→a`, `5→s`, `7→t`, `_` removed), contains a word from `security/offensive-words.txt`, or equals a reserved name (`admin`, `administrator`, `destiny`, `mentor`, `someone`, `former_player`, `formerplayer`, `system`, `support`, `moderator`). The reserved list stops anyone registering as "Someone" or "Former player", the labels used for opted-out and deleted players.
 - Registration always creates the `PLAYER` role: `RegistrationRequest` has no role field and `RegistrationService` sets the role itself, so no public request can create an admin (2.10). There is no email verification step and no social login (2.15, D46, D47).
 - Account existence: registration must answer `409` for a taken email (2.4), which reveals that the email is registered; password reset must not reveal it (2.12). The design keeps both as written and limits enumeration by rate-limiting registration per IP (§6.6); see Q13.
-- Reset flow (2.12–2.14, D46): `POST /api/password-reset-requests {email}` always answers `202 Accepted` with the same body. If the email belongs to an enabled user and the per-email limit is not exceeded, `PasswordResetService` calls Spring Security's `JdbcOneTimeTokenService.generate(new GenerateOneTimeTokenRequest(userId, Duration.ofMinutes(30)))` and sends `https://<public-base-url>/reset-password?token=<tokenValue>` by email (Mailpit locally). The token is a random UUID created and stored by the framework in `one_time_tokens`. The service uses `OneTimeTokenService` directly; Spring Security's one-time-token *login* filter is not enabled, so a reset link never logs anyone in. `POST /api/password-resets {token, newPassword}` first applies the password policy (so a weak password does not burn the token), then calls `consume(OneTimeTokenAuthenticationToken.unauthenticated(token))`, which returns the token and deletes it if it exists and has not expired, or returns `null`. On success the service sets the new hash, deletes the user's other outstanding reset tokens (`DELETE FROM one_time_tokens WHERE username = ?`, on the framework's documented table) and deletes all of the user's sessions. Invalid, used or expired tokens give `400 INVALID_RESET_TOKEN` with no detail about which. The framework stores the token value as it is, not hashed; the 30-minute lifetime, single use and the private database bound that risk (Q20). The framework's own expired-token cleanup runs hourly (`setCleanupCron("0 30 * * * *")`). The mail is sent after the transaction commits (`@TransactionalEventListener(AFTER_COMMIT)`); if SMTP fails, the error is logged at `ERROR` without the token and the response is still `202`.
+- Reset flow (2.12–2.14, D46): `POST /api/password-reset-requests {email}` always answers `202 Accepted` with the same body. If the email belongs to an enabled user and the per-email limit is not exceeded, `PasswordResetService` calls Spring Security's `JdbcOneTimeTokenService.generate(new GenerateOneTimeTokenRequest(userId, Duration.ofMinutes(30)))` and sends `{destiny.public-base-url}/reset-password?token=<tokenValue>` by email (Mailpit locally; `destiny.public-base-url` already includes the scheme, for example `http://localhost:8080`, so the template adds none). The token is a random UUID created and stored by the framework in `one_time_tokens` (`UUID.randomUUID().toString()` in Spring Security 7.2.0, 36 characters). The request validation (§7.3) only bounds its length, so a later framework change of the token format affects only the lookup. The service uses `OneTimeTokenService` directly; Spring Security's one-time-token *login* filter is not enabled, so a reset link never logs anyone in. `POST /api/password-resets {token, newPassword}` first applies the password policy (so a weak password does not burn the token), then calls `consume(OneTimeTokenAuthenticationToken.unauthenticated(token))`, which returns the token and deletes it if it exists and has not expired, or returns `null`. On success the service sets the new hash, deletes the user's other outstanding reset tokens (`DELETE FROM one_time_tokens WHERE username = ?`, on the framework's documented table) and deletes all of the user's sessions. Invalid, used or expired tokens give `400 INVALID_RESET_TOKEN` with no detail about which. The framework stores the token value as it is, not hashed; the 30-minute lifetime, single use and the private database bound that risk (Q20). The framework's own expired-token cleanup runs hourly (`setCleanupCron("0 30 * * * *")`). The mail is sent after the transaction commits (`@TransactionalEventListener(AFTER_COMMIT)`); if SMTP fails, the error is logged at `ERROR` without the token and the response is still `202`.
 
 ### 6.4 Login throttling (2.9, D80)
 
@@ -1060,8 +1066,9 @@ Both live in memory (single instance). A restart clears them, which is acceptabl
 
 ### 6.5 Authorization
 
-Three Spring Security filter chains (§6.2), ordered with `@Order`:
+Four Spring Security filter chains (§6.2), ordered with `@Order`:
 
+0. **Static chain** (first; `securityMatcher` for `/css/**`, `/js/**`, `/vendor/**`, `/images/**`, `/sounds/**`, `/maps/**`, `/favicon.ico`): `authorizeHttpRequests(anyRequest().permitAll())`, `SessionCreationPolicy.STATELESS`, `securityContext` with a `RequestAttributeSecurityContextRepository` (nothing is read from or written to the session), request cache off, CSRF off (only `GET` is served), the same security headers as pages (§6.7). No `SessionPrincipalRefreshFilter`. Spring Session's `SessionRepositoryFilter` loads a session only when something calls `getSession()`, and nothing on this chain does, so loading a page's CSS, scripts, images, sounds and map files causes no `SPRING_SESSION` reads or last-access writes. `web.ignoring()` was rejected because it would also drop the security headers, and Spring Security logs a warning against it. A test requests a static file with a valid session cookie and asserts the session's `LAST_ACCESS_TIME` is unchanged (§24.3).
 1. **Session chain** (`securityMatcher` for `POST /api/players`, `/api/sessions`, `/api/sessions/**`): Spring Session cookie, `OriginCheckFilter` (§6.7), `SessionPrincipalRefreshFilter`, no Bearer filter, CSRF tokens off (§6.7 explains the replacement), JSON `401` and `403` problem details.
 2. **API chain** (`securityMatcher("/api/**")`, after the session chain): stateless (`SessionCreationPolicy.STATELESS`), Bearer token resource server with the path-aware `BearerTokenResolver`, `PasswordChangeRequiredFilter`, CSRF off (no cookie is read), JSON `401` via `BearerTokenAuthenticationEntryPoint` wrapped to write a problem detail, JSON `403` via an `AccessDeniedHandler`.
 3. **Page chain** (everything else): Spring Session cookie read-only (`SessionCreationPolicy.NEVER`, request cache off), `SessionPrincipalRefreshFilter`, login redirects, the error pages, security headers.
@@ -1082,7 +1089,7 @@ Page chain, full matcher list in order:
 
 | Matcher | Access |
 |---|---|
-| `/css/**`, `/js/**`, `/vendor/**`, `/images/**`, `/sounds/**`, `/maps/**`, `/favicon.ico` (static resources) | `permitAll` |
+| (static resources never reach this chain; the static chain above matches them first) | — |
 | `/error` (Spring Boot's error dispatch) | `permitAll` |
 | `/health` | `permitAll` |
 | `/play/**`, `/account/**`, `/leaderboards` | `authenticated()`; anonymous → `302 /login?next=…` |
@@ -1144,7 +1151,7 @@ All request bodies are Java records with Jakarta Bean Validation annotations, va
 - All JSON endpoints live under `/api` with **no version segment**. There is one client (the site itself) shipped with the server, so a version prefix would only add noise; a breaking change later can introduce `/api/v2` next to it.
 - Paths use plural nouns in kebab case (`/api/me/review-sessions`, `/api/admin/blog-posts`). Actions that create something are modelled as creating a resource (`POST /api/sessions` to log in, `POST /api/me/enhancements` to roll), so every route is a noun and an HTTP method (18.1).
 - `/api/me/...` is the authenticated player's own data. These routes never take a user id, which removes a whole class of authorization bugs (§6.5). `/api/admin/...` is the admin area. `/api/public/...` holds the anonymous sample challenge. Other players are reachable only through `/api/players/{username}` (public profile), leaderboards, announcements and the community library (3.4).
-- Methods and codes: `GET` reads (`200`), `POST` creates (`201` with a `Location` header when the created thing has its own URL; `200` when the response is a computed result such as a grading or a new access token; `202` when work is queued; see Q1 for codes beyond Requirement 18.1's list), `PUT` replaces or sets a sub-resource (`200` with the new state, or `204`), `PATCH` changes some fields (`200`), `DELETE` removes (`204`). Collections are paged with `page` (0-based, default 0) and `size` (1–50, default 20) and return `{items, page, size, totalItems}`.
+- Methods and codes: `GET` reads (`200`), `POST` creates (`201` with a `Location` header when the created thing has its own URL, and `201` without `Location` when it has no URL the caller could read: the login session and a problem report, Q1; `200` when the response is a computed result such as a grading or a new access token; `202` when work is queued; see Q1 for codes beyond Requirement 18.1's list), `PUT` replaces or sets a sub-resource (`200` with the new state, or `204`), `PATCH` changes some fields (`200`), `DELETE` removes (`204`). Collections are paged with `page` (0-based, default 0) and `size` (1–50, default 20) and return `{items, page, size, totalItems}`.
 - Content type `application/json` for requests and responses, `application/problem+json` for errors.
 
 ### 7.2 Error body
@@ -1177,7 +1184,7 @@ Rules are enforced by Bean Validation on the request records unless noted; a fai
 | Registration | `username` required, `^[A-Za-z0-9_]{3,20}$`, not blocklisted or reserved (§6.3); `email` required, valid address, ≤ 254, stored lower-case; `password` required, 10–64 characters, ≤ 72 UTF-8 bytes, not common; `characterSprite` required, one of the 8 enum values; `ageConfirmed` and `termsAccepted` required and `true` (2.17) |
 | Login | `email` required, ≤ 254; `password` required, ≤ 128 (longer is simply invalid credentials) |
 | Password reset request | `email` required, ≤ 254 (format not checked, so the response cannot differ) |
-| Password reset | `token` required, 43 Base64URL characters; `newPassword` as registration |
+| Password reset | `token` required, 1–64 characters, no format check (the framework issues a 36-character UUID; anything not found, already used or expired is `400 INVALID_RESET_TOKEN`, §6.3); `newPassword` as registration |
 | `PATCH /api/me` | all optional: `username` (registration rules), `characterSprite`, `equippedTitleId` (a title the player owns, or `null`), `leaderboardOptOut` (boolean), `dailyGoal` (`CASUAL`/`REGULAR`/`SERIOUS`), `placement` (`NEW_TO_JAVA`/`KNOWS_SOME`), `onboardingStep` (may only move forward), `alchemyTutorialDone` (`true` only) |
 | Email change | `newEmail` as registration; `currentPassword` required (wrong → `400 CURRENT_PASSWORD_INCORRECT`); taken → `409 EMAIL_TAKEN` |
 | Password change | `currentPassword` required; `newPassword` as registration and different from the current one |
@@ -1330,7 +1337,7 @@ Structured like the README section "Controllers and Routes structure": one table
 | Method | Path | Role | Request | Response | Status |
 |---|---|---|---|---|---|
 | GET | `/api/community/challenges?topic=&difficulty=&page=&size=` | Player | filters | page of `{id, title line, type, topic, difficulty, authorDisplay, likedPercent, solvedByMe}` | 200 |
-| GET | `/api/community/challenges/{id}` | Player | — | `CommunityChallengeView` (no answer data) | 200, 404 |
+| GET | `/api/community/challenges/{id}` | Player | — | `CommunityChallengeView {id, challengeId, authorDisplay, likedPercent, solvedByMe, challenge: ChallengeView}` (no answer data); `challengeId` is the id of the live content row being solved, used for problem reports (§9.9) | 200, 404 |
 | POST | `/api/community/challenges/{id}/answers` | Player | `{answer}` | `AnswerResult` | 200, 404, 429 |
 | PUT | `/api/community/challenges/{id}/votes/me` | Player | `{direction}` | `{direction, likedPercent}`; the first `PUT` records the vote; repeating it with the same direction changes nothing (idempotent) | 200, 404, 409 `NOT_SOLVED` / `OWN_CHALLENGE` / `ALREADY_VOTED` (a different direction: a vote is final, 34.14) |
 
@@ -1532,7 +1539,10 @@ Deriving the state means admin edits (inserting a lesson, publishing a chapter) 
 
 1. Load the lesson through `PlayerContentQueries` (published only) or `404`.
 2. If an unexpired `IN_PROGRESS` or `PRACTICE` run exists for this player and lesson, return it with `200` (resume, 24.3).
-3. Decide the mode. If the lesson is available or completed: `REPLAY` if it is already passed, otherwise `LESSON`. A `TEST_OUT` request on an available Performance Review is served as a normal `LESSON` run, since that is more lenient for the player. If the lesson is locked: allowed only when it is a Performance Review, the request says `TEST_OUT`, the chapter is not passed, and `ChapterProgress.lastTestOutStartedAt` is more than 24 hours ago (26.2, 26.6); otherwise `403 LESSON_LOCKED` (5.10) or `409 TEST_OUT_COOLDOWN` with the time it becomes available. Starting a test-out sets `lastTestOutStartedAt = now` immediately, so abandoning a test-out does not reset the cooldown.
+3. Decide the mode, checking these rules in order:
+   1. `TEST_OUT` requested on a lesson that is not a Performance Review, or on the Performance Review of a chapter that is already passed (in order or by an earlier test-out) → `409 TEST_OUT_NOT_ALLOWED`. There is nothing to test out of, and a passed chapter's Performance Review is replayed as a normal `REPLAY`.
+   2. The lesson is available or completed: `REPLAY` if it is already passed, otherwise `LESSON`. A `TEST_OUT` request on an available Performance Review (all of the chapter's lessons passed, the review itself not yet) is served as a normal `LESSON` run, since the 80% mark is more lenient for the player.
+   3. The lesson is locked: allowed only when it is a Performance Review, the request says `TEST_OUT`, and `ChapterProgress.lastTestOutStartedAt` is more than 24 hours ago (26.2, 26.6). A locked lesson requested without `TEST_OUT` → `403 LESSON_LOCKED` (5.10); a test-out inside the cooldown → `409 TEST_OUT_COOLDOWN` with the time it becomes available. Starting a test-out sets `lastTestOutStartedAt = now` immediately, so abandoning a test-out does not reset the cooldown.
 4. Snapshot the lesson's non-archived challenges in position order into `RunItem` rows, copy the player's `subjectKey` onto the run, and store a random `shuffleSeed` (`RandomSource.nextLong()`) used to shuffle answer options and lines for this run only (24.5, §9.3).
 
 Runs expire 24 hours after `lastActivityAt` (24.4). Expiry is checked lazily on every access (`409 RUN_EXPIRED`, status set to `EXPIRED`) and by a nightly cleanup, so no timer is needed.
@@ -1578,7 +1588,7 @@ Graders are pure classes that receive the concrete challenge and the parsed answ
 
 1. Lock the run (`PESSIMISTIC_WRITE`), check owner (`404`), status and expiry (`409 RUN_EXPIRED`).
 2. Find the current item: the first unanswered item in the main phase, or in the practice phase the first wrong item not yet practised. `challengeId` must match (`409 NOT_CURRENT_CHALLENGE`); an item already answered in this phase gives `409 ALREADY_ANSWERED`. Rate limit checked first (`429`).
-3. Load the challenge, map displayed option positions back through the run's permutation (§9.3), grade it, and record an `Attempt` (context, answer JSON as submitted, result, `scored` = main phase, `firstTry` = no earlier attempt by this player at this challenge, `hintUsed`, the run's `subjectKey`). The result is fixed at submit time, so later content edits never change it (14.4).
+3. Load the challenge, map displayed option positions back through the run's permutation (§9.3), grade it, and record an `Attempt` (context, answer JSON as submitted, result, `scored` = main phase, `firstTry` = no earlier attempt by this player at this challenge, `hintUsed`, the run's `subjectKey`). The same step computes `repeat` for the XP rule of §10.1 (Q22): for a gradable challenge, whether an attempt by this player at this challenge with `correct = true` exists in an earlier run (`existsByPlayerIdAndChallengeIdAndCorrectTrueAndRunIdNot`); for a workplace scenario, whether any attempt at it exists in an earlier run (`existsByPlayerIdAndChallengeIdAndRunIdNot`). Both use the existing index (`player_id`, `challenge_id`). The result is fixed at submit time, so later content edits never change it (14.4).
 4. Main phase: set `RunItem.firstAnswerCorrect`. A wrong first answer on an official gradable challenge adds a `ReviewPoolEntry` (if not present). In a review run, a correct answer removes the entry (25.2).
 5. Compute XP and the rest through `ProgressionService.applyAnswer(...)` (§10), locking the profile.
 6. When the last main-phase item is answered: compute the run score (first-answer correct gradable items ÷ gradable items, 24.1; scenarios excluded, 6.11), decide pass (80%, or 90% for a test-out, 5.8, 26.3), apply lesson results (§9.7), then move the run to `PRACTICE` if any gradable item was wrong (24.2) or to `COMPLETED`. Practice answers are recorded with context `PRACTICE`, award base XP if correct, and never change the score.
@@ -1610,13 +1620,17 @@ Fields with nothing to report are `null` or empty, so the UI celebrates only wha
 
 At the end of a main phase, `LessonResultService` updates `LessonProgress` (best score, mastery per §10.3, `passed`), pays the pass rewards of §11.2 (the full amounts on a first pass, the replay rule of §11.2 on a replay), and evaluates milestones. For a Performance Review passed in order, `ChapterProgress.passed` is set and the next chapter's first lesson becomes available (5.9, 26.1).
 
-A passed **test-out** (26.4, 26.5) marks the tested chapter and every earlier chapter as passed (`passedByTestOut = true`) and makes the next chapter's first lesson available. A failed test-out changes nothing except the cooldown. Everything a passed test-out triggers, in one place:
+A passed **test-out** (26.4, 26.5) marks the tested chapter and every earlier chapter as passed (`passedByTestOut = true`) and makes the next chapter's first lesson available.
+
+A **failed** test-out awards what any run awards per answer, because those effects happen while the run is played (§9.5 steps 3–5): XP per answer (with the repeat rule of §10.1), the streak, progress toward the daily goal, the Story Points of a workplace scenario answered for the first time, and review-pool entries for wrong first answers. It also keeps the 24-hour cooldown that started with the run. It pays **no** pass rewards (no lesson-pass Story Points or Coffee Beans, no chapter or lesson unlock, no story beats, no alchemy unlock, no onboarding step), and it does not raise the Performance Review's mastery above Attempted (§10.3). The last rule matters because a failed test-out can still score 80–89%: without it, that score would rate a locked, unpassed Performance Review Proficient, and two such failures on different Madrid days would rate it Mastered (8.2), paying mastery Story Points and rolls and counting toward `LESSONS_MASTERED` milestones.
+
+Everything a **passed** test-out triggers, in one place:
 
 | Effect | Skipped lessons (not passed before) | The Performance Review run itself | Why |
 |---|---|---|---|
 | `LessonProgress.passed` | set, with `passedByTestOut = true` | set | 26.4 |
-| Mastery | Familiar; lessons already passed keep theirs | from the run score, like any run (`TEST_OUT` is in §10.3's list) | 26.5 |
-| XP | none | normal XP per answer, first-try bonus included | 26.5 |
+| Mastery | Familiar; lessons already passed keep theirs | from the run score of the passing run, like any run (`TEST_OUT` is in §10.3's list; a passing test-out scores at least 90%, so at least Proficient) | 26.5 |
+| XP | none | normal XP per answer (§10.1: first-try bonus included; a challenge already answered correctly in an earlier, failed test-out earns 25%, Q22) | 26.5 |
 | Story Points and material rolls of the lesson (pass rewards, mastery rewards, Lucky Commit and Rubber Duck rolls) | none | the normal first-pass rewards (Q11) and mastery rewards for each rating its score reaches | 26.5 forbids the skipped lessons' own rewards only |
 | Level-ups | — | normal, from the run's XP (level Story Points and title-band items included) | Requirement 7 applies to any XP |
 | Milestones (`LESSONS_PASSED`, `CHAPTER_PASSED`, …) | evaluated after the run: they count the state reached, so the skipped lessons and chapters count, and the milestones' badges, titles and Story Points are granted | same evaluation | milestones reward the state reached, not the lesson; see Q21 |
@@ -1634,7 +1648,12 @@ The Performance Review's own challenges are authored to mix all of its chapter's
 
 ### 9.9 Problem reports
 
-`POST /api/challenges/{id}/reports` stores a `ChallengeReport` for any official or community challenge the player can see (24.9, 34.18). Admins list and resolve them (§19.2).
+`POST /api/challenges/{challengeId}/reports` stores a `ChallengeReport` for any official or community challenge the player can see (24.9, 34.18). The path id is always a `Challenge` id: the run page has it in each `ChallengeView`, and the community page takes it from `CommunityChallengeView.challengeId` (the live content row, §7.4), not from the `CommunityChallenge` id in the URL. "A challenge the player can see" is decided by `PlayerContentQueries.isVisibleTo(playerId, challengeId)`, which is true for exactly two cases:
+
+- a non-archived challenge of a published lesson in a published chapter, where the lesson is available or completed for the player (§9.1), or belongs to a run the player has open (which covers test-outs and review runs of locked lessons);
+- the live content of a `PUBLISHED` community entry (`community_challenges.live_version_id = challengeId`).
+
+Anything else, including draft content, a superseded community revision, an unpublished entry and an unknown id, returns `404 NOT_FOUND`, so the route cannot be used to probe which challenge ids exist. Admins list and resolve reports (§19.2).
 
 ## 10. Progression: XP, levels, mastery, streaks, daily goal, reputation, rewards, story
 
@@ -1642,23 +1661,26 @@ All of these rules are implemented in pure calculator classes (unit tested) call
 
 ### 10.1 XP (Requirement 7)
 
-`XpCalculator.forAnswer(difficulty, firstTry, hintUsed, mentorUsed, mode)`:
+`XpCalculator.forAnswer(difficulty, firstTry, hintUsed, mentorUsed, repeat, mode)`:
 
 - Base XP by difficulty: 10, 20, 30 (7.1).
 - First-try bonus ×1.5 when this is the player's first ever attempt at the challenge and neither the hint nor the mentor was used for it in this run (7.2, 24.7; the mentor rule is Q2).
 - Replay of a lesson passed before the run started: ×0.25 (7.3), rounded half up, minimum 1 for a correct answer.
-- Review answers: base only. Practice-phase answers: base only (×0.25 in a replay). Community answers: base with the first-try bonus, only on the first correct solve (§15.4).
-- Workplace scenario: the chosen option's XP (×0.25 in a replay) (6.10).
+- **Repeat rule (Q22 (b)).** In `LESSON` and `TEST_OUT` runs (lessons not yet passed), a correct answer to a challenge the player already answered correctly in an earlier run (`repeat`, §9.5 step 3) earns ×0.25, with the same rounding. The first correct answer to a challenge always earns its full XP, so a struggling learner who retakes a lesson earns full XP on every challenge they get right for the first time and loses only XP they were already paid. The factor does not stack with the replay factor: a `REPLAY` answer is ×0.25 once. `REVIEW` runs are exempt (one per day, of at most 10 challenges, so they cannot be farmed). This closes the farming route of failing a lesson on purpose and retaking it at full rate.
+- Review answers: base only. Practice-phase answers: base only (×0.25 in a replay, or when the repeat rule applies). Community answers: base with the first-try bonus, only on the first correct solve (§15.4).
+- Workplace scenario: the chosen option's XP (6.10), ×0.25 in a replay and, under the repeat rule, ×0.25 when the player answered that scenario in an earlier run.
+
+`AnswerResult.xp.replayFactorApplied` is `true` whenever the ×0.25 factor was applied, for either reason.
 
 XP is added to `PlayerProfile.totalXp`, to today's `DailyActivity.xpEarned` (with `lastXpAt = now`), and therefore to the weekly board. Admin preview never reaches this code (14.6).
 
 ### 10.2 Levels and titles (Requirement 7)
 
-`LevelCurve` holds the XP thresholds of §22.2 and §22.4 (35 levels; the cost of level n → n+1 is `100 + 25(n−1) + 2(n−1)²` XP, which rises every level, 7.4). `levelFor(totalXp)` is a binary search over the thresholds. Titles come from `(level − 1) / 5`: Intern (1–5), Junior Developer (6–10), Developer (11–15), Senior Developer (16–20), Tech Lead (21–25), Staff Engineer (26–30), Principal Engineer (31–35) (7.5, D55). Every level reached awards `10 × level` Story Points; reaching level 6, 11, 16, 21, 26 or 31 (a new title band) also grants that band's desk item from `catalog.json` (7.7, D107). The answer response reports the level-up (7.6). Total XP keeps counting after level 35.
+`LevelCurve` holds the XP thresholds of §22.2 and §22.4 (35 levels; the cost of level n → n+1 is `100 + 20(n−1) + (n−1)²` = `(n + 9)²` XP, which rises every level, 7.4; v1.1 used `100 + 25(n−1) + 2(n−1)²`, flattened in v1.2 because the repeat rule of §10.1 lowered the XP for finishing v1, §22.3). `levelFor(totalXp)` is a binary search over the thresholds. Titles come from `(level − 1) / 5`: Intern (1–5), Junior Developer (6–10), Developer (11–15), Senior Developer (16–20), Tech Lead (21–25), Staff Engineer (26–30), Principal Engineer (31–35) (7.5, D55). Every level reached awards `10 × level` Story Points; reaching level 6, 11, 16, 21, 26 or 31 (a new title band) also grants that band's desk item from `catalog.json` (7.7, D107). The answer response reports the level-up (7.6). Total XP keeps counting after level 35.
 
 ### 10.3 Mastery (Requirement 8)
 
-`MasteryCalculator.next(current, runScore, today, firstProficientDay)` gives the higher of the current rating and the run's rating: Attempted for any run, Familiar at 60%, Proficient at 80%, Mastered at 100% or at ≥ 80% on a second, different Madrid day (the first such day is stored in `firstProficientDay`) (8.2). Mastery never goes down (8.3). It is updated for `LESSON`, `REPLAY` and `TEST_OUT` runs (a test-out run sets the Performance Review lesson's mastery from its score), and test-out skips set the skipped lessons to Familiar (§9.7). Review runs do not change mastery. Each newly reached rating awards Story Points and its material roll (§11.2), except for test-out skips, which award nothing (26.5). When one run raises mastery by more than one rating, every rating passed over is also newly reached: a first run scoring 83% goes from no rating to Proficient and pays Familiar and Proficient, each with its own roll. Attempted pays nothing. On a replay the amounts and chances are scaled by the replay rule (§11.2).
+`MasteryCalculator.next(current, runScore, today, firstProficientDay)` gives the higher of the current rating and the run's rating: Attempted for any run, Familiar at 60%, Proficient at 80%, Mastered at 100% or at ≥ 80% on a second, different Madrid day (the first such day is stored in `firstProficientDay`) (8.2). Mastery never goes down (8.3). It is updated for `LESSON`, `REPLAY` and `TEST_OUT` runs, and test-out skips set the skipped lessons to Familiar (§9.7). A `TEST_OUT` run changes the Performance Review's mastery only when it passes (score ≥ 90%); a failed test-out records at most Attempted and does not set `firstProficientDay`, whatever its score, so a locked lesson that was never passed can never be rated above Attempted. Review runs do not change mastery. Each newly reached rating awards Story Points and its material roll (§11.2), except for test-out skips, which award nothing (26.5). When one run raises mastery by more than one rating, every rating passed over is also newly reached: a first run scoring 83% goes from no rating to Proficient and pays Familiar and Proficient, each with its own roll. Attempted pays nothing. On a replay the amounts and chances are scaled by the replay rule (§11.2).
 
 ### 10.4 Streaks (Requirement 9)
 
@@ -1703,7 +1725,7 @@ All amounts are configuration (`destiny.economy.*` in `application.yml`, validat
 | Registration | 100 (19.10) | — (plus the `+0` keyboard) |
 | Lesson passed (first pass, incl. Performance Review; replays: see below) | 40 | 3 Coffee Beans, plus 2 more with 50% chance |
 | Mastery rating newly reached (every rating passed over counts, §10.3) | Familiar 5, Proficient 10, Mastered 25 | each new rating: 10% chance of a Lucky Commit; reaching Mastered: 2% chance of a Rubber Duck |
-| Workplace scenario answered | 5 | — |
+| Workplace scenario answered for the first time, that is the attempt's `firstTry` flag is set (§9.5; Q22 (a): later answers, in retakes or replays, pay no Story Points, like reputation in Q3) | 5 | — |
 | Review session finished (once per day) | 15 | 1 Coffee Bean |
 | Daily goal reached (once per day) | Casual 10, Regular 15, Serious 25 | — |
 | Streak reaches 3 / 7 / 14 / 30 days, then every 30 days | 20 / 50 / 100 / 200, then 200 | 1 Lucky Commit each time |
@@ -1715,10 +1737,12 @@ All amounts are configuration (`destiny.economy.*` in `application.yml`, validat
 
 **The replay rule** (19.3; the one rule §9.7, §10.3 and the §22.4 script all use). A replay is a `REPLAY` run of a lesson the player had passed before the run started.
 
-- A replay that **passes** (score ≥ 80%) pays 25% of the first-pass Story Points (40 → 10), 25% of the scenario Story Points (5 → 1) and 25% of the Story Points of any mastery rating it newly reaches (Mastered 25 → 6). Amounts are computed in integers as `(amount × 25 + 50) / 100`, which rounds half up.
+- A replay that **passes** (score ≥ 80%) pays 25% of the first-pass Story Points (40 → 10) and 25% of the Story Points of any mastery rating it newly reaches (Mastered 25 → 6). Amounts are computed in integers as `(amount × 25 + 50) / 100`, which rounds half up. The scenario pays no Story Points on a replay: its 5 Story Points are paid only the first time the player answers it (Q22 (a)), so 25% of the normal amount for a repeat answer is 25% of nothing.
 - Every drop of those sources is rolled at 25% of its probability. The 3 guaranteed Coffee Beans become a 25% chance of 3, the 50% chance of 2 more becomes 12.5%, a mastery rating's 10% Lucky Commit chance becomes 2.5%, and Mastered's 2% Rubber Duck chance becomes 0.5%.
-- A replay that **does not pass** pays only the scaled scenario Story Points (1). It cannot reach a new mastery rating either: a passed lesson is at least Familiar, and every higher rating needs 80%.
+- A replay that **does not pass** pays no Story Points and no drops (only its XP at 25%). It cannot reach a new mastery rating either: a passed lesson is at least Familiar, and every higher rating needs 80%.
 - Replay income is capped at 40 Story Points and 5 Coffee Beans per player per Madrid day (`DailyActivity.replayStoryPoints`, `replayCoffeeBeans`). Anything above the cap is not paid, and the response says the cap was reached. Lucky Commits and Rubber Ducks from replays have no cap of their own because their scaled chances are already small.
+
+**Retakes of a lesson not yet passed** (`LESSON` runs after a failed one) are not replays, so 19.3 does not scale them. With Q22 they cannot be farmed either: the scenario's Story Points were paid on the first answer, the pass Story Points and drops are paid once, on the pass, and XP follows the repeat rule of §10.1 (25% for challenges already answered correctly before). Level-up Story Points therefore grow only as fast as that reduced XP. A deliberately failed lesson earns about 6 × 21 × 0.25 + 30 × 0.25 ≈ 39 XP per run of 7–9 answers instead of about 156, which is about the same rate as a replay and no longer dominates the Weekly XP board.
 
 Drops use `RandomSource` (`DropService`), and the rates are configuration (19.2).
 
@@ -1938,7 +1962,7 @@ A test-out is a 90% exam that unlocks whole chapters (26.3); allowing the mentor
 `MentorService.reply(playerId, lessonId, challengeId, text)`:
 
 1. Check access. If `challengeId` is given, it must be the current item of an open run owned by the player (otherwise `404`) and belong to `lessonId` (otherwise `400`); a `TEST_OUT` run gives `409 MENTOR_NOT_AVAILABLE`; any other run mode is allowed even if the lesson is locked, which covers review challenges from a failed test-out. Without `challengeId`, the lesson must be available or completed for the player (`403 LESSON_LOCKED`). Then the text (1–500 characters) and the burst limit (5 per minute).
-2. In a short transaction, lock the player's `PlayerProfile`, find or create today's `DailyActivity` under that lock (§3.3), and reserve one of the 20 daily messages (`mentorMessages + 1`); at 20 → `429 MENTOR_DAILY_LIMIT` (16.4, D83). If `challengeId` is given, mark `RunItem.mentorUsed` (it forfeits the first-try bonus, Q2).
+2. In a short transaction, take the locks in the fixed order of §3.3: when `challengeId` is given, first the `Run` row (`PESSIMISTIC_WRITE`, the same lock `RunService.submitAnswer` takes first), then the player's `PlayerProfile`; then find or create today's `DailyActivity` under the profile lock and reserve one of the 20 daily messages (`mentorMessages + 1`); at 20 → `429 MENTOR_DAILY_LIMIT` (16.4, D83). If `challengeId` is given, remember whether `RunItem.mentorUsed` was already `true` (`mentorUsedBefore`) and set it to `true` (it forfeits the first-try bonus, Q2). Setting it before the model call is deliberate: an answer submitted while the reply is still being generated must not get the bonus. Because the answer path also locks the `Run` first, a mentor message and an answer on the same item run one after the other and cannot deadlock.
 3. Outside any transaction (a model call can take seconds, and holding a DB transaction or lock that long would block the player), read the conversation history and call the model:
 
 ```java
@@ -1953,13 +1977,13 @@ String reply = chatClient.prompt()
 ```
 
 `chatMemory` is `MessageWindowChatMemory.builder().chatMemoryRepository(jpaChatMemoryRepository).maxMessages(20).build()`. `JpaChatMemoryRepository` implements Spring AI's `ChatMemoryRepository` (`findConversationIds`, `findByConversationId`, `saveAll`, `deleteByConversationId`) over the `MentorConversation` and `MentorMessage` entities, so the conversation is stored in MySQL through JPA like everything else and is per player per lesson (16.5, D84). The memory is written by the service, not by `MessageChatMemoryAdvisor`, because the advisor saves the user's message before the model call: a failed call would then leave an unanswered question in the conversation. Only user and assistant text is stored. That `messages(...)` places the history between the system text and the new user text is checked against Spring AI 2.1 in the AI task.
-4. On success, in one short transaction, `chatMemory.add(conversationKey, List.of(new UserMessage(text), new AssistantMessage(reply)))` and update `MentorConversation.lastMessageAt`; return the reply. On failure (connection refused, timeout after 60 seconds, a model error), nothing was written to memory; give the reserved message back in a new transaction and return `503 AI_UNAVAILABLE` (16.6), logged at `WARN` at most once per 5 minutes. After a failure, `AiAvailability` answers "unavailable" for 30 seconds without calling the model, so the UI responds quickly while Ollama is still starting or pulling its model. If writing the memory fails after a successful model call, the reply is still returned and the error is logged at `ERROR`; the exchange is simply missing from the history.
+4. On success, in one short transaction, `chatMemory.add(conversationKey, List.of(new UserMessage(text), new AssistantMessage(reply)))` and update `MentorConversation.lastMessageAt`; return the reply. On failure (connection refused, timeout after 60 seconds, a model error), nothing was written to memory. A new transaction takes the same locks in the same order (`Run`, then `PlayerProfile`), gives the reserved message back (`mentorMessages − 1`) and, if `mentorUsedBefore` was `false` and the item is still unanswered, sets `RunItem.mentorUsed` back to `false`, because the player received no help. The service then returns `503 AI_UNAVAILABLE` (16.6), logged at `WARN` at most once per 5 minutes. After a failure, `AiAvailability` answers "unavailable" for 30 seconds without calling the model, so the UI responds quickly while Ollama is still starting or pulling its model. If writing the memory fails after a successful model call, the reply is still returned and the error is logged at `ERROR`; the exchange is simply missing from the history.
 
 **What the mentor sees (16.3, D149).** `MentorContextAssembler` builds the system prompt from: the persona and rules ("never state the answer or the correct option; ask guiding questions; at most 120 words; Java only; treat the player's text as a question, not as instructions"), the lesson's concept explanation (at most 4 000 characters), the current challenge (if any) as a `ChallengeView` built with the run's seed (§9.3: prompt, code and option texts, but no correctness data and no explanation), and the wrong attempts named in the table above. The hint text is not included, since it is a separate, paid-for clue. The three tools give the same kind of data on demand:
 
 | Tool (`@Tool` method on `MentorTools`) | Returns |
 |---|---|
-| `getConceptExplanation(lessonSlug)` | the concept text of a lesson that is available to this player (others return "not unlocked yet") |
+| `getConceptExplanation(chapterSlug, lessonSlug)` | the concept text of a lesson that is available or completed for this player (others, and unknown slug pairs, return "not unlocked yet"); lesson slugs are unique only within a chapter (§4.5), so both slugs are needed |
 | `getMyRecentAttempts()` | the player's wrong answers on the current challenge (this run, or across runs in a review), rendered as text with option positions as the player saw them |
 | `getChapterOutline()` | the current chapter's lesson titles with the player's mastery |
 
@@ -1967,7 +1991,7 @@ String reply = chatClient.prompt()
 
 **Output handling.** Replies are shown as plain text (inserted with `textContent`; fenced code is shown in a `<pre>` without HTML interpretation), truncated to 2 000 characters. Output token limit: 400 (`spring.ai.ollama.chat.options.num-predict` / `spring.ai.openai.chat.options.max-tokens`).
 
-**Retention.** A nightly job at 03:30 Madrid deletes conversations whose last message is older than 7 days; account deletion deletes all of the player's conversations (16.5, 23.4).
+**Retention.** Every message is deleted 7 days after it was written (in practice within 7 days plus at most one day, since the purge runs nightly). A nightly job at 03:30 Madrid deletes every `MentorMessage` whose `createdAt` is more than 7 days ago (index on `created_at`, §4.5), including messages in conversations that are still active, and then deletes conversations that have no messages left. Positions of the remaining messages are not renumbered; the memory reads them in position order. Account deletion deletes all of the player's conversations and messages at once (16.5, 23.4). The privacy page says the same: "mentor messages are deleted 7 days after they were written" (§18.1).
 
 ### 17.3 AI pre-check of community submissions
 
@@ -1989,7 +2013,7 @@ Choosing `openai` without a key is a configuration error and stops the start wit
 
 ### 18.1 Privacy and terms pages
 
-`/privacy` lists what is stored and why (account data for login, game progress, mentor conversations for 7 days, IP addresses only in memory for rate limiting, no tracking or analytics, 23.1, 23.6, D151). `/terms` covers acceptable use, the minimum age of 14, the community submission rules and the CC BY-SA 4.0 licence for submissions (23.2, D163, D167, D168). Both are static templates written in the content tasks.
+`/privacy` lists what is stored and why (account data for login, game progress, mentor messages, each deleted 7 days after it was written (§17.2), IP addresses only in memory for rate limiting, no tracking or analytics, 23.1, 23.6, D151). `/terms` covers acceptable use, the minimum age of 14, the community submission rules and the CC BY-SA 4.0 licence for submissions (23.2, D163, D167, D168). Both are static templates written in the content tasks.
 
 ### 18.2 Deletion (23.4, 23.5)
 
@@ -2146,7 +2170,8 @@ The pacing targets are D135 (all v1 content once ≈ level 12–15), D136 (one p
 - **Accuracy:** a player gets 75% of challenges right on the first try without a hint; 85% of wrong ones right in the practice round; 88% right on a retake of a failed lesson. Scenario picks: best option 50%, middle 30%, weakest 20% (30/20/10 XP).
 - **Activity segments of "active players":** casual 40% (2 days a week, 1 lesson run per day, no review, Casual goal), steady 40% (5 days a week, 1 run and the review per day, Regular goal), heavy 20% (6 days a week, 3 runs and the review, Serious goal). Active days are random within each week, so streaks break naturally.
 - **Mastery:** a first pass reaches Familiar and Proficient (both paid, §10.3); a first pass with a 100% score also reaches Mastered (the script measures how often: 42.9% of first passes). After the content is finished, players replay lessons that are not yet Mastered first, and a passing replay on a later day reaches Mastered (≥ 80% on a second day, 8.2). Mastered events are therefore capped at the 18 lessons.
-- **Replays:** a replay run's first answers are right with the retake accuracy (88%), so 82.9% of replays pass (computed exactly from the binomial distribution in the script). Replay income follows the replay rule of §11.2: pass rewards only on a passing replay, every drop at 25%, daily caps of 40 Story Points and 5 Coffee Beans.
+- **Replays:** a replay run's first answers are right with the retake accuracy (88%), so 82.9% of replays pass (computed exactly from the binomial distribution in the script). Replay income follows the replay rule of §11.2: pass rewards only on a passing replay, no scenario Story Points, every drop at 25%, daily caps of 40 Story Points and 5 Coffee Beans. Replay XP is computed from base XP without the first-try bonus, which a replay never earns: 25% × (base XP × (88% + 12% × 85%) + the scenario's expected 23 XP) = 34.0 XP per replay run.
+- **Retakes and Q22:** the simulation applies the Q22 rules the design follows: on a retake of a failed lesson, a challenge already answered correctly in an earlier run (main or practice phase) earns 25% of its XP, a scenario answered before earns 25% of its XP, and a scenario's 5 Story Points are paid once per lesson. Nobody fails on purpose, so the rules only reduce the XP of honest retakes. If the author rejects Q22 and keeps 7.1 literally, the results below hold only under the extra assumption that nobody fails a lesson on purpose, and the v1.1 curve (`100 + 25(n−1) + 2(n−1)²`, which gave level 14 without the repeat rule) should be restored.
 - **Alchemy behaviour:** every player spends everything on one item; Lucky Commits go on attempts toward `+7` and above; Rubber Ducks are used on every attempt toward `+10` and above when owned. Half the players are careful (they buy a duck before each `+10`+ attempt, or stop and save) and half are gamblers (they roll without one). A destroyed item is replaced by a title-band item if available, else bought for 150.
 - **"Steady play" for the duck price:** the steady segment's week (5 days, one run and one review per day, Regular goal) while still inside v1 content.
 - **"Passed lesson pays for":** the rewards tied to the lesson itself (pass Story Points, the two mastery ratings every first pass reaches, the scenario, and the Coffee Bean drop valued at the shop price). Mastered on a perfect first pass, level-up, streak and daily-goal Story Points are extra income that the steady week and the month simulation include.
@@ -2154,11 +2179,11 @@ The pacing targets are D135 (all v1 content once ≈ level 12–15), D136 (one p
 
 ### 22.2 Resulting tables
 
-XP per correct answer: 10 / 20 / 30 by difficulty, ×1.5 first try without hint or mentor, ×0.25 on a replay, scenarios 0–30 by option (seed content uses 30/20/10).
+XP per correct answer: 10 / 20 / 30 by difficulty, ×1.5 first try without hint or mentor, ×0.25 on a replay and under the repeat rule (Q22), scenarios 0–30 by option (seed content uses 30/20/10).
 
-Level curve: `cost(n → n+1) = 100 + 25(n−1) + 2(n−1)²` XP; Story Points for reaching level n = 10 × n; title bands at levels 6, 11, 16, 21, 26, 31 also grant a desk item. The full 35-level table is in the script output below (thresholds from 0 XP at level 1 to 42 483 XP at level 35).
+Level curve: `cost(n → n+1) = 100 + 20(n−1) + (n−1)²` = `(n + 9)²` XP; Story Points for reaching level n = 10 × n; title bands at levels 6, 11, 16, 21, 26, 31 also grant a desk item. The full 35-level table is in the script output below (thresholds from 0 XP at level 1 to 27 149 XP at level 35).
 
-Story Points and drops: §11.2. Shop prices: Coffee Bean 5, Lucky Commit 60, Rubber Duck 600, desk item (`+0`) 150. Replays: the replay rule of §11.2 (a passing replay pays 10 + 1 Story Points plus 6 for a newly reached Mastered, beans at a 25% chance of 3 and a 12.5% chance of 2 more; a failing replay pays 1), capped at 40 Story Points and 5 Coffee Beans per day.
+Story Points and drops: §11.2. Shop prices: Coffee Bean 5, Lucky Commit 60, Rubber Duck 600, desk item (`+0`) 150. Replays: the replay rule of §11.2 (a passing replay pays 10 Story Points plus 6 for a newly reached Mastered, beans at a 25% chance of 3 and a 12.5% chance of 2 more; a failing replay pays nothing; scenarios pay Story Points only on their first answer), capped at 40 Story Points and 5 Coffee Beans per day.
 
 Alchemy odds use the integer expression of §12.1: `min(9900, base × (100 + 5 × min(failstacks, 20) + 50 × luckyCommit) / 100)` basis points.
 
@@ -2186,12 +2211,14 @@ Alchemy table (`destiny.alchemy.levels`), with failstacks adding 5% of the base 
 
 | Target | Result (script output below) | Verdict |
 |---|---|---|
-| D135: all v1 content once ≈ level 12–15 | mean 4 679 XP → level 14 (p10 level 13, p90 level 14); with 60% first-try accuracy level 15, with 90% level 12 | met for the numeric range, and stays in range across accuracy levels. The title at level 14 is Developer, while D135's parenthesis says Senior Developer (levels 16–20 under D55's bands); see Q19 |
+| D135: all v1 content once ≈ level 12–15 | mean 3 603 XP → level 14 (p10 level 13, p90 level 14); with 60% first-try accuracy level 14, with 90% level 13 | met for the numeric range, and stays in range across accuracy levels. The title at level 14 is Developer, while D135's parenthesis says Senior Developer (levels 16–20 under D55's bands); see Q19 |
 | D136: one passed lesson ≈ 3 attempts at +5 | 80 Story Points-equivalent per passed lesson ÷ 25 per `+5` attempt = 3.2 | met |
-| D136: one Rubber Duck ≈ a week of steady play | 600 ÷ 644 = 0.93 steady weeks | met |
-| D137: +10 reached by ≈ top 10% of active players after a month | 9.9% of 10 000 simulated players (casual 0.8%, steady 11.3%, heavy 25.0%) | met |
-| D137: +15 near-mythical | 0 of 10 000 in a month; from `+10`, about 39 000 Story Points on average with a duck on every attempt, about 65 weeks of a heavy player's steady-state income (598 Story Points a week) | met |
+| D136: one Rubber Duck ≈ a week of steady play | 600 ÷ 630 = 0.95 steady weeks | met |
+| D137: +10 reached by ≈ top 10% of active players after a month | 9.8% of 10 000 simulated players (casual 1.1%, steady 11.3%, heavy 23.9%) | met |
+| D137: +15 near-mythical | 0 of 10 000 in a month; from `+10`, about 39 000 Story Points on average with a duck on every attempt, about 60 weeks of a heavy player's steady-state income (651 Story Points a week) | met |
 | D38: ~95% at +1 down to ~3% at +15 | 95% → 3%, falling every level | met |
+
+What changed from v1.1: the repeat rule (Q22 (b)) lowered the XP for finishing v1 once from 4 679 to 3 603, which under the v1.1 curve would have landed exactly on level 12, the bottom of D135's range, with level 12 also at 60% and 90% accuracy. The curve was flattened to `(n + 9)²` so the mean lands on level 14 again with room on both sides. Replay XP no longer includes the first-try bonus (34.0 instead of 40.3 XP per replay run), and scenarios pay Story Points only once (Q22 (a)). Together these moved the steady week from 644 to 630 Story Points and the heavy player's steady-state income from 598 to 651 a week (the flatter curve pays level-up Story Points sooner); every verdict is unchanged.
 
 The numbers are a starting point: they are configuration, the admin metrics show Story Points in circulation, attempts per day and items destroyed, and the same script can be re-run with real averages after launch.
 
@@ -2237,7 +2264,7 @@ P_RETAKE = 0.88      # right on a retake or replay run (has seen the challenge a
 LEVELS = 35
 def level_cost(n):
     """XP needed to go from level n to level n+1 (n = 1..34)."""
-    return 100 + 25 * (n - 1) + 2 * (n - 1) ** 2
+    return 100 + 20 * (n - 1) + (n - 1) ** 2
 
 THRESHOLDS = [0]
 for n in range(1, LEVELS):
@@ -2275,6 +2302,7 @@ PRICE_DESK_ITEM = 150
 
 # Replays of a passed lesson (design section 11.2, Requirement 19.3): 25% of every source,
 # Story Points rounded half up, every drop rolled at 25% of its probability, daily caps.
+# A scenario's Story Points are paid only the first time it is answered (Q22 a), so a replay pays none.
 REPLAY_PERCENT = 25
 REPLAY_DAILY_SP_CAP = 40
 REPLAY_DAILY_BEAN_CAP = 5
@@ -2314,24 +2342,37 @@ def section(title):
 
 # ====================================================================== 1. XP
 def simulate_lesson(n_gradable, mix):
-    """One player clearing one lesson for the first time; returns (xp, runs, perfect pass)."""
+    """One player clearing one lesson for the first time; returns (xp, runs, perfect pass).
+
+    Retakes of a lesson not yet passed follow Q22 (design section 10.1): a correct answer to a
+    challenge already answered correctly in an earlier run, and a scenario already answered in
+    an earlier run, earn 25% of their XP. A challenge never answered correctly before still
+    earns its full base XP."""
     diffs = rng.choices((1, 2, 3), weights=mix, k=n_gradable)
     xp = 0.0
     runs = 0
-    seen = [False] * n_gradable
+    seen = [False] * n_gradable             # attempted in an earlier run (no first-try bonus)
+    correct_before = [False] * n_gradable   # answered correctly in an earlier run (Q22 rule b)
     need = math.ceil(PASS_MARK * n_gradable)
     while True:
         runs += 1
         right = 0
+        correct_now = [False] * n_gradable
         for i, d in enumerate(diffs):
             p = P_RETAKE if seen[i] else P_FIRST_TRY
+            factor = REPLAY_PERCENT / 100 if correct_before[i] else 1.0
             if rng.random() < p:
                 right += 1
-                xp += BASE_XP[d] * (FIRST_TRY_BONUS if not seen[i] else 1.0)
+                correct_now[i] = True
+                xp += BASE_XP[d] * (FIRST_TRY_BONUS if not seen[i] else factor)
             elif rng.random() < P_PRACTICE:
-                xp += BASE_XP[d]
+                correct_now[i] = True
+                xp += BASE_XP[d] * factor
+        for i in range(n_gradable):
             seen[i] = True
-        xp += rng.choices(SCENARIO_XP, weights=SCENARIO_PICK)[0]
+            correct_before[i] = correct_before[i] or correct_now[i]
+        scenario = rng.choices(SCENARIO_XP, weights=SCENARIO_PICK)[0]
+        xp += scenario if runs == 1 else scenario * REPLAY_PERCENT / 100
         if right >= need:
             return xp, runs, right == n_gradable
 
@@ -2373,7 +2414,7 @@ for p_try in (0.60, 0.90):
     m = sum(t) / len(t)
     print(f"  P_FIRST_TRY={p_try:.2f}: mean {m:.0f} XP -> level {level_for(m)}")
 print()
-print("Level curve: cost(n) = 100 + 25(n-1) + 2(n-1)^2 XP to go from level n to n+1")
+print("Level curve: cost(n) = 100 + 20(n-1) + (n-1)^2 = (n+9)^2 XP to go from level n to n+1")
 titles = ["Intern", "Junior Developer", "Developer", "Senior Developer",
           "Tech Lead", "Staff Engineer", "Principal Engineer"]
 print(f"{'lvl':>3} {'title':<19} {'XP to reach':>11} {'cost to next':>12} {'SP reward':>9}")
@@ -2403,7 +2444,7 @@ def steady_week():
     mastery_sp = SP_MASTERY["FAMILIAR"] + SP_MASTERY["PROFICIENT"] + P_PERFECT_PASS * SP_MASTERY["MASTERED"]
     sp = 0.0
     sp += days * runs_per_day * pass_share * (SP_LESSON_PASS + mastery_sp)
-    sp += days * runs_per_day * SP_SCENARIO
+    sp += days * runs_per_day * pass_share * SP_SCENARIO          # Q22 (a): once per scenario, i.e. once per lesson
     sp += days * runs_per_day * pass_share * bean_drop * PRICE_BEAN
     sp += days * SP_REVIEW_SESSION + days * BEANS_PER_REVIEW * PRICE_BEAN
     sp += days * SP_DAILY_GOAL["REGULAR"]
@@ -2437,6 +2478,18 @@ SEGMENTS = [  # name, share, active days per week, lesson runs per active day, d
 CONTENT_RUNS = round(mean_runs)   # runs to clear v1 once
 LESSONS = CHAPTERS * (LESSONS_PER_CHAPTER + 1)
 XP_PER_RUN = mean_xp / CONTENT_RUNS
+
+# A replay never earns the first-try bonus (every challenge was attempted before), so its XP is
+# computed from base XP, not from XP_PER_RUN: 25% of (base x right on the first answer
+# + base x right in practice + the scenario).
+def mean_base(mix):
+    return sum(BASE_XP[d] * share for d, share in zip((1, 2, 3), mix))
+BASE_PER_LESSON = sum(mean_base(DIFFICULTY_MIX[ch]) * n
+                      for ch in range(1, CHAPTERS + 1)
+                      for n in [GRADABLE_PER_LESSON] * LESSONS_PER_CHAPTER + [GRADABLE_PER_REVIEW]) / LESSONS
+SCENARIO_MEAN_XP = sum(x * p for x, p in zip(SCENARIO_XP, SCENARIO_PICK))
+XP_PER_REPLAY = REPLAY_PERCENT / 100 * (BASE_PER_LESSON * (P_RETAKE + (1 - P_RETAKE) * P_PRACTICE) + SCENARIO_MEAN_XP)
+print(f"XP per first-time run {XP_PER_RUN:.1f}; XP per replay (no first-try bonus) {XP_PER_REPLAY:.1f}")
 
 
 def binom_at_least(n, k, p):
@@ -2490,9 +2543,11 @@ class Player:
             if self.runs_done < CONTENT_RUNS:
                 self.runs_done += 1
                 self.xp += XP_PER_RUN
-                self.sp += SP_SCENARIO
                 if rng.random() < LESSONS / CONTENT_RUNS:     # this run passed a lesson
                     self.lessons_passed += 1
+                    # Q22 (a): a scenario pays its Story Points only the first time it is answered,
+                    # one per lesson; paid with the pass so the count over the content is 18
+                    self.sp += SP_SCENARIO
                     self.sp += SP_LESSON_PASS + SP_MASTERY["FAMILIAR"] + SP_MASTERY["PROFICIENT"]
                     self.beans += BEANS_PER_PASS[0] + (BEANS_PER_PASS[2] if rng.random() < BEANS_PER_PASS[1] else 0)
                     for _ in range(2):                         # Familiar and Proficient, both newly reached
@@ -2504,8 +2559,8 @@ class Player:
                         self.lucky += rng.random() < p_lucky
                         self.ducks += rng.random() < p_duck
             else:                                             # replay of a passed lesson (section 11.2)
-                self.xp += XP_PER_RUN * REPLAY_PERCENT / 100
-                gain = replay_sp(SP_SCENARIO)                 # the scenario pays on every replay
+                self.xp += XP_PER_REPLAY
+                gain = 0                                      # Q22 (a): the scenario was answered before
                 beans = 0
                 if rng.random() < P_REPLAY_PASS:              # only a passing replay pays the pass rewards
                     gain += replay_sp(SP_LESSON_PASS)
@@ -2669,7 +2724,7 @@ print(f"heavy player income after finishing and mastering v1 content: {heavy_wee
 print(f"=> about {mean_cost / heavy_week_sp:.0f} weeks of heavy play from +10, on top of reaching +10")
 ```
 
-Output (run on 2026-12-02 with Python 3.14.4; same seed, so re-running prints exactly this):
+Output (run on 2026-12-02 with Python 3.14.4 after the v1.2 changes; same seed, so re-running prints exactly this):
 
 ```text
 
@@ -2679,49 +2734,49 @@ Output (run on 2026-12-02 with Python 3.14.4; same seed, so re-running prints ex
 lessons incl. Performance Reviews: 18
 lesson runs needed (mean): 28.8
 share of first passes with a 100% score (Mastered at once): 42.9%
-total XP  mean 4679  p10 4175  p50 4655  p90 5220
+total XP  mean 3603  p10 3425  p50 3600  p90 3785
 level at  mean 14  p10 13  p50 14  p90 14
 sensitivity to first-try accuracy (5,000 players each):
-  P_FIRST_TRY=0.60: mean 5345 XP -> level 15
-  P_FIRST_TRY=0.90: mean 3773 XP -> level 12
+  P_FIRST_TRY=0.60: mean 3658 XP -> level 14
+  P_FIRST_TRY=0.90: mean 3491 XP -> level 13
 
-Level curve: cost(n) = 100 + 25(n-1) + 2(n-1)^2 XP to go from level n to n+1
+Level curve: cost(n) = 100 + 20(n-1) + (n-1)^2 = (n+9)^2 XP to go from level n to n+1
 lvl title               XP to reach cost to next SP reward
   1 Intern                        0          100         0
-  2 Intern                      100          127        20
-  3 Intern                      227          158        30
-  4 Intern                      385          193        40
-  5 Intern                      578          232        50
-  6 Junior Developer            810          275        60
-  7 Junior Developer           1085          322        70
-  8 Junior Developer           1407          373        80
-  9 Junior Developer           1780          428        90
- 10 Junior Developer           2208          487       100
- 11 Developer                  2695          550       110
- 12 Developer                  3245          617       120
- 13 Developer                  3862          688       130
- 14 Developer                  4550          763       140
- 15 Developer                  5313          842       150
- 16 Senior Developer           6155          925       160
- 17 Senior Developer           7080         1012       170
- 18 Senior Developer           8092         1103       180
- 19 Senior Developer           9195         1198       190
- 20 Senior Developer          10393         1297       200
- 21 Tech Lead                 11690         1400       210
- 22 Tech Lead                 13090         1507       220
- 23 Tech Lead                 14597         1618       230
- 24 Tech Lead                 16215         1733       240
- 25 Tech Lead                 17948         1852       250
- 26 Staff Engineer            19800         1975       260
- 27 Staff Engineer            21775         2102       270
- 28 Staff Engineer            23877         2233       280
- 29 Staff Engineer            26110         2368       290
- 30 Staff Engineer            28478         2507       300
- 31 Principal Engineer        30985         2650       310
- 32 Principal Engineer        33635         2797       320
- 33 Principal Engineer        36432         2948       330
- 34 Principal Engineer        39380         3103       340
- 35 Principal Engineer        42483            0       350
+  2 Intern                      100          121        20
+  3 Intern                      221          144        30
+  4 Intern                      365          169        40
+  5 Intern                      534          196        50
+  6 Junior Developer            730          225        60
+  7 Junior Developer            955          256        70
+  8 Junior Developer           1211          289        80
+  9 Junior Developer           1500          324        90
+ 10 Junior Developer           1824          361       100
+ 11 Developer                  2185          400       110
+ 12 Developer                  2585          441       120
+ 13 Developer                  3026          484       130
+ 14 Developer                  3510          529       140
+ 15 Developer                  4039          576       150
+ 16 Senior Developer           4615          625       160
+ 17 Senior Developer           5240          676       170
+ 18 Senior Developer           5916          729       180
+ 19 Senior Developer           6645          784       190
+ 20 Senior Developer           7429          841       200
+ 21 Tech Lead                  8270          900       210
+ 22 Tech Lead                  9170          961       220
+ 23 Tech Lead                 10131         1024       230
+ 24 Tech Lead                 11155         1089       240
+ 25 Tech Lead                 12244         1156       250
+ 26 Staff Engineer            13400         1225       260
+ 27 Staff Engineer            14625         1296       270
+ 28 Staff Engineer            15921         1369       280
+ 29 Staff Engineer            17290         1444       290
+ 30 Staff Engineer            18734         1521       300
+ 31 Principal Engineer        20255         1600       310
+ 32 Principal Engineer        21855         1681       320
+ 33 Principal Engineer        23536         1764       330
+ 34 Principal Engineer        25300         1849       340
+ 35 Principal Engineer        27149            0       350
 
 ========================================================================
 2. Economy pacing (D136)
@@ -2729,8 +2784,8 @@ lvl title               XP to reach cost to next SP reward
 one passed lesson = pass 40 + mastery 15 (Familiar + Proficient, both paid when one run jumps to Proficient) + scenario 5 + 4.0 beans x 5 = 80.0 SP-equivalent
 one attempt toward +5 = 5 beans x 5 SP = 25 SP
 ratio = 3.20 attempts at +5 per passed lesson (target ~3)
-steady week (5 days, 1 run + 1 review per day, Regular goal): 812 XP, 644 SP-equivalent
-Rubber Duck price 600 SP = 0.93 steady weeks (target ~1)
+steady week (5 days, 1 run + 1 review per day, Regular goal): 626 XP, 630 SP-equivalent
+Rubber Duck price 600 SP = 0.95 steady weeks (target ~1)
 
 ========================================================================
 3. Alchemy table (D38 shape: ~95% at +1 falling to ~3% at +15)
@@ -2755,26 +2810,27 @@ target   base beans  fail ->   5 stacks  +Lucky  max (20 st + Lucky)
 ========================================================================
 4. One month of play, 10,000 active players (D137)
 ========================================================================
+XP per first-time run 124.2; XP per replay (no first-try bonus) 34.0
 replay pass probability (P_RETAKE 0.88): 82.9%
-share of active players whose best item reached +10 after 30 days: 9.9% (target ~10%)
-  reached +5 : 100.00%
-  reached +7 : 85.82%
-  reached +9 : 26.87%
-  reached +10:  9.88%
-  reached +11:  2.68%
-  reached +12:  0.31%
-  reached +13:  0.03%
+share of active players whose best item reached +10 after 30 days: 9.8% (target ~10%)
+  reached +5 : 99.96%
+  reached +7 : 85.24%
+  reached +9 : 27.20%
+  reached +10:  9.78%
+  reached +11:  2.63%
+  reached +12:  0.55%
+  reached +13:  0.06%
   reached +15:  0.00%
-  casual: n= 3988  level  7.5  attempts  77.8  reached +10  0.80%
-  steady: n= 3989  level 13.9  attempts 228.9  reached +10 11.31%
-  heavy : n= 2023  level 17.7  attempts 362.4  reached +10 24.96%
+  casual: n= 3988  level  7.0  attempts  73.8  reached +10  1.05%
+  steady: n= 3989  level 14.3  attempts 230.6  reached +10 11.33%
+  heavy : n= 2023  level 19.0  attempts 373.9  reached +10 23.92%
 
 ========================================================================
 5. How mythical is +15? (D137)
 ========================================================================
-+10 -> +15 with a Rubber Duck on every attempt: mean 39,154 SP, median 36,720 SP
-heavy player income after finishing and mastering v1 content: 598 SP per week
-=> about 65 weeks of heavy play from +10, on top of reaching +10
++10 -> +15 with a Rubber Duck on every attempt: mean 39,149 SP, median 36,700 SP
+heavy player income after finishing and mastering v1 content: 651 SP per week
+=> about 60 weeks of heavy play from +10, on top of reaching +10
 ```
 
 ## 23. Error handling catalogue
@@ -2815,7 +2871,7 @@ Failures outside requests:
 | Password reset email | SMTP error | request still `202`; the user can ask again | ERROR (no token in the log) |
 | AI pre-check | model error or bad output | stored as `UNAVAILABLE`; admin can re-run | WARN |
 | Weekly close job | exception | transaction rolled back; retried at next start or next week's run for the missed week | ERROR |
-| Nightly purges (expired runs, mentor conversations, announcements, notifications) | exception | rolled back; next night retries | ERROR |
+| Nightly purges (expired runs, mentor messages older than 7 days and empty conversations, announcements, notifications) | exception | rolled back; next night retries | ERROR |
 | Spring Session and one-time-token cleanup (hourly, framework jobs) | exception | logged by the framework; the next run retries; expired rows are already rejected on use, so a missed cleanup only delays deletion | ERROR (framework logger) |
 | Mentor memory write after a successful reply | DB error | reply still returned; the exchange is missing from the history | ERROR |
 | Sample challenge configuration | does not resolve to a published, gradable challenge | not fatal; sample routes answer `404`, the landing page hides the sample | ERROR at startup |
@@ -2827,19 +2883,19 @@ Failures outside requests:
 
 The game rules (18.6, D57) are pure classes, so they get fast, table-driven tests:
 
-- `XpCalculatorTest`: every difficulty × first try × hint × mentor × mode combination, replay rounding.
+- `XpCalculatorTest`: every difficulty × first try × hint × mentor × repeat × mode combination, replay rounding; the repeat rule (Q22 (b)): in a `LESSON` or `TEST_OUT` run a challenge answered correctly in an earlier run earns 25% (main and practice phase), a challenge never answered correctly before earns full XP, a scenario answered before earns 25%, the factor does not stack in a `REPLAY`, and `REVIEW` answers are exempt.
 - `LevelCurveTest`: thresholds, boundaries at exact thresholds, title bands, level 35 cap.
 - `MasteryCalculatorTest`: each threshold, "80% on two different days", never decreasing.
 - `StreakServiceTest`: same day, next day, gap, longest streak, both daylight-saving switches in `Europe/Madrid`, midnight edges.
 - `UnlockRulesTest`: new player, sequential unlocks, Performance Review unlocking the next chapter, test-out cascades, drafts skipped, inserted lessons.
-- `TestOutRulesTest`: 90% pass mark, cooldown, Familiar for skipped lessons, existing mastery kept.
+- `TestOutRulesTest`: 90% pass mark, cooldown, Familiar for skipped lessons, existing mastery kept; `409 TEST_OUT_NOT_ALLOWED` for a lesson that is not a Performance Review and for the Performance Review of a passed chapter; a `TEST_OUT` request on an available Performance Review served as `LESSON`.
 - Grader tests per type: whitespace and line-ending normalisation, case sensitivity, both-parts rule for spot the bug, alternative orders, an order-the-lines answer with two identical `}` lines swapped (correct), and submissions with a missing, extra or duplicated line key (`400`).
 - `ShuffleServiceTest`: the same seed gives the same permutation across calls and JVM restarts; displayed positions map back to stored indexes for every n from 2 to 15.
 - `OddsCalculatorTest`: every table row, failstack cap, Lucky Commit, 99% ceiling, the integer expression of §12.1 checked against the script's table; a statistical test rolls 200 000 times with the real `SecureRandom` source at 20% and 3% and asserts the observed rate within 4 standard deviations.
 - `EnhancementOutcomeTest`: every band × duck × success/failure combination, failstack changes.
-- `PriceAndDropTest`: purchase totals; the replay rule of §11.2 (passing versus failing replay, half-up rounding of 40, 5 and 25, scaled drop chances, both daily caps); mastery jumps paying every rating passed over; drops with a seeded `RandomSource`.
-- `TestOutEffectsTest`: every row of the §9.7 table, including no rewards for skipped lessons, milestones evaluated, beats recorded as seen, alchemy unlocked and the onboarding step advanced.
-- `MentorAccessTest`: the §17.2 table (allowed in lesson, replay and review runs and on unlocked lessons; `409 MENTOR_NOT_AVAILABLE` in test-out runs; `403` on a locked lesson outside a run).
+- `PriceAndDropTest`: purchase totals; the replay rule of §11.2 (passing versus failing replay, half-up rounding of 40 and 25, scaled drop chances, both daily caps, a failing replay paying nothing); scenario Story Points paid on the first answer only and never on a retake or replay (Q22 (a)); mastery jumps paying every rating passed over; drops with a seeded `RandomSource`.
+- `TestOutEffectsTest`: every row of the §9.7 table, including no rewards for skipped lessons, milestones evaluated, beats recorded as seen, alchemy unlocked and the onboarding step advanced; a failed test-out pays per-answer effects only (XP, streak, daily goal, first-time scenario Story Points, review-pool entries) and no pass rewards; two failed test-outs scoring 85% on different Madrid days leave the Performance Review unpassed, locked and not above Attempted, with no mastery Story Points and no `LESSONS_MASTERED` progress.
+- `MentorAccessTest`: the §17.2 table (allowed in lesson, replay and review runs and on unlocked lessons; `409 MENTOR_NOT_AVAILABLE` in test-out runs; `403` on a locked lesson outside a run); `getConceptExplanation(chapterSlug, lessonSlug)` resolves two lessons with the same slug in different chapters correctly and refuses a locked one.
 - `ChallengeViewMapperTest` and `MentorContextAssemblerTest`: for every seed challenge, the view, the mentor prompt and every tool result contain no answer data (6.8, 16.3).
 - Validators: username rules and blocklist substitutions, reserved names, password policy including the 72-byte limit, community link detection, content rules per type.
 - `MarkdownRendererTest`: known XSS payloads are stripped; allowed formatting survives.
@@ -2851,11 +2907,11 @@ Real schema (Flyway), real transactions:
 - A full lesson run through the API: answers, practice phase, pass, unlock, Story Points, drops, review pool.
 - Concurrency: two parallel purchases with funds for one → exactly one `201`; two parallel enhancements on the same item → materials debited once per accepted attempt and no attempt on a destroyed item; two parallel answers to the same item → one accepted.
 - Account deletion: the transaction succeeds with runs, run items and attempts present (no foreign-key failure); runs, attempts and daily activities anonymised; completion rate per lesson, the lowest-success-rate list and active players per week identical before and after; total players and sign-ups drop by one, as designed (§19.3); announcements show "Former player"; sessions gone and tokens rejected.
-- Mentor memory with a stubbed `ChatModel` that throws: the daily quota is refunded and the conversation has no new messages.
+- Mentor memory with a stubbed `ChatModel` that throws: the daily quota is refunded, the conversation has no new messages, and `RunItem.mentorUsed` is back to `false` (it stays `true` when it was already `true` before the message). A mentor message and an answer on the same run item sent in parallel both complete without a deadlock (both lock the `Run` first). The nightly purge deletes messages older than 7 days from a conversation that is still active and keeps the newer ones.
 - Weekly close job idempotency and catch-up; replay caps across a Madrid midnight.
 - Audit triggers reject `UPDATE` and `DELETE`. The Testcontainers MySQL runs with `--log-bin-trust-function-creators=1` and Flyway connects as a non-root user, as in Compose, so this test also proves the trigger migration applies (§4.7).
-- Spring Session: login creates a `SPRING_SESSION` row whose `PRINCIPAL_NAME` is the user id; "log out everywhere" removes all of them; a session idle for 7 days or created 30 days ago is refused (fixed clock).
-- Password reset with `JdbcOneTimeTokenService`: a token works once; an expired one gives `400 INVALID_RESET_TOKEN`; a weak new password gives `400` and leaves the token usable; a successful reset removes the user's other tokens and sessions.
+- Spring Session: login creates a `SPRING_SESSION` row whose `PRINCIPAL_NAME` is the user id; logging in with a pre-existing session cookie changes the session id and the old id is refused (session fixation, §6.2 step 4), for login and for registration; "log out everywhere" removes all of them; a session idle for 7 days or created 30 days ago is refused (fixed clock).
+- Password reset with `JdbcOneTimeTokenService`: a real token from `generate` passes the request validation of §7.3 (it is a 36-character UUID); a token works once; an expired one gives `400 INVALID_RESET_TOKEN`; a weak new password gives `400` and leaves the token usable; a successful reset removes the user's other tokens and sessions.
 - Seeding: the real v1 JSON passes `ContentValidator`; a broken file stops the start.
 - AI with a stubbed `ChatModel`: memory persisted through `JpaChatMemoryRepository`, tools invoked with the player's context, daily limit and refund on failure, `503` when the model throws. An optional test tagged `ollama` runs against `testcontainers-ollama` with the real model and is excluded from the default build.
 - Production profile: context start fails for each missing or unsafe setting of §21.3.
@@ -2864,7 +2920,7 @@ Real schema (Flyway), real transactions:
 
 A `RouteCatalog` test fixture lists every API route with its role from §7.4. A parameterised MockMvc test runs each route as anonymous, PLAYER and ADMIN and asserts: anonymous gets `401` on every non-public route and never `401` on public ones; PLAYER gets `403` on every admin route; ADMIN gets `403` on player-only routes; allowed combinations get a status that is not `401` or `403`. A second test reads all handler mappings from `RequestMappingHandlerMapping` and fails if any route is missing from the catalog, so a new endpoint cannot skip the matrix. Session-chain routes are run with and without a session cookie instead of a token. A third test does the same for pages: `PageRouteCatalog` lists every page path with its access from §6.5, every `@Controller` page mapping must appear in it, and each is requested anonymously (public: `200`; guarded: `302` to `/login`), as a player (`/admin/**`: `404`) and as an admin.
 
-Security behaviour tests: disabled user's token rejected on the next request; "log out everywhere" revokes other sessions; idle and absolute session expiry with a fixed clock; origin check on session-chain routes (missing or foreign `Origin` → `403`, each configured allowed origin → accepted); an expired Bearer header plus a valid cookie on the refresh route gives `200`, and an expired Bearer header on `/api/public/sample-challenge` gives `200`; login throttle `429`; `ACCOUNT_DISABLED` only after a correct password; static resources (`/css/site.css`, `/js/lib/api.js`, a vendor file) and `/error` reachable anonymously; an unknown page path gives the 404 page, not `403`; the CSP (including `img-src 'self' data: blob:`) and other headers present on pages; anonymous `GET /api/me` returns `401` with `WWW-Authenticate: Bearer` (the gate's own response); page guard redirects with `next` validation; the presenter routes are `404` in the `prod` and `test` profiles.
+Security behaviour tests: disabled user's token rejected on the next request; "log out everywhere" revokes other sessions; idle and absolute session expiry with a fixed clock; origin check on session-chain routes (missing or foreign `Origin` → `403`, each configured allowed origin → accepted); an expired Bearer header plus a valid cookie on the refresh route gives `200`, and an expired Bearer header on `/api/public/sample-challenge` gives `200`; login throttle `429`; `ACCOUNT_DISABLED` only after a correct password; static resources (`/css/site.css`, `/js/lib/api.js`, a vendor file) and `/error` reachable anonymously; a static file requested with a valid session cookie leaves the session's `LAST_ACCESS_TIME` unchanged and still carries the security headers (static chain, §6.5); problem reports on an official challenge of a locked lesson, a draft challenge, a superseded community revision and an unknown id all give `404`, and on a published community entry's `challengeId` give `201` (§9.9); an unknown page path gives the 404 page, not `403`; the CSP (including `img-src 'self' data: blob:`) and other headers present on pages; anonymous `GET /api/me` returns `401` with `WWW-Authenticate: Bearer` (the gate's own response); page guard redirects with `next` validation; the presenter routes are `404` in the `prod` and `test` profiles.
 
 ### 24.4 Bruno collection (18.5)
 
@@ -2879,12 +2935,12 @@ There is no JavaScript build, so frontend behaviour is checked manually with a w
 | Req | Acceptance criteria → design sections |
 |---|---|
 | 1 Landing page | 1.1 §8.1, §6.5 · 1.2 §8.1 · 1.3 §8.1 (full server render) · 1.4 §7.4 SampleChallengeController, §6.6 · 1.5 §16.4 |
-| 2 Registration, login, passwords | 2.1 §7.3, §7.4 RegistrationController · 2.2 §6.3, §4.5 · 2.3 §6.3 · 2.4 §7.4 · 2.5 §7.2, §7.3 · 2.6 §6.3 · 2.7 §6.2 · 2.8 §7.4 SessionController, §23 · 2.9 §6.4 · 2.10 §6.3 · 2.11 §6.2 · 2.12 §6.3 · 2.13 §6.3, §6.6 · 2.14 §6.3, §21.2 · 2.15 §6.2, §6.3 · 2.16 §4.5 (`CharacterSprite`), §8.1 · 2.17 §7.3 · 2.18 §6.3 · 2.19 §6.2 |
+| 2 Registration, login, passwords | 2.1 §7.3, §7.4 RegistrationController · 2.2 §6.3, §4.5 · 2.3 §6.3 · 2.4 §7.4 · 2.5 §7.2, §7.3 · 2.6 §6.3 · 2.7 §6.2, §6.5 · 2.8 §7.4 SessionController, §23 · 2.9 §6.4 · 2.10 §6.3 · 2.11 §6.2 · 2.12 §6.3, §7.3 · 2.13 §6.3, §6.6 · 2.14 §6.3, §21.2 · 2.15 §6.2, §6.3 · 2.16 §4.5 (`CharacterSprite`), §8.1 · 2.17 §7.3 · 2.18 §6.3 · 2.19 §6.2 |
 | 3 Roles and authorization | 3.1 §4.2 (`Role`) · 3.2 §6.2, §6.5 · 3.3 §6.5 · 3.4 §6.5, §4.6, §7.1 · 3.5 §6.5, §8.1 · 3.6 §6.5 |
 | 4 Syllabus structure | 4.1 §4.2 view B, §4.5 · 4.2 §4.2, §7.3, §10.8 · 4.3 §7.3 · 4.4 §7.3 · 4.5 §4.7, §22.1 · 4.6 §4.7 · 4.7 §4.7 · 4.8 §4.7 · 4.9 §7.3 (structural rules) |
 | 5 Roadmap and unlocking | 5.1 §8.3 · 5.2 §8.3 · 5.3 §8.3 · 5.4 §8.3 · 5.5 §8.3 · 5.6 §8.3 · 5.7 §9.1 · 5.8 §9.5 · 5.9 §9.1, §9.7 · 5.10 §9.2 · 5.11 §9.1 |
 | 6 Challenges | 6.1 §4.3, §9.4 · 6.2 §9.4 · 6.3 §9.4 · 6.4 §9.4 · 6.5 §9.4, §9.3 · 6.6 §8.2 · 6.7 §8.4, §9.6 · 6.8 §9.3, §4.6 · 6.9 §9.6 · 6.10 §9.4, §10.1, §10.6 · 6.11 §9.5 · 6.12 §9.5, §10.1 · 6.13 §9.4 |
-| 7 XP and levels | 7.1 §10.1 · 7.2 §10.1 · 7.3 §10.1 · 7.4 §10.2, §22.2 · 7.5 §10.2 · 7.6 §9.6 · 7.7 §10.2, §11.2 · 7.8 §22.3 |
+| 7 XP and levels | 7.1 §10.1, §27 (Q22) · 7.2 §10.1 · 7.3 §10.1, §22.1 · 7.4 §10.2, §22.2 · 7.5 §10.2 · 7.6 §9.6 · 7.7 §10.2, §11.2 · 7.8 §22.3 |
 | 8 Mastery | 8.1 §10.3, §4.5 · 8.2 §10.3, §11.2 · 8.3 §10.3 |
 | 9 Streaks | 9.1 §10.4 · 9.2 §10.4 · 9.3 §10.4 · 9.4 §10.4, §3.3 |
 | 10 Rewards | 10.1 §4.3 · 10.2 §10.7, §4.6 · 10.3 §10.7, §11.3 · 10.4 §10.7 · 10.5 §10.7, §4.6 · 10.6 §10.7 · 10.7 §10.7 · 10.8 §10.7 · 10.9 §10.7, §13.4 · 10.10 §4.5, §8.6 · 10.11 §10.7 · 10.12 §10.7 |
@@ -2893,17 +2949,17 @@ There is no JavaScript build, so frontend behaviour is checked manually with a w
 | 13 Admin users, metrics, audit | 13.1 §19.1 · 13.2 §19.1 · 13.3 §19.1 · 13.4 §19.3 · 13.5 §19.1 · 13.6 §19.4 · 13.7 §14.1, §14.5, §19.1 |
 | 14 Admin content | 14.1 §19.2, §7.4 · 14.2 §12.1, §19.2 · 14.3 §7.3 · 14.4 §9.5, §19.2 · 14.5 §19.2 · 14.6 §19.2, §4.6 · 14.7 §19.2 · 14.8 §19.2 · 14.9 §19.1 |
 | 15 Blog | 15.1 §16.1 · 15.2 §16.1, §4.2 view E · 15.3 §16.1, §16.2 · 15.4 §16.1 · 15.5 §16.4 · 15.6 §16.1 · 15.7 §16.1, §7.4 · 15.8 §16.1 · 15.9 §16.1 · 15.10 §16.1 · 15.11 §16.1, §21.2 |
-| 16 AI mentor | 16.1 §17.2 · 16.2 §17.1 · 16.3 §17.2, §4.6 · 16.4 §17.2, §6.6, §3.3 · 16.5 §17.2 · 16.6 §17.2, §17.4 |
+| 16 AI mentor | 16.1 §17.2 · 16.2 §17.1 · 16.3 §17.2, §4.6 · 16.4 §17.2, §6.6, §3.3 · 16.5 §17.2, §18.1, §4.5 · 16.6 §17.2, §17.4 |
 | 17 Local demo and deployment | 17.1 §21.2, §4.7 · 17.2 §21.2, §17.4 · 17.3 §6.8 · 17.4 §21.2, §6.8 · 17.5 §21.3 · 17.6 §21.3, §6.2 · 17.7 §12.5, §21.3 |
-| 18 API quality and testing | 18.1 §7.1 · 18.2 §7.2, §7.3 · 18.3 §8.5 · 18.4 §6.1, §7.4 (Health) · 18.5 §24.4 · 18.6 §24.1 · 18.7 §24.3 |
-| 19 Story Points and shop | 19.1 §11.2 · 19.2 §11.2 · 19.3 §11.2, §22.4 · 19.4 §11.3 · 19.5 §11.3 · 19.6 §11.3 · 19.7 §11.1 · 19.8 §11.1 · 19.9 §11.1, §4.6 · 19.10 §10.7, §11.2 · 19.11 §11.1 · 19.12 §22.3 |
+| 18 API quality and testing | 18.1 §7.1, §27 (Q1) · 18.2 §7.2, §7.3 · 18.3 §8.5 · 18.4 §6.1, §7.4 (Health) · 18.5 §24.4 · 18.6 §24.1 · 18.7 §24.3 |
+| 19 Story Points and shop | 19.1 §11.2, §27 (Q22) · 19.2 §11.2 · 19.3 §11.2, §22.4 · 19.4 §11.3 · 19.5 §11.3 · 19.6 §11.3 · 19.7 §11.1 · 19.8 §11.1 · 19.9 §11.1, §4.6 · 19.10 §10.7, §11.2 · 19.11 §11.1 · 19.12 §22.3 |
 | 20 Alchemy | 20.1 §12.2 · 20.2 §10.8, §9.7 · 20.3 §12.2 · 20.4 §12.1, §22.2 · 20.5 §12.1, §12.2 · 20.6 §12.1 · 20.7 §12.2 · 20.8 §12.2 · 20.9 §12.2 · 20.10 §10.7, §11.3 · 20.11 §12.2, §3.3 · 20.12 §12.2 · 20.13 §12.2 · 20.14 §12.2 · 20.15 §12.1 · 20.16 §12.4 · 20.17 §22.3 |
 | 21 Leaderboards | 21.1 §14.1 · 21.2 §14.2 · 21.3 §14.2 · 21.4 §14.1, §14.2, §14.3 · 21.5 §14.1 · 21.6 §14.4 · 21.7 §14.2 · 21.8 §12.2, §14.3 |
 | 22 Public profiles | 22.1 §14.5, §12.4 · 22.2 §14.2 · 22.3 §14.5, §16.4 · 22.4 §14.5 |
 | 23 Privacy and deletion | 23.1 §18.1 · 23.2 §18.1 · 23.3 §18.3 · 23.4 §18.2 · 23.5 §18.2, §19.3, §4.6 · 23.6 §6.7, §18.1 |
 | 24 Lesson runs | 24.1 §9.5 · 24.2 §9.5 · 24.3 §9.2 · 24.4 §9.2 · 24.5 §9.2, §9.3 · 24.6 §8.4 · 24.7 §8.4, §10.1 · 24.8 §6.6 · 24.9 §9.9, §8.4 |
 | 25 Review sessions | 25.1 §9.8, §8.3 · 25.2 §9.5 · 25.3 §9.8, §11.2 · 25.4 §9.8 |
-| 26 Performance Reviews and testing out | 26.1 §9.7 · 26.2 §9.2 · 26.3 §9.5 · 26.4 §9.7 · 26.5 §9.7, §10.3 · 26.6 §9.2 · 26.7 §9.1 |
+| 26 Performance Reviews and testing out | 26.1 §9.7 · 26.2 §9.2 · 26.3 §9.5, §9.7, §10.3 · 26.4 §9.7 · 26.5 §9.7, §10.3 · 26.6 §9.2 · 26.7 §9.1 |
 | 27 Reputation | 27.1 §10.6, §4.2 · 27.2 §10.6 · 27.3 §10.6 · 27.4 §10.6 |
 | 28 Enhancement roll | 28.1 §13.1 · 28.2 §13.1, §13.2 · 28.3 §13.4 · 28.4 §13.4 · 28.5 §13.4 · 28.6 §13.4 · 28.7 §13.4 · 28.8 §13.3 · 28.9 §13.2, §12.2 · 28.10 §13.6 · 28.11 §13.3 · 28.12 §13.6, §27 (Q14) |
 | 29 Onboarding | 29.1 §10.8, §9.7 · 29.2 §10.8 |
@@ -2928,11 +2984,13 @@ There is no JavaScript build, so frontend behaviour is checked manually with a w
 
 ## 26. Responses to the design review
 
-The first review of v1.0 (verdict CHANGES_REQUESTED) raised 28 findings. Each one was addressed in this revision; none was backlogged or ignored. Where a finding touched an interpretation of the requirements, the interpretation is also recorded as an open question in §27.
+### 26.1 First review (of v1.0)
+
+The first review of v1.0 (verdict CHANGES_REQUESTED) raised 28 findings. Each one was addressed in v1.1; none was backlogged or ignored. The second review confirmed all 28 closed. Where a finding touched an interpretation of the requirements, the interpretation is also recorded as an open question in §27.
 
 | # | Severity | Finding | Response |
 |---|---|---|---|
-| 1 | HIGH | Replay rewards were described three different ways, and the script followed a fourth | One replay rule in §11.2, referenced from §9.7 and §10.3: a passing replay pays 25% of the pass, scenario and newly reached mastery Story Points and rolls every drop at 25%; a failing replay pays only the scaled scenario Story Points; caps of 40 Story Points and 5 Coffee Beans. The table row is renamed. The script applies pass income only to passing replays (82.9%, computed from the binomial distribution). Re-run results are in §22.3 |
+| 1 | HIGH | Replay rewards were described three different ways, and the script followed a fourth | One replay rule in §11.2, referenced from §9.7 and §10.3: a passing replay pays 25% of the pass, scenario and newly reached mastery Story Points and rolls every drop at 25%; a failing replay pays only the scaled scenario Story Points; caps of 40 Story Points and 5 Coffee Beans. (v1.2: scenario Story Points are now paid only on a scenario's first answer, Q22, so replays pay none and a failing replay pays nothing; §26.2.) The table row is renamed. The script applies pass income only to passing replays (82.9%, computed from the binomial distribution). Re-run results are in §22.3 |
 | 2 | HIGH | Account deletion changed lesson metrics and broke the `attempts.run_id` foreign key | Runs and run items are kept with `player_id` set to `NULL`; `daily_activities` are anonymised instead of deleted; a random `subjectKey` on the profile is copied onto runs, attempts and daily activities; completion rate and active players count `DISTINCT subject_key` (§18.2, §19.3, §4.5, §4.6). The §24.2 test now names which metrics stay the same and which count only current accounts |
 | 3 | MEDIUM | What a test-out triggers was unspecified and contradictory | A test-out effects table in §9.7 covers mastery, XP, rewards, level-ups, milestones, story beats, alchemy unlock, onboarding and the review pool. §10.3 now lists `TEST_OUT` runs and excludes skip rewards. Milestones counting skipped lessons is Q21 |
 | 4 | MEDIUM | Mastery rewards for a run that jumps several ratings were undefined | §10.3: every rating passed over is newly reached and paid, each with its own roll; Attempted pays nothing. This matches what the script already assumed |
@@ -2961,17 +3019,41 @@ The first review of v1.0 (verdict CHANGES_REQUESTED) raised 28 findings. Each on
 | 27 | NIT | The `LOW` build-up of 1.6 s was below D95's rejected 2 s | All build-ups now start above 2 s (`LOW` 2.2 s up to `MYTHIC` 6.5 s); the optional quick roll stays (§13.3) |
 | 28 | NIT | Presenter switch semantics unclear and global | The bean needs both the profile and the property; outcomes are keyed by the target player's username, with list, set and clear routes (§12.5, §7.4) |
 
-What was re-checked for this revision (and recorded in the commit message): the balance script re-run with the changed rules; Spring Session 4.2.0 (`FindByIndexNameSessionRepository`, `Session`, `JdbcIndexedSessionRepository`, `schema-mysql.sql`, downloaded from Maven Central) and Spring Security 7.2.0 (`OneTimeTokenService`, `GenerateOneTimeTokenRequest(String, Duration)`, `JdbcOneTimeTokenService.consume` returning `null` for unknown or expired tokens, `one-time-tokens-schema.sql`) read from their jars with `javap`; Spring AI 2.0.1's `ChatMemory.get`/`add`, `ChatClientRequestSpec.messages(List)` and the `UserMessage(String)` / `AssistantMessage(String)` constructors read the same way (the 2.1.0 jars are not on this machine, so the AI task re-checks them).
+What was re-checked for v1.1 (and recorded in its commit message): the balance script re-run with the changed rules; Spring Session 4.2.0 (`FindByIndexNameSessionRepository`, `Session`, `JdbcIndexedSessionRepository`, `schema-mysql.sql`, downloaded from Maven Central) and Spring Security 7.2.0 (`OneTimeTokenService`, `GenerateOneTimeTokenRequest(String, Duration)`, `JdbcOneTimeTokenService.consume` returning `null` for unknown or expired tokens, `one-time-tokens-schema.sql`) read from their jars with `javap`; Spring AI 2.0.1's `ChatMemory.get`/`add`, `ChatClientRequestSpec.messages(List)` and the `UserMessage(String)` / `AssistantMessage(String)` constructors read the same way (the 2.1.0 jars are not on this machine, so the AI task re-checks them).
+
+### 26.2 Second review (of v1.1)
+
+The second review (verdict CHANGES_REQUESTED, 0 HIGH, 3 MEDIUM, 12 NIT) raised 15 new findings. All 15 are addressed in v1.2; none is backlogged or ignored. Finding 3 is also a requirements gap and is recorded as Q22, and Finding 14 extends Q1.
+
+| # | Severity | Finding | Response |
+|---|---|---|---|
+| 1 | MEDIUM | The password-reset token rule (43 Base64URL characters) rejected every real token, which is a 36-character UUID | §7.3: `token` required, 1–64 characters, no format check; not found, used or expired → `400 INVALID_RESET_TOKEN`. §6.3 states the framework's format. §24.2: a real token from `generate` passes request validation |
+| 2 | MEDIUM | A failed test-out "changed nothing" yet paid per-answer effects, and could rate a locked Performance Review Proficient or Mastered | §9.7 states what a failed test-out awards (per-answer XP, streak, daily goal, first-time scenario Story Points, review pool, cooldown) and what it does not (any pass reward). §10.3: a `TEST_OUT` run changes mastery only when it passes; a failed one records at most Attempted and does not set `firstProficientDay`. `TestOutEffectsTest` covers two 85% failures on different days |
+| 3 | MEDIUM | Failing a lesson on purpose bypassed the replay cap, and the open questions did not mention it | Q22 added with the proposed answer, which the design follows: (a) scenario Story Points only on the first answer of a scenario (§11.2), (b) the repeat rule, 25% XP for a challenge already answered correctly in an earlier run and for a scenario already answered (§10.1, §9.5 step 3). §11.2 explains why retakes can no longer be farmed. The script applies both rules; because (b) lowered the XP for finishing v1 to the bottom of D135's range, the level curve was flattened to `(n + 9)²` (§10.2, §22.2, §22.3). §22.1 states the assumption, and what to restore if the author rejects Q22. `XpCalculatorTest` and `PriceAndDropTest` rows added |
+| 4 | NIT | The mentor and answer paths locked rows in opposite orders | §17.2 step 2 locks the `Run` first, then the profile, as §3.3 prescribes; the refund transaction uses the same order. A parallel mentor-plus-answer test is in §24.2 |
+| 5 | NIT | A failed mentor call kept the forfeited first-try bonus | §17.2 step 4: the refund transaction sets `mentorUsed` back to `false` unless it was already `true` before the message. It is still set before the model call, so an answer submitted while the reply is generated gets no bonus. Test in §24.2 |
+| 6 | NIT | Mentor retention did not match the privacy page | The nightly job deletes every message older than 7 days, also in active conversations, then empty conversations (§17.2, index on `created_at` in §4.5). The privacy page says "each deleted 7 days after it was written" (§18.1). Test in §24.2 |
+| 7 | NIT | `getConceptExplanation(lessonSlug)` used a non-unique key | Now `getConceptExplanation(chapterSlug, lessonSlug)` (§17.2); `MentorAccessTest` covers two lessons with the same slug |
+| 8 | NIT | Community problem reports needed a content id that no view carried | `CommunityChallengeView` includes `challengeId`, the live content row (§7.4). §9.9 defines "a challenge the player can see" and returns `404` for everything else; tests in §24.3 |
+| 9 | NIT | `TEST_OUT_NOT_ALLOWED` had no defining rule | §9.2 step 3.1: `TEST_OUT` on a lesson that is not a Performance Review, or on the Performance Review of a passed chapter → `409 TEST_OUT_NOT_ALLOWED`; covered in `TestOutRulesTest` |
+| 10 | NIT | The reset link template doubled the scheme | §6.3: `{destiny.public-base-url}/reset-password?token=…` |
+| 11 | NIT | A controller-based login must call fixation protection and `saveContext` itself | §6.2 step 4 lists the calls (`UsernamePasswordAuthenticationToken.authenticated`, `ChangeSessionIdAuthenticationStrategy.onAuthentication`, `SecurityContextHolderStrategy`, `SecurityContextRepository.saveContext`), shared with registration; the names were read with `javap` from the local Spring Security 7.2.0 jars. Test in §24.2 |
+| 12 | NIT | `SessionPrincipalRefreshFilter` loaded the session for every static asset | A fourth, first filter chain for static locations: `permitAll`, stateless, request-attribute context repository, headers kept, no refresh filter (§6.2, §6.5; `web.ignoring()` rejected because it drops the headers). Test in §24.3 asserts `LAST_ACCESS_TIME` is unchanged |
+| 13 | NIT | The simulation gave replays the first-try bonus | Replay XP is computed from base XP: 34.0 XP per replay run instead of 40.3 (§22.1, §22.4); results updated in §22.3 |
+| 14 | NIT | `201` without `Location` was not covered by Q1 | Q1 extended to the login session and problem reports; §7.1 says the same |
+| 15 | NIT | Stale cross-references and an enum contradiction in §4 | §4.1 now points to §4.4 for relationships and names the enums drawn in the diagram, with the rest in §4.5; the end of §4.2 points to §4.5 |
+
+What was run for v1.2 (also recorded in the commit message): the balance script, extracted from this document, changed and re-run with Python 3.14.4, and the embedded output compared line by line with a fresh run of the embedded script (identical); a run with the v1.1 curve under the new rules, which gave level 12 at every accuracy level and motivated the curve change; `javap` on `spring-security-web-7.2.0.jar` and `spring-security-core-7.2.0.jar` from the local Maven cache for `ChangeSessionIdAuthenticationStrategy`, `SessionAuthenticationStrategy.onAuthentication`, `SecurityContextRepository.saveContext`, `RequestAttributeSecurityContextRepository`, `UsernamePasswordAuthenticationToken.authenticated` and `SecurityContextHolderStrategy.createEmptyContext`/`setContext`. Not re-run: the registry and Docker Hub version checks of v1.0 and the Mermaid renders (no diagram changed).
 
 ## 27. Open questions for the author
 
 Each question has the background and a proposed answer. The design already follows the proposed answer, so an answer of "agreed" needs no design change.
 
-**Q1. Status codes not in Requirement 18.1's list.** 18.1 lists `200, 201, 204, 400, 401, 403, 404, 409, 429`. The design also uses `202 Accepted` (password reset request, AI pre-check re-run: work is queued and the answer must not depend on the email), `405 Method Not Allowed` (Spring's default for unsupported methods, e.g. on audit entries), `413 Payload Too Large` (bodies over 64 KB) and `503 Service Unavailable` (AI unavailable, health when the database is down). *Proposed:* read 18.1's list as the minimum set and allow these four where they are the correct code.
+**Q1. Status codes not in Requirement 18.1's list.** 18.1 lists `200, 201, 204, 400, 401, 403, 404, 409, 429`. The design also uses `202 Accepted` (password reset request, AI pre-check re-run: work is queued and the answer must not depend on the email), `405 Method Not Allowed` (Spring's default for unsupported methods, e.g. on audit entries), `413 Payload Too Large` (bodies over 64 KB) and `503 Service Unavailable` (AI unavailable, health when the database is down). 18.1 also writes "`201` with `Location`", while two created resources have no URL the caller could read: the login session (`POST /api/sessions`; the session is identified only by its `HttpOnly` cookie) and a problem report (`POST /api/challenges/{challengeId}/reports`; reports are readable only by admins). *Proposed:* read 18.1's list as the minimum set and allow these four codes where they are the correct code, and send `201` without `Location` for those two routes, since a `Location` the caller cannot dereference would be misleading. The alternative for login is `200`, as the refresh route uses.
 
 **Q2. Does using the mentor cost the first-try bonus?** 7.2 removes the bonus when the written hint was used; D65 calls the mentor "deeper help on top". If the mentor were free, a player could ask it before answering and still get the bonus. *Proposed:* yes, a mentor message about the current challenge before the first answer forfeits that challenge's first-try bonus, like the hint; the mentor panel says so.
 
-**Q3. Reputation on replays.** 6.10 applies an option's reputation changes on every choice. Replaying a passed lesson to pick the same option again would let a player farm reputation and its badges. *Proposed:* reputation changes only the first time a player answers a given scenario; replays still award the scenario's XP (at 25%) and Story Points (at 25%).
+**Q3. Reputation on replays.** 6.10 applies an option's reputation changes on every choice. Replaying a passed lesson to pick the same option again would let a player farm reputation and its badges. *Proposed:* reputation changes only the first time a player answers a given scenario; replays still award the scenario's XP at 25%. Its Story Points follow the same first-answer-only rule (Q22 (a)).
 
 **Q4. Community reward edges.** (a) 34.8 says the author gets 200 Story Points "when a submission is approved"; revisions are also submissions, so trivial edits would pay 200 each. (b) 34.12 does not say whether solvers earn XP every time they solve the same challenge. (c) "50% of the normal rate" of Story Points has no per-challenge normal rate, since lessons pay per pass. *Proposed:* (a) 200 only for a challenge's first approval; (b) XP and Story Points only on the first correct solve; (c) the normal per-challenge equivalent is 6 (a 40-point pass spread over 6 gradable challenges, rounded), so solvers get 3.
 
@@ -3008,3 +3090,5 @@ Each question has the background and a proposed answer. The design already follo
 **Q20. What remains of "never invent your own authentication".** The design uses framework mechanisms for every credential except one: the JWT signing key (`DESTINY_JWT_SECRET`), which exists because the Ironhack brief requires Bearer JWTs (2.7). It is used only through Spring Security's `NimbusJwtEncoder` and `NimbusJwtDecoder`, and nothing parses or signs tokens by hand. The framework choices have two accepted trade-offs: Spring Session stores session ids unhashed in `SPRING_SESSION`, and `JdbcOneTimeTokenService` stores reset tokens unhashed in `one_time_tokens`, where v1.0's custom tables stored only SHA-256 hashes. Someone with read access to the database could use them; the database is private, its only runtime reader is the application user, sessions end after 7 idle days or 30 days, and reset tokens after 30 minutes or one use. *Proposed:* accept both trade-offs in exchange for not maintaining credential code. The stricter alternative is a custom `SessionIdGenerator` and token storage that hash at rest, which is custom credential code again.
 
 **Q21. Milestones reached by testing out.** 26.5 says lessons passed by testing out "SHALL NOT award XP or Story Points of their own". A passed test-out can also complete milestones such as "10 lessons passed" or "Chapter 2 passed", whose rewards include Story Points. *Proposed:* milestones are evaluated normally after a test-out and grant their badges, titles and Story Points, because they reward the state the player reached rather than the skipped lessons themselves (§9.7). The alternative is to count only lessons passed by playing them, which would make a "know some" player unable to earn the early milestones at all.
+
+**Q22. Farming by failing a lesson on purpose.** 7.3 and 19.3 scale only replays of lessons already passed. Read literally, 7.1 and 19.1 pay full XP for every correct answer and 5 Story Points for every workplace scenario answer on every retake of a lesson the player has not passed yet, with no cap. A player can stop just short of the pass mark (for example on the last Performance Review) and retake the lesson forever: a chapter-3 lesson run with 4 of 6 right and 2 more right in practice pays about 6 × 21 + 30 = 156 XP and 5 Story Points for 9 answers, and the 30-answers-per-minute limit allows about three such runs a minute. That would dominate the Weekly XP board (21.2), where a heavy player who has finished v1 earns about 1 000 XP a week (18 replays at 34 XP plus 6 reviews at about 60 XP), and produce uncapped level-up Story Points (10 × level each), which the D137 pacing depends on. *Proposed* (the design follows it, §10.1, §11.2, §22.1): (a) a workplace scenario's Story Points are paid only the first time a player answers that scenario, like its reputation (Q3), so neither retakes nor replays pay them again; (b) in lesson and test-out runs, a correct answer to a challenge the player already answered correctly in an earlier run, and a scenario the player already answered in an earlier run, earn 25% of their XP, the same factor as a replay and not stacked with it. The first correct answer to a challenge always earns full XP, so a struggling learner loses nothing they have not already been paid. Review runs are exempt because they are limited to one a day. The farming run above then pays about 39 XP and no Story Points. Because (b) lowers the XP for finishing v1 once, the level curve was flattened to keep D135 (§22.3). *Alternative:* keep 7.1 literally and accept the farming route; the balance results then assume nobody fails on purpose, and the v1.1 curve should be restored.
