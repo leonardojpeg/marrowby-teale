@@ -272,6 +272,8 @@ Numbering: Dn = Qn + 16.
 
 | D182 | (Syllabus Y4) **`BigDecimal` is in v1**: a short money-maths part in lesson 2.6 (Exceptions), where the coursework places it, with `double` rounding bugs used for spot-the-bug challenges and the checkout story. |
 
+| D183 | (Syllabus Y6) **Classic forms first, modern Java 25 forms alongside**: lessons teach the course's classic form and show the modern one (compact `void main()`, arrow `switch`, `instanceof` patterns, records) where it fits; challenges use both. Challenges never mark valid Java 25 code as a bug (e.g. statements before `super(...)` that do not touch the object). |
+
 ## Open
 
 | # | Question | Notes |
