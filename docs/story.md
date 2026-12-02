@@ -264,7 +264,7 @@ Plays once, after registration, character choice and the placement question, and
 >
 > **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. I want that on my gravestone.
 > **[Alt: Operations Trusted]** **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. You're on my good list, {username}. It's a short list. It's you and the forklift.
-> **[Alt: Operations Wary]** **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. Whatever anyone recommended last week, {username}. I've decided to let it go. Slowly.
+> **[Alt: Operations Wary]** **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. Write that down somewhere, {username}. I'll be checking.
 >
 > *The conveyors start. A van backs up to the loading bay, beeping.*
 >
@@ -391,4 +391,4 @@ Each is the drafter's proposal; approve, change or reject.
 12. **Material tie-ins.** Proposed: Rubber Ducks are "Gerald's cousins" and Coffee Beans come from the Annex coffee machine. Flavour text only; no story beat depends on alchemy.
 13. **The payment provider's name.** Proposed: *PayPlume*, fictional. A quick check that no real provider uses it is advisable.
 14. **Restoration stages.** Proposed: one visible repair per lesson passed and the full restored look at the Performance Review, as in the "Restoration stages" table. Alternative: three stages per building (run-down, half restored after half the lessons, restored), which needs less art.
-15. **Performance Review scenarios.** Proposed: the chapter 2 and chapter 3 review scenarios ask for the player's recommendation rather than letting the player decide, because the story is linear (Req 11.4) and the end beat that follows shows the actual outcome (Thursday go-live, the shortfall reported). Reputation still moves with the advice given, and the Wary alternative in C2-B4 acknowledges a player who argued for Friday.
+15. **Performance Review scenarios.** Proposed: the chapter 2 and chapter 3 review scenarios ask for the player's recommendation rather than letting the player decide, because the story is linear (Req 11.4) and the end beat that follows shows the actual outcome (Thursday go-live, the shortfall reported). Reputation still moves with the advice given. The C2-B4 alternatives follow Operations reputation only, so none of them refers to the advice the player gave in the review. In the chapter 2 review premise, upstairs pushes for Friday, which is why Gavin raises it again after conceding it in C2-B3. Alternative: add a condition on the review choice (like **[Recap: tested out]**) so Barty can answer the advice directly.
