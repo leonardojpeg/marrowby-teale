@@ -290,6 +290,8 @@ Numbering: Dn = Qn + 16.
 
 | D191 | (Story S6) Coming-soon buildings: **the Greenhouse** (Spring), **the Archive** (databases and JPA), **the Gatehouse** (security), and **the Lab** (Spring AI and MCP, the coursework's Week 10, which the coverage audit found unaccounted for). |
 
+| D192 | (Story S7) **The intro scene and chapter 1's opening beat stay separate**, played back to back as one first morning: the intro (Head Office lobby, Gavin) once during onboarding; C1-B1 (the Annex, Ruth) when lesson 1.1 is first opened. |
+
 ## Open
 
 | # | Question | Notes |
