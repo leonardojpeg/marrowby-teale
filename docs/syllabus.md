@@ -1,6 +1,6 @@
 # Destiny: v1 syllabus outline
 
-> Status: **draft for the author's review.** Drafted by the agent under D139, then revised with the author's decisions D177–D185, D191, D198–D200 and D202, the last of which applies the coursework coverage audit in full. The author approves it before any challenge is written (Req 4.7). Challenges themselves are drafted later (D140). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
+> Status: **draft for the author's review.** Drafted by the agent under D139, then revised with the author's decisions D177–D185, D191, D193, D198–D200 and D202, the last of which applies the coursework coverage audit in full. The author approves it before any challenge is written (Req 4.7). Challenges themselves are drafted later (D140). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
 
 This outline lists every v1 lesson: 3 chapters of 5–6 lessons each, plus a closing Performance Review per chapter (D42, D67, D180, Req 4.5). Story beats and buildings referenced here are defined in `docs/story.md`.
 
@@ -385,5 +385,6 @@ The author settled the draft's open questions one at a time, and asked for the c
 - **Scenario premises.** Tied to the story at that point, keeping the departments of the surrounding beats, with a dedicated continuity review (D184). Each premise names the beat it feeds.
 - **Order inside a lesson.** Easy to hard, workplace scenario in the middle (D185).
 - **Performance Review scenarios.** Ask for the player's recommendation; the end beat shows the decision (D200). The chapter 1 review now follows the same pattern.
+- **Testing out and the story.** A player who tests out skips the chapter's start and mid-chapter beats but sees its end beat, and the next chapter's start beat plays its recap line; a multi-chapter test-out plays every passed chapter's end beat in order (D193, detailed in `docs/story.md`).
 - **Names.** The payment provider is TallyBird (D198). Spring AI and MCP have a coming-soon building, the Lab (D191).
 - **Coverage audit applied in full** (D202): BigDecimal (C1); the classic `switch` and its pointers (C3, C4); the complete construction order in 2.3 (C2); the ternary's source note (C5); the five wrong pointers in 3.3, 3.2, 3.4 and 3.5, plus `#w7d1` for `Optional` (C6); the writer's notes for 1.3, 3.1 and 3.3 (C8) and for the `void main()` source error in 1.1 (C9); the missing core-Java topics in their suggested lessons, with command-line arguments moved into 1.5; the Lab; the Archive range widened to `#w8d2-trips-lab` and `schema.sql` / `data.sql` loading; and every remaining unaccounted topic in "Source topics not in v1".
