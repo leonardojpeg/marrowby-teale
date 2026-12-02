@@ -266,6 +266,8 @@ Numbering: Dn = Qn + 16.
 
 | D179 | (Design finding, **corrects D135**) Finishing all v1 content once lands at **level 12–15, which is the Developer band (levels 11–15)**, not Senior Developer. D135's title was the agent's error; the numeric range stands. |
 
+| D180 | (Syllabus Y1) **Keep the 17-lesson split** (6 / 6 / 5) as drafted, **subject to a coverage audit** of the coursework: every topic the coursework teaches must be either in a v1 lesson, in a coming-soon chapter, or explicitly listed as not in v1. Audit report: `.agents/tasks/coverage-check/report.md`. |
+
 ## Open
 
 | # | Question | Notes |
