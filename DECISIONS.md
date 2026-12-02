@@ -268,6 +268,8 @@ Numbering: Dn = Qn + 16.
 
 | D180 | (Syllabus Y1) **Keep the 17-lesson split** (6 / 6 / 5) as drafted, **subject to a coverage audit** of the coursework: every topic the coursework teaches must be either in a v1 lesson, in a coming-soon chapter, or explicitly listed as not in v1. Audit report: `.agents/tasks/coverage-check/report.md`. |
 
+| D181 | (Syllabus Y3) **Workplace scenarios are always difficulty 1**: the best option earns 10 XP, the others less. Big XP comes from code questions. |
+
 ## Open
 
 | # | Question | Notes |

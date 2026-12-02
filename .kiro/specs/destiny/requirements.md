@@ -153,7 +153,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 7. THE explanation SHALL be shown after every answer, right or wrong (D105).
 8. THE system SHALL grade every answer on the server. Correct answers and explanations SHALL NOT be sent to the client before the player has submitted.
 9. WHEN a player submits an answer, THE system SHALL record the attempt and return whether it was correct, an explanation, the XP earned, and any level-up, mastery change, streak change, reward, Story Points or materials it caused.
-10. WHEN a player chooses an option in a workplace scenario, THE system SHALL apply that option's reputation changes for Security, Operations and Management and award its XP. The best option SHALL award the most XP; no option SHALL count as simply wrong (D20).
+10. WHEN a player chooses an option in a workplace scenario, THE system SHALL apply that option's reputation changes for Security, Operations and Management and award its XP. The best option SHALL award the most XP; no option SHALL count as simply wrong (D20). Workplace scenarios SHALL always be difficulty 1, so the best option earns 10 XP (D181).
 11. Workplace scenarios SHALL NOT count toward the run score (D69).
 12. Wrong answers SHALL NOT cost lives or block play; they only lose the first-try bonus (D21).
 13. THE system SHALL NOT compile or run player-written code in the first version. Code execution is Future Work because it needs a container sandbox.
