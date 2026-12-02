@@ -300,6 +300,8 @@ Numbering: Dn = Qn + 16.
 
 | D196 | (Story S11) When no AI model is reachable, the mentor panel shows **"Ruth is in a meeting. Gerald is available, if you want to talk it through with him."** (Gerald is the Annex rubber duck, a nod to rubber duck debugging), with a small plain "AI tutor unavailable" note underneath so testers know the AI is down. |
 
+| D197 | (Story S12) Material flavour text: **Rubber Ducks are "Gerald's cousins"**, **Coffee Beans come from the Annex coffee machine**. Item descriptions only; no story beat depends on alchemy. |
+
 ## Open
 
 | # | Question | Notes |
