@@ -113,7 +113,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 2. EACH chapter SHALL have a title, a summary, its story beats, and a Performance Review as its last lesson (D67).
 3. EACH lesson SHALL have a title, a short concept explanation and an ordered set of challenges, at least one of them gradable.
 4. EACH challenge SHALL have a difficulty of 1, 2 or 3 and MAY have one hint.
-5. THE first version SHALL ship 3 chapters (Java fundamentals; OOP; collections and streams), each with 4–6 lessons of 5–8 challenges plus the Performance Review (D42).
+5. THE first version SHALL ship 3 chapters (Java fundamentals; OOP; collections and streams), each with 4–6 lessons of 5–8 challenges plus the Performance Review (D42). The challenge count is not capped; the syllabus is expected to grow (D177).
 6. THE v1 syllabus SHALL be stored as JSON files in the repository and loaded into the database on first start. Later admin edits SHALL live in the database (D85).
 7. BEFORE any challenge is written, THE syllabus outline (every lesson of the 3 chapters) SHALL be drafted in `docs/syllabus.md` and approved by the author (D139).
 8. Agents SHALL draft the v1 challenges in original wording; the author SHALL review them (D140).
@@ -444,7 +444,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. EACH chapter's Performance Review SHALL mix challenges from all of that chapter's lessons and SHALL use the 80% pass mark when taken in order (D67).
+1. EACH chapter's Performance Review SHALL have its own 8 challenges, written for it (not reused from the lessons) and covering every lesson of the chapter, and SHALL use the 80% pass mark when taken in order (D67, D177).
 2. FROM the first login, a player SHALL be able to take any chapter's Performance Review as a test-out, even when the chapter is locked (D68).
 3. A test-out SHALL pass at a run score of **90%**, stricter than the normal 80%.
 4. WHEN a player passes a test-out, THE system SHALL mark that chapter and every earlier chapter as passed, and unlock the first lesson of the next chapter.

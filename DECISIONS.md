@@ -256,6 +256,12 @@ Numbering: Dn = Qn + 16.
 | D175 | (Q159) Community challenges do not enter the review pool; reviews use official syllabus challenges only. |
 | D176 | (Q160) Community challenges give no material drops. |
 
+## Story and syllabus review (one question at a time, 2026-11)
+
+| # | Decision |
+|---|---|
+| D177 | (Syllabus Y2) **Each Performance Review gets its own 8 challenges** written for it, not reused from the lessons (24 new, ~131 in v1). The "about 100" in D42 is **not a cap**: the syllabus will grow. The challenges are generated from the course material in `coursework.html`, in original wording (D26). Req 26.1 reworded to match. |
+
 ## Open
 
 | # | Question | Notes |
