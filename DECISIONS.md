@@ -304,6 +304,8 @@ Numbering: Dn = Qn + 16.
 
 | D198 | (Story S13) The fictional payment provider is **TallyBird**. Replaces the drafter's "PayPlume" (payplume.com is a live site). `tallybirdpay.com` does not resolve and `tallybird.com` is a parked domain for sale; a proper trademark check is still due before the repo goes public. |
 
+| D199 | (Story S14) **One visible repair per lesson passed**, full restored look at the Performance Review. Repairs are prop layers added or removed on the same building (Kenney pieces plus Blender props), not separate full drawings. |
+
 ## Open
 
 | # | Question | Notes |

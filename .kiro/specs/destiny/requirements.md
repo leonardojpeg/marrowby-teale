@@ -128,7 +128,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 1. THE player panel SHALL show the roadmap as a Duolingo-style progression of lesson nodes grouped by chapter, drawn as an interactive isometric 2D scene in Kenney's clean style, with each node marked locked, available, in progress or completed (D12, D27, D29).
 2. THE same roadmap SHALL also be available as a plain HTML list, usable by keyboard and screen readers and shown when the scene cannot load.
-3. THE roadmap scene SHALL depict a company campus: each chapter is a building or department that visibly changes from run-down to restored as its lessons are completed (D44).
+3. THE roadmap scene SHALL depict a company campus: each chapter is a building or department that visibly changes from run-down to restored as its lessons are completed (D44). EACH passed lesson SHALL add one visible repair, and passing the Performance Review SHALL complete the restored look (D199).
 4. THE player's character sprite SHALL walk the campus to the selected or next available lesson.
 5. THE roadmap scene SHALL scale to the screen and be usable in phone browsers (D58).
 6. THE campus SHALL show locked "coming soon" buildings for chapters not yet published (D143).
