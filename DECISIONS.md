@@ -270,6 +270,8 @@ Numbering: Dn = Qn + 16.
 
 | D181 | (Syllabus Y3) **Workplace scenarios are always difficulty 1**: the best option earns 10 XP, the others less. Big XP comes from code questions. |
 
+| D182 | (Syllabus Y4) **`BigDecimal` is in v1**: a short money-maths part in lesson 2.6 (Exceptions), where the coursework places it, with `double` rounding bugs used for spot-the-bug challenges and the checkout story. |
+
 ## Open
 
 | # | Question | Notes |
