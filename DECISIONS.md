@@ -294,6 +294,8 @@ Numbering: Dn = Qn + 16.
 
 | D193 | (Story S8) **Testing out:** the player skips a chapter's start and mid-chapter beats but sees its end beat; the next chapter's start beat plays its recap line. When one test-out passes several chapters, every passed chapter's end beat plays in order, back to back, each with its building's restoration. |
 
+| D194 | (Story S9) Reputation has **three bands per department: Wary, Neutral, Trusted** (Trusted = the badge threshold, D70). Neutral uses default lines; Wary and Trusted get alternative lines on **7 of the 13** chapter beats. Band thresholds are set in the design. |
+
 ## Open
 
 | # | Question | Notes |
