@@ -117,7 +117,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 6. THE v1 syllabus SHALL be stored as JSON files in the repository and loaded into the database on first start. Later admin edits SHALL live in the database (D85).
 7. BEFORE any challenge is written, THE syllabus outline (every lesson of the 3 chapters) SHALL be drafted in `docs/syllabus.md` and approved by the author (D139).
 8. Agents SHALL draft the v1 challenges in original wording; the author SHALL review them (D140).
-9. EACH lesson SHALL include one workplace scenario (D141).
+9. THE java-dojo course material is the starting base, not a limit. Content MAY use standard Java knowledge beyond it; every such part SHALL be flagged so the author can check it during review (D178).
+10. EACH lesson SHALL include one workplace scenario (D141).
 
 ### Requirement 5: Roadmap and unlocking
 

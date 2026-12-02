@@ -262,6 +262,8 @@ Numbering: Dn = Qn + 16.
 |---|---|
 | D177 | (Syllabus Y2) **Each Performance Review gets its own 8 challenges** written for it, not reused from the lessons (24 new, ~131 in v1). The "about 100" in D42 is **not a cap**: the syllabus will grow. The challenges are generated from the course material in `coursework.html`, in original wording (D26). Req 26.1 reworded to match. |
 
+| D178 | (Syllabus Y5) Lessons **may go beyond the course notes** using standard Java knowledge (e.g. lambdas 3.4, streams 3.5, parts of sets 3.3); anything not traceable to the notes is flagged for the author's review. The coursework is the starting base; the author plans to add more material over time. |
+
 ## Open
 
 | # | Question | Notes |
