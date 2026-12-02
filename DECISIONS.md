@@ -247,13 +247,19 @@ Numbering: Dn = Qn + 16.
 | D171 | (Q155) Friendly 404 / 500 pages in the site's style. |
 | D172 | (Q156) One public health-check endpoint; nothing else internal exposed. |
 
+## Consistency-pass follow-ups (2026-11)
+
+| # | Decision |
+|---|---|
+| D173 | (Q157) Wherever a name shows, the level shows as a number ("Lv 18"), and the title line shows the equipped earned title, falling back to the level title. |
+| D174 | (Q158) Any XP-earning action outside admin preview counts toward the streak: correct answers in lessons, reviews and community challenges, and every scenario choice. The daily goal follows from XP. |
+| D175 | (Q159) Community challenges do not enter the review pool; reviews use official syllabus challenges only. |
+| D176 | (Q160) Community challenges give no material drops. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
 | Q116 | Reference clip (YouTube link) for the Silkroad fusing / BDO enhancing feel | Goes into Requirement 28 |
-| Q157 | Level title vs earned title: which one shows next to the username? | Found in the consistency pass |
-| Q158 | What counts toward the streak and daily goal (scenario answers, community solves)? | Found in the consistency pass |
-| Q159 | Do community challenges answered wrongly enter the review pool? | Found in the consistency pass |
-| Q160 | Do community-challenge drops include materials? | Found in the consistency pass |
+
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |

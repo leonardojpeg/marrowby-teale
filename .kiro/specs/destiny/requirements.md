@@ -1,6 +1,6 @@
 # Requirements Document — Destiny
 
-> Status: **v1.7, in review** (deep-dive rounds 1–5 applied, consistency pass done). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Design and tasks start only after this document is approved.
+> Status: **v1.8, ready for sign-off** (deep-dive rounds 1–5 and consistency pass applied; only Q116, the roll reference clip, is open). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Design and tasks start only after this document is approved.
 
 ## Introduction
 
@@ -188,8 +188,8 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. WHEN a player gives at least one correct answer on a calendar day, THE system SHALL count that day toward their streak (D17).
-2. IF a full calendar day passes with no correct answer, THEN THE streak SHALL reset to zero.
+1. WHEN a player earns XP on a calendar day, THE system SHALL count that day toward their streak. XP-earning actions are: correct answers in lessons, review sessions and community challenges, and every workplace scenario choice. Admin preview never counts (D17, D174).
+2. IF a full calendar day passes without earning XP, THEN THE streak SHALL reset to zero.
 3. THE system SHALL keep the player's longest streak as well as the current one.
 4. Calendar days SHALL be computed in Central European Time (`Europe/Madrid`, observing summer time), ending at local midnight (D30).
 
@@ -202,14 +202,15 @@ The project is the author's Ironhack final project. The constraints in "Project 
 1. THE system SHALL support three reward types: badges, titles and desk items (D18).
 2. WHEN a player first meets a milestone, THE system SHALL grant its reward once and report it in the response that caused it.
 3. Badges and titles SHALL only be earned through play (milestones, reputation thresholds, the weekly leaderboard, community contributions), never bought. Desk items SHALL be earned through milestones and title bands, or bought in the shop (Requirement 19).
-4. A player SHALL be able to equip one title, and one desk item per desk slot (keyboard, monitor, mug, chair, plant, and others defined in the design) (D54).
-5. A player MAY own several desk items of the same kind; only one per slot is equipped.
-6. WHEN a player registers, THE system SHALL give them a +0 keyboard (D53).
-7. Rewards SHALL NOT affect grading, unlocking or XP.
-8. A desk item's enhancement level SHALL be shown on the player's desk, with a visual effect that steps up at +7, +10, +13 and +15 (D116).
-9. Badges SHALL have a rarity (common, rare, epic, legendary), shown by colour; rarity is cosmetic only (D108).
-10. ALL desk items SHALL follow the same enhancement rules in v1; rarer base items are Future Work (D115).
-11. THE v1 catalog SHALL have about 15 desk items (5 slots × 3 variants) (D142).
+4. WHEREVER a player's name is shown, THE system SHALL show their level as a number (e.g. "Lv 18") and a title line: their equipped earned title, or their level title if none is equipped (D173).
+5. A player SHALL be able to equip one title, and one desk item per desk slot (keyboard, monitor, mug, chair, plant, and others defined in the design) (D54).
+6. A player MAY own several desk items of the same kind; only one per slot is equipped.
+7. WHEN a player registers, THE system SHALL give them a +0 keyboard (D53).
+8. Rewards SHALL NOT affect grading, unlocking or XP.
+9. A desk item's enhancement level SHALL be shown on the player's desk, with a visual effect that steps up at +7, +10, +13 and +15 (D116).
+10. Badges SHALL have a rarity (common, rare, epic, legendary), shown by colour; rarity is cosmetic only (D108).
+11. ALL desk items SHALL follow the same enhancement rules in v1; rarer base items are Future Work (D115).
+12. THE v1 catalog SHALL have about 15 desk items (5 slots × 3 variants) (D142).
 
 ### Requirement 11: Story
 
@@ -432,7 +433,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. THE roadmap SHALL offer a daily Review node built from gradable challenges the player previously answered wrongly (D66).
+1. THE roadmap SHALL offer a daily Review node built from official syllabus challenges (gradable) the player previously answered wrongly. Community challenges SHALL NOT enter the review pool (D66, D175).
 2. WHEN a player answers a challenge correctly in a review session, THE system SHALL remove it from that player's review pool.
 3. Review sessions SHALL award XP and Story Points and count toward the streak.
 4. IF the player's review pool is empty, THEN THE Review node SHALL show as unavailable.
@@ -547,7 +548,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 9. WHEN an eligible player solves a community challenge for the first time, THE author SHALL receive a royalty of about 2 Story Points, capped per challenge per day (D158). A solver is eligible when their account is at least 7 days old and level 5 or higher (D160).
 10. Authors SHALL earn nothing from solving their own challenges (D158).
 11. Authors SHALL earn "Contributor" badges at 1, 5 and 25 approved challenges (D158).
-12. Solvers SHALL earn normal XP, counted toward the Weekly XP leaderboard, and Story Points at 50% of the normal rate (D159).
+12. Solvers SHALL earn normal XP, counted toward the Weekly XP leaderboard, and Story Points at 50% of the normal rate (D159). Community challenges SHALL NOT drop materials (D176).
 13. A player SHALL have at most 3 submissions pending review at a time (D160).
 14. AFTER solving a community challenge, a player SHALL be able to vote it up or down once; THE challenge SHALL show its "% liked" score. An admin SHALL be able to unpublish a community challenge (D161).
 15. EACH community challenge SHALL show its author's username, or "Former player" if the author's account was deleted (D162).
