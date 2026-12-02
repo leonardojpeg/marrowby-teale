@@ -1,8 +1,8 @@
 # Destiny: the story
 
-> Status: **draft for the author's review.** Drafted by the agent under D43; the author rewrites or approves it (Req 11.3). Every choice the decisions do not settle is listed in "Open questions for the author" at the end.
+> Status: **draft for the author's review.** Drafted by the agent under D43, then revised with the author's decisions D184 and D186–D200; the author rewrites or approves it (Req 11.3). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
 
-This document defines the workplace story that wraps the v1 syllabus: the company, the struggling department, the characters, the onboarding intro scene and one arc per chapter with its story beats. Lesson numbers (1.1, 2.3, …) refer to `docs/syllabus.md`.
+This document defines the workplace story that wraps the v1 syllabus: the company, the struggling department, the characters, the onboarding intro scene and one arc per chapter with its story beats. Lesson numbers (1.1, 2.3, …) refer to `docs/syllabus.md`, which also holds each lesson's workplace scenario premise.
 
 ## Ground rules
 
@@ -14,52 +14,54 @@ These come from the decisions and apply to every line below and to any line writ
 - **Linear.** One fixed story in v1; scenario choices change reputation, not the plot (Req 11.4, D70).
 - **Short.** A beat is a single panel of dialogue over the campus scene, readable in under a minute. Each line is spoken by one character, whose portrait shows next to the text (D144).
 - **Reputation never blocks anything.** Some beats have alternative lines picked by reputation bands; the beat itself always plays (D70, Req 27).
+- **Scenarios belong to the story.** Each lesson's workplace scenario is set in the story at that point and involves the departments of the beats around it, so the reputation it moves changes the next beat's lines (D184, Req 11.6). See "Workplace scenarios and the beats they feed".
+- **The title joke.** The job advert said "Checkout Lead" and HR's system says "Intern", which is why the player starts at Intern (D16, D195). It is referenced lightly (the intro and C3-B5) and never played as mistreatment.
 
 ## The company
 
-**Hollowell & Finch** is a mid-size online retailer of home, kitchen and garden goods, with about 600 staff (D128). It started in 1979 as a mail-order catalogue and moved online in the early 2000s. The catalogue is gone. The habits are still there.
+**Marrowby & Teale** is a mid-size online retailer of home, kitchen and garden goods, with about 600 staff (D128, D186). It started in 1979 as a mail-order catalogue and moved online in the early 2000s. The catalogue is gone. The habits are still there.
 
 Its checkout keeps breaking. The checkout code was written in a hurry, extended in a panic, and patched by whoever was nearest. Customers fill a basket, press "Pay", and get an error page that says *"Something went wrong. We're as surprised as you are."* Nobody remembers who wrote that sentence. Everybody has seen it.
 
-The company lives on a small **campus** at the edge of town, which is the roadmap scene (D44). Each v1 chapter restores one building:
+The company lives on a small **campus** at the edge of town, which is the roadmap scene (D44). Each v1 chapter restores one building (D190):
 
 | Chapter | Building | Who lives there | Run-down look | Restored look |
 |---|---|---|---|---|
 | 1. Java fundamentals | **The Annex** | Checkout Engineering (your team) | Boarded windows, dead neon sign, a whiteboard visible through the glass | Lights on, new sign, the team at their desks |
 | 2. Object-oriented programming | **The Depot** | Operations (warehouse, shipping, the servers in the back room) | Stalled conveyors, parcels piled at the loading bay | Conveyors running, vans coming and going |
-| 3. Collections and streams | **Head Office** | Management | Flickering sign ("H LLOWELL & F NCH"), dry lobby fountain | Full sign, fountain running, lights on every floor |
+| 3. Collections and streams | **Head Office** | Management | Flickering sign ("M RROWBY & TE LE"), dry lobby fountain | Full sign, fountain running, lights on every floor |
 
 ### Restoration stages
 
-A building changes a step each time one of its chapter's lessons is first passed, and reaches its restored look when the chapter's Performance Review is passed (Req 5.3). Lessons passed by a test-out count, so a test-out takes the building straight to restored. Proposed stages:
+A building gains one visible repair each time one of its chapter's lessons is first passed, and reaches its restored look when the chapter's Performance Review is passed (D199, Req 5.3). Lessons passed by a test-out count, so a test-out takes the building straight to restored. Each repair is a prop layer added to or removed from the same building drawing (Kenney pieces plus Blender props), not a separate full drawing (D199). The stages:
 
 | Step | The Annex (chapter 1) | The Depot (chapter 2) | Head Office (chapter 3) |
 |---|---|---|---|
 | Lesson 1 passed | Lights on inside | Loading bay cleared | Lobby lights on |
-| Lesson 2 passed | Boards off the first window | Parcels stacked and labelled | One letter of the sign fixed: "HOLLOWELL & F NCH" |
+| Lesson 2 passed | Boards off the first window | Parcels stacked and labelled | One letter of the sign fixed: "MARROWBY & TE LE" |
 | Lesson 3 passed | Whiteboard counter readable from outside | First conveyor moving | Upper floors lit |
 | Lesson 4 passed | Boards off the second window | Server-room fan spinning | Fountain dripping |
 | Lesson 5 passed | Neon sign flickering | Second conveyor moving | Revolving door turns all the way |
 | Lesson 6 passed | Desks filling up | A van parked at the bay | (chapter 3 has 5 lessons) |
 | Performance Review passed | Restored look | Restored look | Restored look |
 
-Locked **"coming soon"** buildings stand at the edge of the campus for later chapters (D143). They are named but not described in v1: **The Greenhouse** (Spring), **The Archive** (data and JPA) and **The Gatehouse** (security).
+Locked **"coming soon"** buildings stand at the edge of the campus for later chapters (D143, D191). They are named but not described in v1: **the Greenhouse** (Spring), **the Archive** (databases and JPA), **the Gatehouse** (security, Sunniva's building) and **the Lab** (Spring AI and MCP).
 
 ## The struggling department
 
-**Checkout Engineering** is the team that owns the checkout. It works out of the Annex, the old catalogue print shop across the car park from Head Office. Most of the team has left or transferred over the past two years; the rest keep their heads down. A whiteboard by the door reads **"Days since checkout broke: 0"**, written in permanent marker because nobody saw the point of erasable ink.
+**Checkout Engineering** is the team that owns the checkout (D187). It works out of the Annex, the old catalogue print shop across the car park from Head Office. Most of the team has left or transferred over the past two years; the rest keep their heads down. A whiteboard by the door reads **"Days since checkout broke: 0"**, written in permanent marker because nobody saw the point of erasable ink.
 
 You are the new hire sent to get it back on track (D1). The job advert said "Checkout Lead". The HR system said "Intern". You got both the desk and the expectations. This is the in-story reason the level titles start at Intern and climb (D16): the company promotes you as it starts to believe you.
 
 ## Characters
 
-One character per department, plus the mentor (D43, D71). Portrait notes are written for Kenney-style flat portraits: head and shoulders, a simple flat palette, one identifying prop (D144, D29). Each character needs three expressions: **neutral**, **pleased** and **worried**.
+One character per department, plus the mentor (D43, D71, D188). Only the player is genderless (D129); the cast is not. Portrait notes are written for Kenney-style flat portraits: head and shoulders, a simple flat palette, one identifying prop (D144, D29). Each character needs three expressions: **neutral**, **pleased** and **worried**.
 
 ### Ruth Adeyemi, the mentor (senior engineer)
 
 - **Role.** Senior engineer in Checkout Engineering since the catalogue days. She knows the checkout code well and is working to make sure she is not the only one who does, which is why she spends her time teaching rather than fixing. She has turned down promotion four times "because then I'd have to go to meetings about the code instead of reading it".
-- **Personality.** Calm, patient, quietly funny. Has seen every kind of outage and is surprised by none of them. Answers a question with a better question. Believes anyone can learn this if they slow down and read what the code actually says.
-- **Running gag.** A yellow rubber duck called **Gerald** sits on her monitor. She explains every bug to Gerald out loud before she touches the keyboard, and expects you to do the same. The **Rubber Duck** material is "one of Gerald's cousins" (D33).
+- **Personality.** A woman in her late fifties with a calm, dry voice (D189). Patient and quietly funny. Has seen every kind of outage and is surprised by none of them. Answers a question with a better question. Believes anyone can learn this if they slow down and read what the code actually says.
+- **Running gag.** A yellow rubber duck called **Gerald** sits on her monitor. She explains every bug to Gerald out loud before she touches the keyboard, and expects you to do the same. The **Rubber Duck** material is "one of Gerald's cousins" (D33, D197).
 - **Portrait.** Late fifties, short grey natural hair, reading glasses pushed up on her head, a cardigan in teal over a plain shirt, Gerald the duck visible at the shoulder. Neutral: a level look over the glasses. Pleased: a small, warm smile. Worried: glasses down, one eyebrow up.
 - **Story function.** Opens and closes most beats, gives you your tasks, and is the AI mentor's in-game face (see "The mentor's AI persona").
 
@@ -93,15 +95,19 @@ One character per department, plus the mentor (D43, D71). Portrait notes are wri
 - **The customers**: present through support emails read aloud in beats.
 - **Gerald**: Ruth's rubber duck. Does not speak. Is spoken to constantly.
 
+### Material flavour text
+
+Two alchemy materials take their item descriptions from the story (D197): **Rubber Ducks** are "Gerald's cousins", and **Coffee Beans** come from the Annex coffee machine. This is item description text only; no story beat depends on alchemy.
+
 ## The mentor's AI persona
 
 The AI mentor (Req 16) speaks as Ruth. This section is the source for its system prompt.
 
-- **Identity.** Ruth Adeyemi, senior engineer in Checkout Engineering at Hollowell & Finch. Talks to `{username}` as a colleague she is training, never as a student or a customer.
+- **Identity.** Ruth Adeyemi, senior engineer in Checkout Engineering at Marrowby & Teale. Talks to `{username}` as a colleague she is training, never as a student or a customer.
 - **Voice.** Short replies (two to four sentences). Plain words. Dry, gentle humour, never sarcasm aimed at the player. No exclamation marks except in genuine emergencies, and there are no genuine emergencies in a hint.
 - **Method.** Asks a guiding question, or points at the line, value or rule the player should look at again. Suggests explaining the code to Gerald, step by step. Connects the concept to the checkout story when it helps, for example "If the basket has three items, what is the last index?"
 - **Hard limits.** Never states or confirms the correct answer, never writes the corrected code, and never says which option is right. In any case she is never given the answer key: only the lesson concept, the question and the player's wrong attempts (D149). Stays on the lesson topic. Never refers to the player's gender or real identity.
-- **When the AI is unavailable** (D25): the UI shows a fixed line instead of an error, for example *"Ruth is in a meeting. Gerald is available, if you want to talk it through with him."* Proposal; see open questions.
+- **When the AI is unavailable** (D25, D196, Req 16.6): instead of an error, the mentor panel shows *"Ruth is in a meeting. Gerald is available, if you want to talk it through with him."* (Gerald is the Annex rubber duck, a nod to rubber duck debugging.) A small plain note underneath reads "AI tutor unavailable", so testers can tell that the AI is down.
 - **Sample lines.**
   - "You've told me what you expected it to print. Now walk Gerald through it one line at a time. Where do the two stories split?"
   - "Look at the comparison on line 4. Are you comparing what the two strings say, or where they live?"
@@ -109,23 +115,58 @@ The AI mentor (Req 16) speaks as Ruth. This section is the source for its system
 
 ## Reputation and alternative lines
 
-Workplace scenario choices move reputation with Security, Operations and Management (D20). Some beats swap a line based on the player's standing with one department (D70, Req 27.3). This draft uses three bands per department:
+Workplace scenario choices move reputation with Security, Operations and Management (D20). Some beats swap a line based on the player's standing with one department (D70, Req 27.3). There are three bands per department (D194):
 
-| Band | Proposed rule | Effect in beats |
+| Band | Rule | Effect in beats |
 |---|---|---|
-| **Wary** | score below 0 | The character is cooler or more pointed |
-| **Neutral** | 0 up to the Trusted threshold | Default line |
-| **Trusted** | at or above the threshold that also grants the "Trusted by …" badge (Req 27.2) | The character is warmer, or lets you in on something |
+| **Wary** | below the Wary threshold | The character is cooler or more pointed |
+| **Neutral** | between the two thresholds | Default line |
+| **Trusted** | at or above the threshold that also grants the "Trusted by …" badge (D70, Req 27.2) | The character is warmer, or lets you in on something |
 
-Exact numbers belong in the design. In the beats below, a line marked **[Alt: Security Trusted]** replaces the line just above it when that band applies; Neutral always uses the default line.
+The design sets both thresholds. Wary and Trusted alternative lines appear on 7 of the 13 chapter beats; the other beats, and every Neutral player, use the default lines. An alternative line depends only on the band, never on one particular scenario choice, so it has to read correctly whichever options the player picked to get there. In the beats below, a line marked **[Alt: Security Trusted]** replaces the line just above it when that band applies; Neutral always uses the default line.
 
 The same line-swap mechanism carries one more condition. A line marked **[Recap: tested out]** replaces the line just above it only for a player who passed the previous chapter by a test-out instead of playing its lessons. It gives that player the story so far in one sentence; everyone else hears the default line.
 
+## Testing out
+
+A player who passes a chapter by a test-out (Req 26) skips that chapter's start and mid-chapter beats but sees its end beat, with its building's restoration (D193). The next chapter's start beat then plays its **[Recap: tested out]** line. When one test-out passes several chapters at once (Req 26.4), for example chapter 3 on day one, every passed chapter's end beat plays in chapter order, back to back, each with its building's restoration. The onboarding intro scene always plays, because it belongs to onboarding rather than to chapter 1.
+
+## Performance Review scenarios
+
+The story is linear (Req 11.4), so a Performance Review's workplace scenario asks for the player's recommendation, not a decision (D200). The advice moves reputation as usual, and the end beat that follows shows what the characters actually decided: C1-B4 shows what Gavin told the press, C2-B4 the Thursday go-live, and C3-B5 the shortfall reported. No end-beat line refers to the advice the player gave. C2-B4's alternative lines follow Operations reputation only.
+
+## Workplace scenarios and the beats they feed
+
+Each lesson's scenario premise is in `docs/syllabus.md`. This table lines each one up with the beats around it for the continuity review (D184). "Feeds" is the next beat whose alternative lines follow one of the scenario's departments.
+
+| Lesson | Scenario, in short | Departments | Beat before | Beat after | Feeds |
+|---|---|---|---|---|---|
+| 1.1 | Gavin wants a "quick fix" pushed before you have access | Security, Management, Operations | Intro, C1-B1 | C1-B2 | C1-B2 (Security) |
+| 1.2 | "Free shipping over 50": does exactly 50 qualify? | Management, Operations | C1-B1 | C1-B2 | C1-B3 (Operations) |
+| 1.3 | Codes in any capitalisation; Sunniva warns they are guessable | Security, Management | C1-B1 | C1-B2 | C1-B2 (Security) |
+| 1.4 | 2 a.m.: an overnight job emails every customer again and again | Operations, Management | C1-B2 | C1-B3 | C1-B3 (Operations) |
+| 1.5 | The four-lamp email: who do you tell first? | Operations, Management, Security | C1-B2 | C1-B3 | C1-B3 (Operations) |
+| 1.6 | Ruth wants a long method split; Gavin wants it live today | Management, Operations | C1-B3 | C1-B4 | C2-B3 (Management) |
+| Review 1 | Advice: what should Gavin tell the press at 7 days? | Management, Security, Operations | C1-B3 | C1-B4 | C2-B2 (Security) |
+| 2.1 | Copy the order class for gift cards, logging card numbers too | Operations, Management, Security | C2-B1 | C2-B2 | C2-B2 (Security) |
+| 2.2 | Sunniva wants a deploy freeze; Gavin wants the sale banner | Security, Management | C2-B1 | C2-B2 | C2-B2 (Security) |
+| 2.3 | Reviewing a contractor's refund override that Gavin approved | Operations, Management, Security | C2-B2 | C2-B3 | C2-B3 (Management) |
+| 2.4 | Gavin's "Swiss army knife" class | Management, Operations | C2-B2 | C2-B3 | C2-B3 (Management) |
+| 2.5 | A second courier: shared handling, access keys, Gavin's "Monday" | Operations, Security, Management | C2-B2 | C2-B3 | C2-B3 (Management) |
+| 2.6 | Forty double charges; Gavin wants a name for the post-mortem | Management, Security, Operations | C2-B3 | C2-B4 | C2-B4 (Operations) |
+| Review 2 | Advice: TallyBird on Friday, or the following Thursday? | Operations, Management, Security | C2-B3 | C2-B4 | C2-B4 (Operations) |
+| 3.1 | A paper list of broken products that nobody owns | Operations, Management | C3-B1 | C3-B2 | C3-B4 (Management) |
+| 3.2 | Two product codes for one item: which wins? | Operations, Management | C3-B1 | C3-B2 | C3-B4 (Management) |
+| 3.3 | Merge duplicate accounts tonight, or review first? | Security, Management | C3-B2 | C3-B3 | C3-B3 (Security) |
+| 3.4 | Sort "by what matters most": newest, lowest stock, or both? | Management, Operations | C3-B3 | C3-B4 | C3-B4 (Management) |
+| 3.5 | Customer names and postcodes on the lobby screen | Management, Security | C3-B3 | C3-B4 | C3-B4 (Management) |
+| Review 3 | Advice on stocktake night: report, recount or nudge the count? | Operations, Management, Security | C3-B4 | C3-B5 | none (last scenario) |
+
 ## Intro scene: your first day (onboarding)
 
-Plays once, after registration, character choice and the placement question, and before the first lesson (Req 29, D97). Setting: the Head Office lobby, in its run-down state.
+Plays once, after registration, character choice and the placement question, and before the first lesson (Req 29, D97). Setting: the Head Office lobby, in its run-down state. The intro and C1-B1 stay separate scenes, played back to back as one continuous first morning: the intro once during onboarding, C1-B1 when lesson 1.1 is first opened (D192).
 
-> *You push through a revolving door that only revolves halfway. The lobby fountain is dry. Someone has put a potted plant in it. The sign above reception reads "H LLOWELL & F NCH".*
+> *You push through a revolving door that only revolves halfway. The lobby fountain is dry. Someone has put a potted plant in it. The sign above reception reads "M RROWBY & TE LE".*
 >
 > **Gavin:** {username}! You found us. Welcome, welcome. Gavin Thorne-Ellery, VP of Digital Commerce. We spoke on the phone. Well, I spoke. You were very good at listening.
 >
@@ -168,7 +209,7 @@ Plays once, after registration, character choice and the placement question, and
 > **Sunniva:** Lovely. Quick question while everyone's here. Who decided to print the staff-only code, "STAFF50", on the poster in the lobby window? The one that faces the street?
 >
 > **Sunniva:** Not your bug, {username}. But thank you for not being surprised.
-> **[Alt: Security Trusted]** **Sunniva:** Not your bug, {username}. You asked me about code access on your first morning, which puts you ahead of most of this building. I'll remember that.
+> **[Alt: Security Trusted]** **Sunniva:** Not your bug, {username}. You're on my short list of people I don't need to phish-test this month. It's a very short list.
 > **[Alt: Security Wary]** **Sunniva:** Not your bug, {username}. This time. I've added you to my list. It's a nice list. Mostly.
 
 ### C1-B3: The free lamp (after lesson 1.5)
@@ -183,9 +224,9 @@ Plays once, after registration, character choice and the placement question, and
 >
 > **Ruth:** No.
 >
-> **Barty:** Thanks for ringing me before you deployed the fix, {username}. Most people let me find out from the vans.
-> **[Alt: Operations Trusted]** **Barty:** Thanks for ringing me before you deployed the fix, {username}. You've got the on-call number memorised now, haven't you? Have a biscuit. Not that one. That one.
-> **[Alt: Operations Wary]** **Barty:** Next time, ring me before you deploy, {username}, not after. The vans don't have an undo button.
+> **Barty:** Ring me before the fix goes out, {username}. The warehouse likes to hear it from a person, not from the vans.
+> **[Alt: Operations Trusted]** **Barty:** Ring me when the fix goes out, {username}. Who am I kidding, you'd have rung anyway. Have a biscuit. Not that one. That one.
+> **[Alt: Operations Wary]** **Barty:** Ring me before the fix goes out, {username}. Before, not after. The vans don't have an undo button.
 
 ### C1-B4: Seven (chapter end, after the Performance Review)
 
@@ -194,6 +235,8 @@ Plays once, after registration, character choice and the placement question, and
 > **Gavin:** Everyone! Cake! I had it made specially. *(The icing reads "DAYS SINCE CHECKOUT: BROKE 7".)* The bakery had a punctuation issue. The sentiment stands.
 >
 > **Sunniva:** Lovely. I'll take the corner with the colon.
+>
+> **Gavin:** And before anyone asks, I didn't tell the press "forever". I told them "seven days and counting". They didn't print it. Ruth says that's the best kind of coverage.
 >
 > **Barty:** Seven days. My biscuit tin hasn't been this full since the catalogue.
 >
@@ -205,7 +248,7 @@ Plays once, after registration, character choice and the placement question, and
 
 ## Chapter 2: Special Cases (object-oriented programming, the Depot)
 
-**Arc.** The checkout stays up, but orders still go wrong after "Pay": parcels with the wrong labels, gift cards shipped in boxes, refunds that never arrive. All of it runs through one enormous order class in the Depot that handles every product as its own special case. You learn to model products, orders and payments as proper objects, just in time for Gavin to sign the company up to a new payment provider without asking anyone. The chapter ends with the switch-over done on a Thursday evening, a failure handled cleanly instead of charging customers twice, and the Depot's conveyors running again.
+**Arc.** The checkout stays up, but orders still go wrong after "Pay": parcels with the wrong labels, gift cards shipped in boxes, refunds that never arrive, totals that come out a fraction of a penny off. All of it runs through one enormous order class in the Depot that handles every product as its own special case. You learn to model products, orders and payments as proper objects, just in time for Gavin to sign the company up to a new payment provider without asking anyone. The chapter ends with the switch-over to TallyBird done on a Thursday evening, a failure handled cleanly instead of charging customers twice, the amounts exact to the penny, and the Depot's conveyors running again.
 
 ### C2-B1: OrderManager2_FINAL (chapter start, before lesson 2.1)
 
@@ -234,9 +277,9 @@ Plays once, after registration, character choice and the placement question, and
 >
 > **Ruth, Sunniva and Barty:** Yes.
 
-### C2-B3: PayPlume (after lesson 2.5)
+### C2-B3: TallyBird (after lesson 2.5)
 
-> **Gavin:** Quick one! Great news. I've signed us up with a new payment provider. PayPlume. Lower fees, nicer logo. Upstairs loved the logo. We go live next week.
+> **Gavin:** Quick one! Great news. I've signed us up with a new payment provider. TallyBird. Lower fees, nicer logo. Upstairs loved the logo. We go live next week.
 >
 > **Barty:** Which day next week?
 >
@@ -250,7 +293,7 @@ Plays once, after registration, character choice and the placement question, and
 
 ### C2-B4: Thursday night (chapter end, after the Performance Review)
 
-> *Thursday, 7 p.m. The team watches the first PayPlume payments go through. On the third one, the provider times out.*
+> *Thursday, 7 p.m. The team watches the first TallyBird payments go through. On the third one, the provider times out.*
 >
 > **Barty:** *(hand on the biscuit tin)* Here we go.
 >
@@ -261,6 +304,8 @@ Plays once, after registration, character choice and the placement question, and
 > **Ruth:** Last time this happened, the old code caught the error, said nothing, and charged them again. Now it says what went wrong and stops.
 >
 > **Sunniva:** Lovely. Nobody charged twice. I'm almost disappointed. I'd written such a good incident report in advance.
+>
+> **Ruth:** And the retry charged £24.99. Not £24.990000000000002, like the old code on a bad day. Money is counted in exact decimals now.
 >
 > **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. I want that on my gravestone.
 > **[Alt: Operations Trusted]** **Barty:** *(closing the tin, unopened)* Thursday. Not Friday. You're on my good list, {username}. It's a short list. It's you and the forklift.
@@ -337,9 +382,9 @@ Plays once, after registration, character choice and the placement question, and
 >
 > **Gavin:** ... and orders failing at checkout are at their lowest in five years. That's not me. That's Ruth, Barty, Sunniva, and {username}, who started here as an intern. Technically still is. I'm sorting that.
 >
-> *In the lobby, the fountain starts with a cough and then runs clear. Outside, the sign lights up in full: "HOLLOWELL & FINCH".*
+> *In the lobby, the fountain starts with a cough and then runs clear. Outside, the sign lights up in full: "MARROWBY & TEALE".*
 >
-> **Ruth:** *(back at the Annex, wiping the whiteboard: "Days since checkout broke: 41")* Gerald and I have a theory that you're going to be fine. *(She looks out across the campus at the buildings that are still dark: the Greenhouse, the Archive, the Gatehouse.)* Those are for later. Go home, {username}. Sleep. They'll still be broken tomorrow.
+> **Ruth:** *(back at the Annex, wiping the whiteboard: "Days since checkout broke: 41")* Gerald and I have a theory that you're going to be fine. *(She looks out across the campus at the buildings that are still dark: the Greenhouse, the Archive, the Gatehouse, the Lab.)* Those are for later. Go home, {username}. Sleep. They'll still be broken tomorrow.
 
 *Campus: Head Office is restored. The coming-soon buildings stay locked.*
 
@@ -370,25 +415,24 @@ For the reviewer and the author. *The Phoenix Project* gave the brief its premis
 
 - **Company and setting.** An online homewares retailer with a mail-order past, on a small campus. No manufacturing, no plant, no factory-floor lessons.
 - **Characters.** Every name is new. No character is a counterpart of a book character: the mentor is a working senior engineer on the player's own team, not an outsider or board member, and is written as someone spreading her knowledge rather than as the one person everything depends on (she is never shown as a bottleneck); Security is cheerful and practical from the first scene, with no conversion arc; Operations is a manager, not an overloaded single expert everyone depends on; Management is an awkward, well-meaning VP, not an executive in crisis.
-- **Plot.** Each arc is built from the chapter's Java topic (string comparison, an off-by-one loop, public fields, an interface swap, exception handling, duplicate keys, equality, stream reports). There is no troubled flagship project, no audit, no promotion of the player into a leadership post, no change-approval meetings and no named management philosophy.
+- **Plot.** Each arc is built from the chapter's Java topic (string comparison, an off-by-one loop, public fields, an interface swap, exception handling, penny rounding, duplicate keys, equality, stream reports). There is no troubled flagship project, no audit, no promotion of the player into a leadership post, no change-approval meetings and no named management philosophy.
 - **Text.** All lines are written for this document.
 
-## Open questions for the author
+## Decisions taken
 
-Each is the drafter's proposal; approve, change or reject.
+The author settled the draft's open questions one at a time.
 
-1. **Company name.** Proposed: *Hollowell & Finch*, a 1979 mail-order catalogue turned online homewares retailer. A quick trademark and web search before launch is advisable.
-2. **Department name.** Proposed: *Checkout Engineering*, working out of *the Annex*.
-3. **Character names.** Proposed: Ruth Adeyemi (mentor), Sunniva Brekke (Security), Barty Nwosu (Operations), Gavin Thorne-Ellery (Management). Mixed origins on purpose; none appears in *The Phoenix Project*.
-4. **Mentor's gender and age.** Proposed: Ruth is a woman in her late fifties. Only the player is kept genderless (D129); the cast is not.
-5. **Chapter-to-building mapping.** Proposed: chapter 1 → the Annex (your team), chapter 2 → the Depot (Operations), chapter 3 → Head Office (Management). Security has no v1 building; Sunniva appears in every chapter, and her Gatehouse is a coming-soon building.
-6. **Coming-soon building names.** Proposed: the Greenhouse (Spring), the Archive (data and JPA), the Gatehouse (security). Final topics follow the later syllabus.
-7. **Intro scene versus chapter 1 start beat.** Proposed: keep them separate. The intro (Head Office lobby, Gavin) plays once during onboarding; C1-B1 (the Annex, Ruth) plays when lesson 1.1 is first opened, so a new player sees them back to back as one continuous first morning. Alternative: merge them and count the intro as chapter 1's first beat.
-8. **Beats skipped by testing out.** Proposed: a player who tests out of a chapter does not see that chapter's start and mid-chapter beats, but does see its end beat. The next chapter's start beat then plays its **[Recap: tested out]** line instead of the default, so it makes sense without the skipped chapter; players who played through hear the default line. When one test-out passes several chapters at once (Req 26.4, for example testing out of chapter 3 on day one), the player sees the end beat of every chapter it passes, in chapter order, back to back, and each building's restoration plays with its beat. Alternative: show only the end beat of the chapter actually tested, and let the campus restorations stand in for the earlier end beats.
-9. **Reputation bands.** Proposed: three bands per department (Wary below 0, Neutral, Trusted at the badge threshold), with alternative lines only for the Trusted and Wary bands, on 7 of the 13 chapter beats. Thresholds are set in the design.
-10. **The level-title joke.** Proposed: the job advert said "Checkout Lead" and HR said "Intern", which explains starting at Intern (D16). Characters reference it lightly (intro, C3-B5) and never imply the player is underpaid or mistreated in a way that stops being funny.
-11. **Mentor-unavailable line.** Proposed: when no AI model is reachable (D25), show "Ruth is in a meeting. Gerald is available, if you want to talk it through with him." instead of a technical error.
-12. **Material tie-ins.** Proposed: Rubber Ducks are "Gerald's cousins" and Coffee Beans come from the Annex coffee machine. Flavour text only; no story beat depends on alchemy.
-13. **The payment provider's name.** Proposed: *PayPlume*, fictional. A quick check that no real provider uses it is advisable.
-14. **Restoration stages.** Proposed: one visible repair per lesson passed and the full restored look at the Performance Review, as in the "Restoration stages" table. Alternative: three stages per building (run-down, half restored after half the lessons, restored), which needs less art.
-15. **Performance Review scenarios.** Proposed: the chapter 2 and chapter 3 review scenarios ask for the player's recommendation rather than letting the player decide, because the story is linear (Req 11.4) and the end beat that follows shows the actual outcome (Thursday go-live, the shortfall reported). Reputation still moves with the advice given. The C2-B4 alternatives follow Operations reputation only, so none of them refers to the advice the player gave in the review. In the chapter 2 review premise, upstairs pushes for Friday, which is why Gavin raises it again after conceding it in C2-B3. Alternative: add a condition on the review choice (like **[Recap: tested out]**) so Barty can answer the advice directly.
+- **Company.** Marrowby & Teale, a 1979 mail-order catalogue business turned online homewares retailer (D186). It replaces the first draft's name, which was too close to a real store. A proper trademark check is still due before the repository goes public.
+- **Department.** Checkout Engineering, working out of the Annex (D187).
+- **Characters.** Ruth Adeyemi (mentor), Sunniva Brekke (Security), Barty Nwosu (Operations), Gavin Thorne-Ellery (Management) (D188). Ruth is a woman in her late fifties who has been at the company since the catalogue days, with a calm, dry voice (D189).
+- **Buildings.** Chapter 1 the Annex, chapter 2 the Depot, chapter 3 Head Office; Sunniva appears in every chapter (D190). The coming-soon buildings are the Greenhouse, the Archive, the Gatehouse and the Lab, the last one for Spring AI and MCP (D191).
+- **Intro and first beat.** Kept separate, played back to back as one first morning (D192).
+- **Testing out.** End beats play, start and mid-chapter beats are skipped, and the next start beat plays its recap line (D193). See "Testing out".
+- **Reputation bands.** Wary, Neutral and Trusted; alternative lines on 7 of the 13 chapter beats; thresholds set in the design (D194).
+- **Title joke.** "Checkout Lead" in the advert, "Intern" in HR's system; referenced lightly, never as mistreatment (D195).
+- **Mentor unavailable.** Ruth is in a meeting and Gerald is available, with a plain "AI tutor unavailable" note underneath (D196).
+- **Material flavour text.** Rubber Ducks are Gerald's cousins; Coffee Beans come from the Annex coffee machine (D197).
+- **Payment provider.** TallyBird (D198). It replaces the first draft's name, which belongs to a live website. A proper trademark check is still due before the repository goes public.
+- **Restoration.** One visible repair per lesson passed, made as prop layers on the same building, and the full restored look at the Performance Review (D199).
+- **Performance Review scenarios.** Ask for advice; the end beat shows what the characters decided; C2-B4's alternative lines follow Operations only (D200). C1-B4 now shows what Gavin told the press, so the chapter 1 review follows the same pattern.
+- **Scenarios and continuity.** Every scenario is tied to the beats around it, and scenarios and beats get a dedicated continuity review before the author's (D184). Two lines changed for this: the C1-B2 Security Trusted line and the C1-B3 Barty lines no longer assume a particular scenario choice.
