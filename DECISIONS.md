@@ -286,6 +286,8 @@ Numbering: Dn = Qn + 16.
 
 | D189 | (Story S4) **Ruth is a woman in her late fifties** who has been at Marrowby & Teale since the catalogue days; calm, dry voice. Only the player is genderless (D129). |
 
+| D190 | (Story S5) Buildings: chapter 1 → **the Annex** (your team), chapter 2 → **the Depot** (Operations), chapter 3 → **Head Office** (Management). Security's **Gatehouse** is a coming-soon building; Sunniva appears in every chapter. |
+
 ## Open
 
 | # | Question | Notes |
