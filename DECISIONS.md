@@ -292,6 +292,8 @@ Numbering: Dn = Qn + 16.
 
 | D192 | (Story S7) **The intro scene and chapter 1's opening beat stay separate**, played back to back as one first morning: the intro (Head Office lobby, Gavin) once during onboarding; C1-B1 (the Annex, Ruth) when lesson 1.1 is first opened. |
 
+| D193 | (Story S8) **Testing out:** the player skips a chapter's start and mid-chapter beats but sees its end beat; the next chapter's start beat plays its recap line. When one test-out passes several chapters, every passed chapter's end beat plays in order, back to back, each with its building's restoration. |
+
 ## Open
 
 | # | Question | Notes |
