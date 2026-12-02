@@ -301,7 +301,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 3. AI features SHALL NOT reveal a challenge's correct answer before the player has submitted it. To guarantee this, THE mentor SHALL NOT receive the answer key: only the concept, the question and the player's wrong attempts (D149).
 4. EACH player SHALL be limited to 20 mentor messages per calendar day (CET) (D83).
 5. Mentor conversations SHALL be kept per lesson and deleted after 7 days or when the account is deleted (D84).
-6. IF no AI model is reachable, THEN AI features SHALL report that they are unavailable and every other feature SHALL keep working (D25).
+6. IF no AI model is reachable, THEN AI features SHALL report that they are unavailable and every other feature SHALL keep working (D25). THE mentor panel SHALL say so in character ("Ruth is in a meeting. Gerald is available, if you want to talk it through with him.") with a plain "AI tutor unavailable" note underneath (D196).
 
 ### Requirement 17: Local demo and deployment readiness
 

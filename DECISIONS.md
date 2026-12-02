@@ -298,6 +298,8 @@ Numbering: Dn = Qn + 16.
 
 | D195 | (Story S10) Running joke: **the job advert said "Checkout Lead", HR's system says "Intern"**, explaining why the player starts at Intern. Referenced lightly (intro, C3-B5); never played as mistreatment. |
 
+| D196 | (Story S11) When no AI model is reachable, the mentor panel shows **"Ruth is in a meeting. Gerald is available, if you want to talk it through with him."** (Gerald is the Annex rubber duck, a nod to rubber duck debugging), with a small plain "AI tutor unavailable" note underneath so testers know the AI is down. |
+
 ## Open
 
 | # | Question | Notes |
