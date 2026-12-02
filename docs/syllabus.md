@@ -36,7 +36,7 @@ This outline lists every v1 lesson: 3 chapters of 5–6 lessons each, plus a clo
 
 **Scenario premises** are one-line situations for the challenge writer, set in the story at that point and involving the departments of the surrounding beats (D184, Req 11.6). Departments in brackets are the ones whose reputation the options are expected to move. **Feeds** names the next beat whose alternative lines follow one of those departments, so the reputation earned in the lesson shows up there. The challenge writer may rephrase a premise but keeps its departments. Scenarios and the beats they feed get a dedicated continuity review before the author's own review (D184).
 
-**Performance Reviews** have 8 challenges of their own, written for the review and not reused from the lessons, with at least one gradable challenge per lesson of the chapter (D177, Req 26.1). Their workplace scenario asks for the player's recommendation, not a decision, because the story is linear; the end beat that follows shows what the characters actually decided (D200, Req 11.4).
+**Performance Reviews** have 8 challenges of their own, written for the review and not reused from the lessons, with at least one gradable challenge per lesson of the chapter (D177, Req 26.1). Their workplace scenario asks for the player's recommendation, not a decision, because the story is linear; the end beat that follows shows what the characters actually decided (D200, Req 11.4). A test-out is the Performance Review (Req 26.2), so a test-out player meets the review's scenario without having seen the chapter's start and mid-chapter beats (D193). Review scenarios must therefore make sense on their own: introduce people and things in a clause ("Barty, who runs the Depot", "TallyBird, the new payment provider") instead of pointing back to a beat.
 
 ## Totals
 
@@ -152,7 +152,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
 - **Concept.** Mixes all six lessons: types and casts, operators and conditions, strings, loops, arrays and methods. Passing at 80% in order, or 90% as a test-out (D90, Req 26), restores the Annex and unlocks chapter 2.
 - **Objectives.** Show every chapter 1 objective at once, in short programs that combine two or more topics.
 - **Challenge mix (8).** MC 1, PO 2, SB 2, FB 1, OL 1, WS 1. Written for the review, not reused from the lessons; at least one gradable challenge per lesson (D177).
-- **Workplace scenario.** The whiteboard counter reaches 7 days, and Gavin wants to tell the press the checkout is "fixed forever". Before he rings them, he asks what you would tell him to say. The options are advice, not the outcome: beat C1-B4 shows what Gavin actually told the press. [Management, Security, Operations] Feeds C2-B2 (Security lines).
+- **Workplace scenario.** The whiteboard counter of days since the checkout last broke reaches 7, and Gavin wants to tell the press the checkout is "fixed forever". Before he rings them, he asks what you would tell him to say. The options are advice, not the outcome: beat C1-B4 shows what Gavin actually told the press. [Management, Security, Operations] Feeds C2-B2 (Security lines).
 - **Difficulty.** 1: 2, 2: 3, 3: 3.
 - **Story.** Followed by beat C1-B4 (chapter end).
 - **Source.** As lessons 1.1–1.6.
@@ -171,7 +171,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
   - Give one class a field of another class, and tell a has-a link from an is-a link.
   - Predict the printed form of an object with and without `toString()`.
 - **Challenge mix (6).** MC 2, PO 1, SB 1, FB 1, WS 1. The spot-the-bug: the constructor parameter that hides a field.
-- **Workplace scenario.** Barty asks you to add gift cards by copying the order class "like everyone else does", because Gavin has promised upstairs gift cards by Friday. Doing it properly will take longer than that, and the copied code would also copy the order class's habit of printing the full gift card number in the log. [Operations, Management, Security] Feeds C2-B2 (Security lines).
+- **Workplace scenario.** Barty asks you to add digital gift cards, sent by email instead of in a box, by copying the order class "like everyone else does", because Gavin has promised upstairs digital gift cards by Friday. Doing it properly will take longer than that, and the copied code would also copy the order class's habit of printing the full gift card number in the log. [Operations, Management, Security] Feeds C2-B2 (Security lines).
 - **Difficulty.** 1: 3, 2: 2, 3: 1.
 - **Source.** `coursework.html#w2d1` (classes, objects and encapsulation), `coursework.html#w2d1-cfu` (the field-hiding debug exercise), `coursework.html#w2d1-advanced` (objects that hold and call other objects); `precourse.html#lesson-4`, `precourse.html#lesson-6` (constructors, overloaded constructors).
 
@@ -253,7 +253,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
 - **Concept.** Mixes all six lessons: classes and objects, encapsulation and static, inheritance, polymorphism and abstract classes, interfaces and enums, exceptions and money. Passing at 80% in order, or 90% as a test-out, restores the Depot and unlocks chapter 3.
 - **Objectives.** Read and reason about a small hierarchy that uses an interface, an abstract class, an enum and a custom exception together.
 - **Challenge mix (8).** MC 1, PO 2, SB 2, FB 1, OL 1, WS 1. Written for the review, not reused from the lessons; at least one gradable challenge per lesson (D177).
-- **Workplace scenario.** The TallyBird switch-over is ready at 4 p.m. on a Friday, and upstairs has just rung Gavin asking for it live before the weekend. Gavin, who agreed in C2-B3 that Friday was wrong, is wobbling and passes the request on; Barty wants to wait until the following Thursday evening, when his whole team is in. Gavin asks for your recommendation before he decides. The options are advice, not the outcome: the decision is shown in beat C2-B4. [Operations, Management, Security] Feeds C2-B4 (Operations lines).
+- **Workplace scenario.** The switch-over to TallyBird, the new payment provider, is ready at 4 p.m. on a Friday, and upstairs has just rung Gavin asking for it live before the weekend. Gavin, who had agreed earlier that a Friday go-live was a bad idea, is wobbling and passes the request on; Barty, who runs the Depot, wants to wait until the following Thursday evening, when his whole team is in. Gavin asks for your recommendation before he decides. The options are advice, not the outcome: the decision is shown in beat C2-B4. [Operations, Management, Security] Feeds C2-B4 (Operations lines).
 - **Difficulty.** 1: 2, 2: 3, 3: 3.
 - **Story.** Followed by beat C2-B4 (chapter end).
 - **Source.** As lessons 2.1–2.6.
@@ -342,7 +342,7 @@ Per lesson: 1.1 7, 1.2 7, 1.3 8, 1.4 6, 1.5 8, 1.6 6 (42); 2.1 6, 2.2 6, 2.3 7, 
 - **Concept.** Mixes all five lessons: lists, maps, sets and equality, lambdas and comparators, streams. Passing at 80% in order, or 90% as a test-out, restores Head Office and completes the v1 syllabus.
 - **Objectives.** Pick the right collection for a task and read a short program that fills it, sorts it and reports on it with a stream.
 - **Challenge mix (8).** MC 1, PO 2, SB 2, FB 1, OL 1, WS 1. Written for the review, not reused from the lessons; at least one gradable challenge per lesson (D177).
-- **Workplace scenario.** At 11 p.m. on stocktake night one aisle is a few units short, and the Depot crew ask what you would tell Barty: report the gap, recount the aisle, or nudge the count so the dashboard is green by morning. The options are advice, not the outcome: beat C3-B5 shows the gap reported. [Operations, Management, Security] C3-B5 has no alternative lines; this is the last v1 scenario.
+- **Workplace scenario.** At 11 p.m. on stocktake night one aisle is a few units short, and the warehouse crew ask what you would tell Barty, who runs the Depot: report the gap, recount the aisle, or nudge the count so the dashboard is green by morning. The options are advice, not the outcome: beat C3-B5 shows the gap reported. [Operations, Management, Security] C3-B5 has no alternative lines; this is the last v1 scenario.
 - **Difficulty.** 1: 2, 2: 3, 3: 3.
 - **Story.** Followed by beat C3-B5 (chapter end).
 - **Source.** As lessons 3.1–3.5.

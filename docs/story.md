@@ -148,7 +148,7 @@ Each lesson's scenario premise is in `docs/syllabus.md`. This table lines each o
 | 1.5 | The four-lamp email: who do you tell first? | Operations, Management, Security | C1-B2 | C1-B3 | C1-B3 (Operations) |
 | 1.6 | Ruth wants a long method split; Gavin wants it live today | Management, Operations | C1-B3 | C1-B4 | C2-B3 (Management) |
 | Review 1 | Advice: what should Gavin tell the press at 7 days? | Management, Security, Operations | C1-B3 | C1-B4 | C2-B2 (Security) |
-| 2.1 | Copy the order class for gift cards, logging card numbers too | Operations, Management, Security | C2-B1 | C2-B2 | C2-B2 (Security) |
+| 2.1 | Copy the order class for digital gift cards by Friday, logging card numbers too | Operations, Management, Security | C2-B1 | C2-B2 | C2-B2 (Security) |
 | 2.2 | Sunniva finds the public order total and wants a deploy freeze; Gavin wants the sale banner | Security, Management | C2-B1 | C2-B2 | C2-B2 (Security) |
 | 2.3 | Reviewing a contractor's refund override that Gavin approved | Operations, Management, Security | C2-B2 | C2-B3 | C2-B3 (Management) |
 | 2.4 | Gavin's "Swiss army knife" class | Management, Operations | C2-B2 | C2-B3 | C2-B3 (Management) |
@@ -273,7 +273,7 @@ Plays once, after registration, character choice and the placement question, and
 > **[Alt: Security Trusted]** **Sunniva:** Then I have nothing to report upstairs, which is my favourite kind of report. Here, {username}: a laminated copy of the access policy. I only give these to people who'd actually read it.
 > **[Alt: Security Wary]** **Sunniva:** Then I have nothing to report upstairs. Yet. I'll be reviewing the next few changes myself, {username}. Nothing personal. Everything's personal.
 >
-> **Gavin:** *(from the doorway)* Quick one. Now the fields are private, can we talk about the summer sale banner?
+> **Gavin:** *(from the doorway)* Quick one. Now the fields are private, can we talk about my next banner? The summer sale one?
 >
 > **Ruth, Sunniva and Barty:** Later.
 
