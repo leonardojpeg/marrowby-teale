@@ -274,6 +274,8 @@ Numbering: Dn = Qn + 16.
 
 | D183 | (Syllabus Y6) **Classic forms first, modern Java 25 forms alongside**: lessons teach the course's classic form and show the modern one (compact `void main()`, arrow `switch`, `instanceof` patterns, records) where it fits; challenges use both. Challenges never mark valid Java 25 code as a bug (e.g. statements before `super(...)` that do not touch the object). |
 
+| D184 | (Syllabus Y7) **Workplace scenarios are tied to the story**: each follows the story at that point and keeps its departments, so reputation feeds the next beat. The author asked for **special attention** here: scenarios and their beats get a dedicated continuity review before the author's own review. |
+
 ## Open
 
 | # | Question | Notes |

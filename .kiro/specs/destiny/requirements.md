@@ -224,10 +224,11 @@ The project is the author's Ironhack final project. The constraints in "Project 
 3. THE story SHALL be defined in `docs/story.md`: the company, the struggling department, one character each for Security, Operations and Management, and the mentor. The agent drafts it; the author approves it (D43, D71).
 4. THE story SHALL be linear in the first version. Branching story paths are Future Work.
 5. EACH chapter SHALL have 3–5 story beats (D141).
-6. Dialogue SHALL show a Kenney-style portrait of the speaking character next to the text (D144).
-7. THE tone SHALL be light, dry office humour: the stakes of *The Phoenix Project* with the awkwardness of *The Office* (D127).
-8. THE company SHALL be a mid-size online retailer whose checkout keeps breaking (D128).
-9. THE story SHALL address the player in the second person ("you"), with no name or gender beyond their username (D129).
+6. EACH lesson's workplace scenario SHALL be set in the story at that point and involve the same departments as the surrounding beats, so the reputation it moves changes the next beat's lines. Scenarios and the beats they feed SHALL get a dedicated continuity review (story fit, reputation effects, alternative lines) before the author reviews them (D184).
+7. Dialogue SHALL show a Kenney-style portrait of the speaking character next to the text (D144).
+8. THE tone SHALL be light, dry office humour: the stakes of *The Phoenix Project* with the awkwardness of *The Office* (D127).
+9. THE company SHALL be a mid-size online retailer whose checkout keeps breaking (D128).
+10. THE story SHALL address the player in the second person ("you"), with no name or gender beyond their username (D129).
 
 ### Requirement 12: Player panel and profile
 
