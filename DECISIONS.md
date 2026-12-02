@@ -310,10 +310,10 @@ Numbering: Dn = Qn + 16.
 
 | D201 | (Q116, closed by description instead of a clip) **The roll's reference, in the author's words (Silkroad Online):** an alchemy box where you place the item and materials and press **Fuse**; a glow animation starts on top of the item. **Success:** the glow sweeps again from left to right, then a bright visual effect "seals in" the new level. **Failure:** a puff of purple dust degrades the item, and instead of the bright effect the screen goes dark. Captured in Req 28.2–28.6. |
 
+| D202 | (Q201) **Apply all three priorities** of the coursework coverage audit (`.agents/tasks/coverage-check/report.md`) to `docs/syllabus.md`: decision fixes, the ~25 missing core-Java topics, and housekeeping (wrong pointers, stale open questions, challenge-writer cautions). No new lessons; minor topics in full lessons may be a concept-summary mention, with a challenge where they make a good spot-the-bug. |
+
 ## Open
 
-| # | Question | Notes |
-|---|---|---|
-| Q201 | Apply the coursework coverage audit's fixes to `docs/syllabus.md` (all priorities, or only 1–2) | Report: `.agents/tasks/coverage-check/report.md` |
+None.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
