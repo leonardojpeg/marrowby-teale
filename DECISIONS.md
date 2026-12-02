@@ -278,6 +278,8 @@ Numbering: Dn = Qn + 16.
 
 | D185 | (Syllabus Y8) Within a lesson, challenges run **easy to hard, with the workplace scenario placed in the middle** of the run. |
 
+| D186 | (Story S1) The company is **Marrowby & Teale**, a 1979 mail-order catalogue business turned online homewares retailer. Replaces the drafter's "Hollowell & Finch", which is too close to the real store hollowayfinch.com (found by the author). No `.com` site found for the name or its "and" spelling; a proper trademark check is still due before the repo goes public. |
+
 ## Open
 
 | # | Question | Notes |
