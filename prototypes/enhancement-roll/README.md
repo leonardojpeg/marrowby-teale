@@ -61,12 +61,15 @@ Sound starts after the first click on the page (browser autoplay rules).
   and +12, and quick-roll success and failure.
 - **Motion**: follow the system's reduced-motion setting, or force full or reduced motion
   to preview both.
-- **Tuning**: a control for every timing, colour, intensity and sound pick. Changes apply
+- **Tuning**: a control for every main timing, colour, intensity and sound pick (the open
+  feel choices below). A few small motion details, such as shake steps and fade lengths
+  inside an effect, stay fixed in `js/scene.js`. Changes apply
   to the next roll and are remembered in this browser. **Copy tuning as JSON** copies the
   current values (and shows them in a text box) so they can be sent back as feedback;
   **Reset tuning to defaults** clears them. Picking a sound in a dropdown plays it.
 
-Keys: **F** Fuse, **Q** quick roll, **Esc** skip.
+Keys: **F** Fuse, **Q** quick roll (only at targets +1 to +3; it does nothing above),
+**Esc** skip.
 
 ## What plays
 
@@ -92,9 +95,10 @@ Higher targets get a longer build-up and bigger reveals: more sparks and dust, a
 flash, a darker screen, more shake (Req 28.8).
 
 **Reduced motion** keeps every reveal and its outcome text but drops the motion: no
-trembling, flying sparks, shake, flying shards or bouncing text; the build-up is capped at
-2.2 s; dust becomes a soft haze; destruction shows the cracks and fades the item out; the
-duck fades in front of the item instead of flying.
+trembling, flying sparks, shake, flying shards or bouncing text. The build-up keeps its
+length, so it still grows with the target (shorten it with `reducedBuildupScale`). Dust
+becomes a soft haze. Destruction shows the cracks, plays the shatter sound and fades the
+item out. The duck fades in front of the item instead of flying. Every sound still plays.
 
 ## Files
 
@@ -143,6 +147,12 @@ Tuning panel group; the key is the entry in `js/tuning.js`.
 | Duck flight and the hit | 450 ms and 800 ms | Rubber Duck save: `duckFlyMs`, `duckHoldMs` |
 | Quick roll length | 700 ms | Quick roll and result: `quickRollMs` |
 | Result on screen after the reveal | 1.6 s | Quick roll and result: `resultHoldMs` |
+| Quick-roll result on screen | 1 s | Quick roll and result: `quickResultHoldMs` |
+| Banner entrance, full motion / reduced motion | 320 ms / 500 ms | Quick roll and result: `bannerInMs`, `bannerInReducedMs` |
+| Pause after the SUCCESS / FAILED / SAVED banner | 400 ms / 600 ms / 500 ms | Quick roll and result: `successSettleMs`, `failureSettleMs`, `duckSettleMs` |
+| Pause before the reset count-down | 350 ms | Quick roll and result: `resetPauseMs` |
+| Pause between the dust and the first crack | 450 ms | Quick roll and result: `crackDelayMs` |
+| Reduced-motion build-up length vs full motion | 1× (same length, still scales with the target) | Reduced motion: `reducedBuildupScale` |
 
 **Colours**
 

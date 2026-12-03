@@ -386,7 +386,7 @@ class AlchemyScene extends Phaser.Scene {
   showBanner(text, color, sub, rm) {
     this.banner.setText(text).setColor(color).setAlpha(0).setY(rm ? 128 : 140).setScale(rm ? 1 : 1.15);
     this.bannerSub.setText(sub).setAlpha(0);
-    this.tweens.add({ targets: this.banner, alpha: 1, y: 128, scale: 1, duration: rm ? 500 : 320, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: this.banner, alpha: 1, y: 128, scale: 1, duration: rm ? T().bannerInReducedMs : T().bannerInMs, ease: 'Back.easeOut' });
     this.tweens.add({ targets: this.bannerSub, alpha: 1, duration: 500, delay: 150 });
   }
 
@@ -404,7 +404,7 @@ class AlchemyScene extends Phaser.Scene {
     this.sfx('select_002', { volume: 0.7 });
     if (p.quick) {
       await this.playQuick(p, rm);
-      await this.wait(Math.min(t.resultHoldMs, 1000));
+      await this.wait(t.quickResultHoldMs);
       await this.tween({ targets: [this.banner, this.bannerSub], alpha: 0, duration: 300 });
       return;
     }
@@ -444,7 +444,7 @@ class AlchemyScene extends Phaser.Scene {
   async buildupPhase(p, rm) {
     const t = T();
     let dur = window.RollTuning.blend(t.buildupMsAtPlus1, t.buildupMsAtPlus15, p.s);
-    if (rm) dur = Math.min(dur, 2200);
+    if (rm) dur *= t.reducedBuildupScale;
     const color = window.RollTuning.color('buildupGlowColor');
     this.glowOwner = 'roll';
     this.tierSparkles.emitting = false;
@@ -557,7 +557,7 @@ class AlchemyScene extends Phaser.Scene {
     }
     this.tgtText.setAlpha(0.3);
     this.showBanner('SUCCESS', hex(seal), `${ITEM_ART[this.model.itemArt]} is now +${p.target}` + (tierUp ? '  \u00b7  new glow tier' : ''), rm);
-    await this.wait(400);
+    await this.wait(t.successSettleMs);
   }
 
   async choke(p, rm) {
@@ -623,7 +623,7 @@ class AlchemyScene extends Phaser.Scene {
     this.tgtText.setAlpha(0.3);
     if (p.outcome === 'reset') {
       this.showBanner('FAILED', '#c9a6f0', `Reset from +${p.from} to +0`, rm);
-      await this.wait(350);
+      await this.wait(t.resetPauseMs);
       this.curText.setColor('#b9a3d6');
       if (rm) {
         this.visualLevel = 0;
@@ -641,7 +641,7 @@ class AlchemyScene extends Phaser.Scene {
       this.curText.setColor('#b9a3d6');
       if (!rm) await this.tween({ targets: this.curText, x: 458, duration: 60, yoyo: true, repeat: 3 });
     }
-    await this.wait(600);
+    await this.wait(t.failureSettleMs);
   }
 
   buildCracks(stages) {
@@ -740,7 +740,7 @@ class AlchemyScene extends Phaser.Scene {
     this.hitItem(p, rm, grey);
     this.tgtText.setAlpha(0.3);
     this.curText.setColor('#b9a3d6');
-    await this.wait(450);
+    await this.wait(t.crackDelayMs);
 
     // Cracks spread in stages, then the item shatters (Req 28.6).
     const stages = Math.max(1, Math.round(t.crackStages));
@@ -760,12 +760,13 @@ class AlchemyScene extends Phaser.Scene {
         await this.wait(t.crackStageMs);
       }
     }
+    // The destruction keeps its own sound in both variants; only the motion differs (Req 28.6).
+    this.sfx(t.sfxShatter);
+    this.sfx(t.sfxFailure, { rate: 0.8, volume: 0.9 });
     if (rm) {
       await this.tween({ targets: [this.item], alpha: 0, duration: 700 });
       this.cracks.clear();
     } else {
-      this.sfx(t.sfxShatter);
-      this.sfx(t.sfxFailure, { rate: 0.8, volume: 0.9 });
       const tint = this.greyItem(grey);
       this.makeShards(c, tint);
       this.item.setVisible(false);
@@ -844,7 +845,7 @@ class AlchemyScene extends Phaser.Scene {
     this.tweens.add({ targets: cost, y: end.y - (rm ? 40 : 100), alpha: { from: 1, to: 0 }, duration: 1800, delay: 400 });
     this.tgtText.setAlpha(0.3);
     this.showBanner('SAVED', '#ffd43b', `The Rubber Duck took the hit. +${p.from} kept, duck spent.`, rm);
-    await this.wait(500);
+    await this.wait(T().duckSettleMs);
   }
 
   async playQuick(p, rm) {

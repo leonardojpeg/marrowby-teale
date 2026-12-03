@@ -38,7 +38,8 @@ let port = null;
 for (let i = 0; i < 100 && !port; i++) {
   await sleep(100);
   const f = join(profile, 'DevToolsActivePort');
-  if (existsSync(f)) port = Number(readFileSync(f, 'utf8').split('\n')[0]);
+  // The browser may still hold the file open while writing it (EBUSY on Windows); retry.
+  try { if (existsSync(f)) port = Number(readFileSync(f, 'utf8').split('\n')[0]) || null; } catch (e) { port = null; }
 }
 if (!port) { console.error('Browser did not start.'); proc.kill(); process.exit(2); }
 
@@ -124,10 +125,10 @@ async function runPreset(label, expected, name) {
     g.events.once('alchemy:roll-end', (e) => { window.__lastOutcome = e; }); return true; })()`);
   const timing = await evaluate(`(() => { const t = window.RollTuning.values; const target = ${JSON.stringify(label)}.match(/\\+(\\d+)/)[1] * 1;
     const s = window.RollTuning.stakes(target); const rm = window.RollPrefs.reducedMotion();
-    let b = window.RollTuning.blend(t.buildupMsAtPlus1, t.buildupMsAtPlus15, s); if (rm) b = Math.min(b, 2200);
+    let b = window.RollTuning.blend(t.buildupMsAtPlus1, t.buildupMsAtPlus15, s); if (rm) b *= t.reducedBuildupScale;
     const reveal = t.absorbMs + b + t.hitchMs + t.chokeMs;
     return { absorb: t.absorbMs, buildup: b, hitch: t.hitchMs,
-      shatter: reveal + 450 + Math.round(t.crackStages) * t.crackStageMs + 250, duckHit: reveal + t.duckFlyMs + 250 }; })()`);
+      shatter: reveal + t.crackDelayMs + Math.round(t.crackStages) * t.crackStageMs + 250, duckHit: reveal + t.duckFlyMs + 250 }; })()`);
   const clicked = await evaluate(`(() => { const b = Array.from(document.querySelectorAll('#presets button')).find(x => x.textContent === ${JSON.stringify(label)}); if (!b) return false; b.click(); return true; })()`);
   const t0 = Date.now();
   if (!label.startsWith('Quick')) {

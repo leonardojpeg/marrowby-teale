@@ -47,12 +47,14 @@
   // ------------------------------------------------------------ mute (Req 32.1)
   let muted = store.get(MUTE_KEY) === 'true';
   function applyMute() {
-    game.sound.mute = muted;
+    if (game.sound) game.sound.mute = muted;
     $('mute').setAttribute('aria-pressed', String(muted));
     $('mute-label').textContent = muted ? 'Sound off' : 'Sound on';
     $('mute-icon').src = muted ? 'assets/ui/audioOff.png' : 'assets/ui/audioOn.png';
   }
   $('mute').addEventListener('click', () => { muted = !muted; store.set(MUTE_KEY, String(muted)); applyMute(); });
+  // Show the remembered state at once, not only when the scene has loaded.
+  applyMute();
 
   // ------------------------------------------------------------ panel
   const target = $('target');
@@ -100,7 +102,8 @@
     if (e.key === 'Escape') { if (scene) scene.skip(); return; }
     if (/INPUT|SELECT|TEXTAREA/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'f' || e.key === 'F') fuse(false);
-    if (e.key === 'q' || e.key === 'Q') fuse(true);
+    // Quick roll exists only for +1 to +3 (D132); Q does nothing above that, like the disabled button.
+    if ((e.key === 'q' || e.key === 'Q') && scene && scene.snapshot().target <= 3) fuse(true);
   });
 
   // ------------------------------------------------------------ presets

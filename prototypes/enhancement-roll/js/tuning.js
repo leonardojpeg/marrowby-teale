@@ -66,9 +66,20 @@ window.ROLL_TUNING_DEFAULTS = {
 
   // Quick roll for +1 to +3 (D132)
   quickRollMs: 700,
+  quickResultHoldMs: 1000,    // quick-roll result stays on screen
 
   // After the reveal
   resultHoldMs: 1600,
+  bannerInMs: 320,            // SUCCESS / FAILED / ... banner entrance, full motion
+  bannerInReducedMs: 500,     // ... and its plain fade-in with reduced motion
+  successSettleMs: 400,       // pause after the success banner before the result hold
+  failureSettleMs: 600,       // pause after a failure (keep or reset) before the result hold
+  resetPauseMs: 350,          // pause between the FAILED banner and the reset count-down
+  crackDelayMs: 450,          // pause between the dust and the first crack on a destruction
+  duckSettleMs: 500,          // pause after the SAVED banner before the result hold
+
+  // Reduced motion (prefers-reduced-motion)
+  reducedBuildupScale: 1.0,   // build-up length vs full motion; keeps the stakes scaling (Req 28.8)
 
   // Glow tiers (Req 10.9, D116)
   tier1Color: '#5ec8ff',      // +7
@@ -173,7 +184,18 @@ window.ROLL_SOUND_FILES = [
     ] },
     { group: 'Quick roll and result', items: [
       r('quickRollMs', 'Quick roll length', 300, 2000, 50, 'ms'),
+      r('quickResultHoldMs', 'Quick roll result stays on screen', 300, 4000, 100, 'ms'),
       r('resultHoldMs', 'Result stays on screen', 500, 5000, 100, 'ms'),
+      r('bannerInMs', 'Banner entrance', 100, 1500, 20, 'ms'),
+      r('bannerInReducedMs', 'Banner fade-in (reduced motion)', 100, 1500, 20, 'ms'),
+      r('successSettleMs', 'Pause after the success banner', 0, 2000, 50, 'ms'),
+      r('failureSettleMs', 'Pause after a failure', 0, 2000, 50, 'ms'),
+      r('resetPauseMs', 'Pause before the reset count-down', 0, 1500, 50, 'ms'),
+      r('crackDelayMs', 'Pause before the first crack', 0, 1500, 50, 'ms'),
+      r('duckSettleMs', 'Pause after the SAVED banner', 0, 2000, 50, 'ms'),
+    ] },
+    { group: 'Reduced motion', items: [
+      r('reducedBuildupScale', 'Build-up length vs full motion (still scales with the target)', 0.3, 1, 0.05, 'x'),
     ] },
     { group: 'Glow tiers', items: [
       c('tier1Color', 'Tier 1 (+7 to +9)'),
