@@ -31,6 +31,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const proc = spawn(exe, [
   '--headless=new', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`,
   '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', '--mute-audio',
+  // A fresh profile installs any policy-forced extensions first; on a managed machine that
+  // stalled the page's asset requests in about half of the cold loads, so leave them out.
+  '--disable-extensions',
   '--enable-unsafe-swiftshader', '--window-size=1440,1000', 'about:blank',
 ], { stdio: 'ignore' });
 
@@ -90,7 +93,20 @@ async function load() {
 }
 
 // The first load warms up a cold browser profile; the second (with clean storage) is the one measured.
+// It is part of the exit status: the author's first visit is a cold load too.
+const firstT0 = Date.now();
 results.checks.firstLoad = await load();
+results.checks.firstLoadMs = Date.now() - firstT0;
+if (!results.checks.firstLoad) {
+  // Record where the stall is, so a failure has a cause to look at.
+  results.checks.firstLoadStall = await evaluate(`(() => { const g = window.rollPrototype && window.rollPrototype.game;
+    const s = g && g.scene.getScene('alchemy'); const l = s && s.load;
+    return { readyState: document.readyState, game: !!g, scene: !!s,
+      loader: l ? { state: l.state, progress: l.progress, total: l.totalToLoad, complete: l.totalComplete, failed: l.totalFailed,
+        inflight: (l.inflight.entries || []).map((f) => f.src || f.key) } : null,
+      audio: g && g.sound && g.sound.context ? g.sound.context.state : null }; })()`);
+  console.error('WARNING: first (cold) page load did not finish within 45 s; see checks.firstLoadStall.');
+}
 await sleep(500);
 await evaluate('localStorage.removeItem("destiny.sound.muted"); localStorage.removeItem("destiny.rollPrototype.tuning"); localStorage.removeItem("destiny.rollPrototype.motion"); true');
 const loadT0 = Date.now();
@@ -153,7 +169,16 @@ async function runPreset(label, expected, name) {
   return { label, clicked, expected, got: ev && ev.outcome, ok: clicked && done && ev && ev.outcome === expected, ms: Date.now() - t0, text: ev && ev.text, after: { current: st.current, destroyed: st.destroyed, failstacks: st.failstacks, duck: st.duck } };
 }
 
-for (const [label, expected, name] of scenarios) results.scenarios.push(await runPreset(label, expected, name));
+for (const [label, expected, name] of scenarios) {
+  results.scenarios.push(await runPreset(label, expected, name));
+  if (name === 'success-15') {
+    // At +15 the dropdown shows "+15 (max)", so picking "+14 -> +15" sets up another +15 attempt.
+    results.checks.retryAtMax = await evaluate(`(() => { const sel = document.getElementById('target'); const shown = sel.value;
+      sel.value = '15'; sel.dispatchEvent(new Event('change')); const st = window.rollPrototype.state();
+      return { shownAtMax: shown, currentAfterPick: st.current, fuseEnabled: !document.getElementById('btn-fuse').disabled,
+        ok: shown === 'max' && st.current === 14 && !document.getElementById('btn-fuse').disabled }; })()`);
+  }
+}
 
 // Reduced-motion versions of the heaviest reveals.
 await evaluate(`(() => { const m = document.getElementById('motion'); m.value = 'reduced'; m.dispatchEvent(new Event('change')); return true; })()`);
@@ -214,6 +239,6 @@ ws.close();
 proc.kill();
 await sleep(300);
 try { rmSync(profile, { recursive: true, force: true }); } catch (e) { /* profile still locked */ }
-const ok = results.checks.pageLoads && results.checks.allScenarios && results.checks.consoleErrors.ok && results.checks.nothingOffOrigin.ok
+const ok = results.checks.firstLoad && results.checks.pageLoads && results.checks.allScenarios && results.checks.retryAtMax?.ok && results.checks.consoleErrors.ok && results.checks.nothingOffOrigin.ok
   && results.checks.mutePersists.ok && results.checks.randomMode.ok && results.checks.skipKeepsOutcome.ok && results.checks.tuningRemembered.ok;
 process.exit(ok ? 0 : 1);

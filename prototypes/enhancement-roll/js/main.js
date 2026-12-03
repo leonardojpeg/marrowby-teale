@@ -66,11 +66,17 @@
     o.textContent = `+${t - 1} \u2192 +${t}`;
     target.appendChild(o);
   }
+  // Shown while the item sits at +15, so picking "+14 -> +15" again is a real change.
+  const maxOption = document.createElement('option');
+  maxOption.value = 'max';
+  maxOption.textContent = '+15 (max)';
+  maxOption.disabled = true;
+  target.appendChild(maxOption);
 
   const rollInputs = () => Array.from(document.querySelectorAll('#roll-controls select, #roll-controls input, #roll-controls button, #presets button'));
 
   function onState(st) {
-    target.value = String(st.target);
+    target.value = st.current >= 15 && !st.destroyed ? 'max' : String(st.target);
     $('lucky').checked = st.lucky;
     $('duck').checked = st.duck;
     $('duck').disabled = st.busy;

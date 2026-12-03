@@ -45,10 +45,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # Phaser requests up to 32 files at once. With the default listen backlog of 5,
+    # Windows refuses some of those connections (net::ERR_CONNECTION_REFUSED).
+    request_queue_size = 64
+
+
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PORT
     handler = functools.partial(Handler, directory=ROOT)
-    with http.server.ThreadingHTTPServer((HOST, port), handler) as httpd:
+    with Server((HOST, port), handler) as httpd:
         print(f"Enhancement roll prototype: http://{HOST}:{port}/  (loopback only, Ctrl+C to stop)")
         try:
             httpd.serve_forever()

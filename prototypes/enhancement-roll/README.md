@@ -44,7 +44,8 @@ Sound starts after the first click on the page (browser autoplay rules).
 **Panel (right, prototype-only controls)**
 
 - **Target level**: pick any target from +1 to +15 to see the stakes scaling (Req 28.8).
-  Also restores a destroyed item.
+  Also restores a destroyed item. After a success at +15 it shows "+15 (max)"; pick
+  "+14 → +15" to try +15 again.
 - **Outcome**: *Random by the shown chance* (rolls with `crypto.getRandomValues`), *Force
   success* or *Force failure*. A failure follows the rules for the target: +1 to +3 keep the
   level, +4 to +9 reset to +0, +10 to +15 destroy the item; with a Rubber Duck in its slot
@@ -120,7 +121,12 @@ With the server running: `node tools/check-in-browser.mjs` (Node 22+, Chrome or 
 installed). It plays every preset in full and reduced motion, a random roll and a skip,
 checks mute and tuning across reloads, lists console errors and any request outside
 127.0.0.1, and saves screenshots to `%TEMP%\enhancement-roll-shots`. It cannot judge feel
-and it runs with audio muted.
+and it runs with audio muted. Both page loads, the cold first one and the measured one,
+count towards the exit status; a stalled first load also records where the loader stopped.
+The browser starts with `--disable-extensions`: on this managed machine, a fresh profile
+installing the policy-forced extensions sometimes stalls the asset requests before they
+reach the server. If the page ever sits on a blank canvas in a brand-new browser profile,
+reload it.
 
 ## Open feel choices
 
