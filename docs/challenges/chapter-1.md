@@ -37,7 +37,7 @@ Count: 7 challenges
   ```
 - accepted:
   - boolean
-- explanation: `true` and `false` are the only two values of the `boolean` type, so a yes-or-no flag such as gift wrapping is a `boolean`. `int` holds whole numbers and `char` a single character, and neither accepts `true`. `Boolean` with a capital B would also compile, but it is a wrapper class, not a primitive type, and `var` only asks the compiler to work the type out for you. `String` is not a primitive either. It is a class, which is why its name starts with a capital letter.
+- explanation: `true` and `false` are the only two values of the `boolean` type, so a yes-or-no flag such as gift wrapping is a `boolean`. `int` holds whole numbers and `char` a single character, and neither accepts `true`. `Boolean` with a capital B would also compile, but it is a wrapper class, not a primitive type, and `var` only asks the compiler to work the type out for you. `String` is not a primitive either. It is a class, and like other class names it starts with a capital letter by convention.
 - hint: The variable can only ever hold one of two values.
 - beyond-notes: no
 - source: coursework.html#w1d1
@@ -245,13 +245,13 @@ Count: 7 challenges
   - B: Use "50 or more", since that is what customers will expect, put it live within the hour, and email Marketing your choice.
     - tier: good
     - reputation: Security 0, Operations 0, Management +1
-  - C: Tell Gavin an hour is too tight and move the change to tomorrow morning, once everyone has agreed on the wording.
+  - C: Tell Gavin an hour is too tight, move the change to tomorrow morning once everyone has agreed on the wording, and tell Barty the new date.
     - tier: good
     - reputation: Security 0, Operations +1, Management -1
   - D: Build it as strictly more than 50, exactly as worded, switch it on, and let Marketing speak up if they meant otherwise.
     - tier: poor
     - reputation: Security 0, Operations -1, Management -1
-- explanation: The difference between `>` and `>=` is one character, but it decides what many customers pay. Asking takes a minute and still meets the deadline, and a word to Barty means the warehouse is ready for the change in orders. Choosing "50 or more" yourself is reasonable and keeps Marketing happy, but you have made a business decision alone and Operations hears nothing. Delaying is safe but misses a deadline that could have been met. Putting the literal reading live without telling anyone leaves both Marketing and Operations to find out from customers.
+- explanation: The difference between `>` and `>=` is one character, but it decides what many customers pay. Asking takes a minute and still meets the deadline, and a word to Barty means the warehouse is ready for the change in orders. Choosing "50 or more" yourself is reasonable and keeps Marketing happy, but you have made a business decision alone and Operations hears nothing. Delaying is safe, and Barty knows the new date, but it misses a deadline that could have been met. Putting the literal reading live without telling anyone leaves both Marketing and Operations to find out from customers.
 - hint: Which is quicker to settle: guessing what "over 50" means, or asking the people who wrote it?
 - beyond-notes: no
 - source: standard Java

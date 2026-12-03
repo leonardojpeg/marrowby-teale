@@ -14,7 +14,7 @@ Count: 6 challenges
 - id: 3.1-01
 - type: fill-in-blank
 - difficulty: 1
-- prompt: The Depot's records class keeps two things: the names of its seven aisles, a number that has not changed in years, and the codes of broken products, which the crew add whenever they find one, with no telling how many there will be. `java.util` is imported. Fill in the type of the `brokenCodes` field.
+- prompt: The Depot's records class keeps two things: the names of its seven aisles, a number that has not changed in years, and the codes of broken products, which the crew add whenever they find one, with no telling how many there will be. The same code is added twice when two of the same product break, and the crew read the codes back in the order they were added. `java.util` is imported. Fill in the type of the `brokenCodes` field.
 - code:
   ```java
   class DepotRecords {
@@ -424,7 +424,7 @@ Count: 7 challenges
   - D: Let Marketing's job merge everything tonight as planned; Sunniva can check the results first thing in the morning, and the customer will then have one tidy account to ask about.
     - tier: poor
     - reputation: Security -2, Operations 0, Management 0
-- explanation: Merging accounts cannot easily be undone, and deciding that two accounts are the same person is the exact question this lesson is about: a rule that is too loose merges strangers, and one that is too strict misses real duplicates. Option A gives Sunniva her review, gives Marketing a clear date instead of a vague "later", and gets the customer a complete answer. Option B is kind to the customer, but answering a data request from one account, outside Security's process, gives her an incomplete answer. Option C is a fair compromise for Marketing and keeps the merge to the most certain matches, but it still runs a merge that cannot be undone, which Sunniva asked to read first, and it leaves the customer's request unanswered, so Security takes it almost as badly as D. Option D trades a newsletter deadline for a change nobody has checked, on data a customer has just asked about.
+- explanation: Merging accounts cannot easily be undone, and deciding that two accounts are the same person is the exact question this lesson is about: a rule that is too loose merges strangers, and one that is too strict misses real duplicates. Option A gives Sunniva her review, gives Marketing a clear date instead of a vague "later", and gets the customer a complete answer. Option B is kind to the customer, but answering a data request from one account, outside Security's process, gives her an incomplete answer. Option C is a fair compromise for Marketing and keeps the merge to the most certain matches, but it still runs a merge that cannot be undone, which Sunniva asked to read first, and it leaves the customer's request unanswered, so Security takes it as badly as D. Option D trades a newsletter deadline for a change nobody has checked, on data a customer has just asked about.
 - beyond-notes: no
 - source: standard Java
 

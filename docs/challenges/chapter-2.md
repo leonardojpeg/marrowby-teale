@@ -283,7 +283,7 @@ Count: 6 challenges
 - id: 2.2-03
 - type: workplace-scenario
 - difficulty: 1
-- prompt: Mid-morning in the Depot. Sunniva has found that the order total is a public field: any code anywhere can set it, even to a negative number. She wants every deploy frozen until it is fixed. Gavin wants the spring sale banner live today, and it is in the same release. They both turn to you.
+- prompt: Mid-morning in the Depot. Sunniva has found that the order total is a public field: any code anywhere can set it, even to a negative number. She wants every deploy frozen until it is fixed. Gavin wants the spring sale banner live today, and it is in the release Sunniva wants frozen. They both turn to you.
 - options:
   - A: Back Sunniva's freeze in full: fix the public fields first, and tell Gavin that the banner waits until the fix is in, however long that takes.
     - tier: good
@@ -522,7 +522,7 @@ Count: 7 challenges
 - options:
   - A: Approve it, since Gavin already has and the contractor is senior, and leave a comment suggesting the refund check be put back in a later change.
     - tier: poor
-    - reputation: Security -1, Operations -1, Management 0
+    - reputation: Security -2, Operations -1, Management 0
   - B: Ask the contractor to walk you through the refund change on a call before you decide either way, and leave the review open until then.
     - tier: good
     - reputation: Security 0, Operations +1, Management 0
@@ -532,7 +532,7 @@ Count: 7 challenges
   - D: Reject it, with a note in the review saying that it should never have been approved in the first place, and that Gavin missed the problem.
     - tier: good
     - reputation: Security +1, Operations +1, Management -2
-- explanation: An override replaces the parent's method completely unless it calls `super`, so a check the parent made silently disappears. A second review exists to catch exactly that, and the refund check is what stops refunds larger than the payment. Saying so in the review and telling Gavin in person keeps him from being surprised. Rejecting with a rebuke reaches the same code outcome but embarrasses him in writing; waiting for a walkthrough is careful but delays the point; approving lets the hole through.
+- explanation: An override replaces the parent's method completely unless it calls `super`, so a check the parent made silently disappears. A second review exists to catch exactly that, and the refund check is what stops refunds larger than the payment. That cap is a Security control, the same kind of hole as the public order total you have just closed for Sunniva. Saying so in the review and telling Gavin in person keeps him from being surprised. Rejecting with a rebuke reaches the same code outcome but embarrasses him in writing; waiting for a walkthrough is careful but delays the point; approving lets the hole through.
 - beyond-notes: no
 - source: standard Java
 
@@ -1033,7 +1033,7 @@ Count: 7 challenges
 - options:
   - A: Make Monday by copying the current courier's class for Parcel Pigeon, and paste the new access key into the same settings file as the first.
     - tier: poor
-    - reputation: Security -2, Operations -1, Management +1
+    - reputation: Security -2, Operations -1, Management 0
   - B: Make Monday with a quick copy of the courier class, but ask Sunniva to set up proper storage for both access keys before anything goes live.
     - tier: good
     - reputation: Security +1, Operations -1, Management +1
@@ -1043,7 +1043,7 @@ Count: 7 challenges
   - D: Use one `Courier` interface and Sunniva's key store, and tell Gavin today what Monday can hold: labels Monday, live tracking a week later.
     - tier: best
     - reputation: Security +1, Operations +1, Management +1
-- explanation: One interface gives Barty his wish: the warehouse code talks to "a courier" and never needs to know which one. Access keys belong in a store Sunniva controls, not in code or a shared settings file. Splitting the work lets Gavin keep a smaller Monday promise instead of breaking a big one, and telling him today means he can tell the courier himself. A copied class meets the date but doubles the code Barty has to look after.
+- explanation: One interface gives Barty his wish: the warehouse code talks to "a courier" and never needs to know which one. Access keys belong in a store Sunniva controls, not in code or a shared settings file. Splitting the work lets Gavin keep a smaller Monday promise instead of breaking a big one, and telling him today means he can tell the courier himself. A copied class meets the date but doubles the code Barty has to look after. Pasting the key into the shared file as well leaves Gavin's Monday resting on a risk nobody has told him about, so it wins him nothing.
 - beyond-notes: no
 - source: standard Java
 
@@ -1648,13 +1648,13 @@ Count: 8 challenges
       int weightGrams();
   }
 
-  enum Courier {
+  enum ShippingMethod {
       POST(2000),
       VAN(30000);
 
       private final int maxGrams;
 
-      Courier(int maxGrams) {
+      ShippingMethod(int maxGrams) {
           this.maxGrams = maxGrams;
       }
 
@@ -1715,10 +1715,10 @@ Count: 8 challenges
   }
 
   public class Main {
-      static Courier pick(Shippable item) throws TooHeavyException {
-          for (Courier c : Courier.values()) {
-              if (c.canCarry(item)) {
-                  return c;
+      static ShippingMethod pick(Shippable item) throws TooHeavyException {
+          for (ShippingMethod m : ShippingMethod.values()) {
+              if (m.canCarry(item)) {
+                  return m;
               }
           }
           throw new TooHeavyException(item.weightGrams());
@@ -1742,8 +1742,8 @@ Count: 8 challenges
   Rug -> VAN
   Sofa -> too heavy at 45000g
   ```
-- explanation: `pick` tries the couriers in declaration order and returns the first that can carry the item: the lamp fits the post, the rug only the van. `Product` implements `Shippable` without writing `weightGrams()`, which is fine because it is abstract; each concrete product supplies it. The sofa is too heavy for both, so `pick` throws the custom exception. The exception happens while the line is still being built, so nothing from the `try` is printed, and the `catch` prints the message instead.
-- hint: For each product, walk through `Courier.values()` in order and stop at the first one that can carry it.
+- explanation: `pick` tries the shipping methods in declaration order and returns the first that can carry the item: the lamp fits the post, the rug only the van. `Product` implements `Shippable` without writing `weightGrams()`, which is fine because it is abstract; each concrete product supplies it. The sofa is too heavy for both, so `pick` throws the custom exception. The exception happens while the line is still being built, so nothing from the `try` is printed, and the `catch` prints the message instead.
+- hint: For each product, walk through `ShippingMethod.values()` in order and stop at the first one that can carry it.
 - beyond-notes: yes
 - source: coursework.html#w3d1-exercises
 
