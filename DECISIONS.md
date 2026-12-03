@@ -330,6 +330,12 @@ Source: `.agents/tasks/asset-plan/report.md`.
 | D207 | (Art 3) **Portraits are assembled by an agent from Kenney's 2D Modular Characters parts** (heads, hair, shirts, face parts) plus simple drawn props for each character's signature items from `docs/story.md`, with expressions (neutral, pleased, worried) modelled on Kenney's Shape Characters sets. 12 portraits in total. **Ruth is made first as a pilot** for the author to judge; if it reads as clip art, switch to 3D close-ups or hand-drawing before making the other 11. |
 | D208 | (Art 4, **refines D109**) **Short jingles (under 3 seconds) are allowed for big moments only**: level-up, a new title band, and enhancement successes at +10 and above (Kenney Music Jingles, CC0). Never looping, no background music, silenced by the same mute toggle. |
 
+## Content approval
+
+| # | Decision |
+|---|---|
+| D209 | **The author approved `docs/syllabus.md` and `docs/story.md`** as revised (main at 6fe88b1). This satisfies Req 4.7: challenge writing may start. |
+
 ## Open
 
 None.
