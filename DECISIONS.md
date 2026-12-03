@@ -336,8 +336,19 @@ Source: `.agents/tasks/asset-plan/report.md`.
 |---|---|
 | D209 | **The author approved `docs/syllabus.md` and `docs/story.md`** as revised (main at 6fe88b1). This satisfies Req 4.7: challenge writing may start. |
 
+## Seed blog posts (docs/blog/README.md open questions)
+
+Resolved by the agent from earlier decisions (author may veto any):
+
+| # | Decision |
+|---|---|
+| D210 | (Blog 2, 5, 6, 7, 8, 9) Publication dates are set when the author approves the posts, with the Destiny post dated one day earlier; post numbers (17 lessons, 140 challenges) are updated whenever syllabus totals change; the AI mentor paragraph stays because the AI bonus is in scope (D9); one bundled campus render is the Open Graph image for all posts in v1, set by the template; small story hooks in public posts are fine; the money post keeps pounds and VAT to match the British setting. |
+| D211 | (Blog 1, 3) Blog and concept-page URLs (`/register`, `/blog/<slug>`, `/learn/<lesson-slug>`) and the camelCase front matter loaded as-is are **handed to the design alignment pass**; posts are updated if the design picks otherwise. |
+
 ## Open
 
-None.
+| # | Question | Notes |
+|---|---|---|
+| Blog 4 | Should the blog mention that Destiny is a bootcamp final project, or name the school? | Proposal: not in the blog; say it in the repo README |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
