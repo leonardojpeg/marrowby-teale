@@ -7,8 +7,6 @@ publishedAt: null
 status: draft
 ---
 
-# How to compare strings in Java: why `==` fails and `equals()` works
-
 A customer types the discount code `welcome` at the checkout. Your code tidies it up to `WELCOME`, compares it with the real code, and decides it is not valid. The customer pays full price, and support gets an email that starts "I'm not angry, but".
 
 The code that did it looks perfectly reasonable:
@@ -86,7 +84,7 @@ In Java 25, a small program no longer needs a class or `public static void main(
 
 ```java
 void main() {
-    String code = IO.readln("Discount code: ").trim().toUpperCase();
+    String code = IO.readln("Discount code: ").trim().toUpperCase(Locale.ROOT);
 
     int percent = switch (code) {
         case "WELCOME" -> 10;
@@ -100,7 +98,7 @@ void main() {
 
 Save it as `Discount.java` and run it with `java Discount.java`. Type ` welcome ` with stray spaces and you still get your 10%.
 
-The classic form above is still everywhere in real code, so it is worth reading both fluently. Note that a `switch` on a `String` that is `null` throws a `NullPointerException`, so check for missing input before you switch.
+The classic form above is still everywhere in real code, so it is worth reading both fluently. Two details in the compact version. `IO.readln` returns `null` when the input ends, and `.trim()` on `null` throws a `NullPointerException`, so a real program checks for missing input before trimming, not just before the `switch`. (A `switch` on a `null` string throws too, unless it has a `case null ->` branch.) And `toUpperCase(Locale.ROOT)` keeps the result the same on every machine; without it, a Turkish-language system turns `spring` into `SPRİNG`. Compact source files import the core Java packages automatically, so `Locale` needs no import line.
 
 ## Where this goes next
 

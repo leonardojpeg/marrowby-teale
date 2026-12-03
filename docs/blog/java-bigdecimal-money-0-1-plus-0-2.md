@@ -7,8 +7,6 @@ publishedAt: null
 status: draft
 ---
 
-# Why 0.1 + 0.2 isn't 0.3 in Java: handling money with `BigDecimal`
-
 Put this in any `main` method and Java will tell you something your calculator never would:
 
 ```java
@@ -95,7 +93,7 @@ BigDecimal people = BigDecimal.valueOf(3);
 bill.divide(people);   // throws ArithmeticException
 ```
 
-The message is "Non-terminating decimal expansion; no exact representable decimal result." Give `divide` a scale and a rounding mode:
+The message is "Non-terminating decimal expansion; no exact representable decimal result." Tell `divide` how many decimal places you want and how to round the last one:
 
 ```java
 System.out.println(bill.divide(people, 2, RoundingMode.HALF_UP));   // 3.33

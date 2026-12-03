@@ -7,8 +7,6 @@ publishedAt: null
 status: draft
 ---
 
-# Learn Java for free by fixing a broken checkout: meet Destiny
-
 Most Java courses start with "Hello, World". Destiny starts with a whiteboard that says **"Days since checkout broke: 0"**, written in permanent marker because nobody at the company saw the point of erasable ink.
 
 Destiny is a free website for learning and practising Java. You work through short lessons and challenges, and the whole course is wrapped in a workplace story: you have just joined an online shop whose checkout falls over about once in every ten payments, and the code you learn to read is the code you fix.
