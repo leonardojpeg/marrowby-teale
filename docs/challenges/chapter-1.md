@@ -37,7 +37,7 @@ Count: 7 challenges
   ```
 - accepted:
   - boolean
-- explanation: `true` and `false` are the only two values of the `boolean` type, so a yes-or-no flag such as gift wrapping is a `boolean`. `int` holds whole numbers and `char` a single character, and neither accepts `true`. `Boolean` with a capital B would also compile, but it is a wrapper class, not a primitive type, and `var` only asks the compiler to work the type out for you.
+- explanation: `true` and `false` are the only two values of the `boolean` type, so a yes-or-no flag such as gift wrapping is a `boolean`. `int` holds whole numbers and `char` a single character, and neither accepts `true`. `Boolean` with a capital B would also compile, but it is a wrapper class, not a primitive type, and `var` only asks the compiler to work the type out for you. `String` is not a primitive either. It is a class, which is why its name starts with a capital letter.
 - hint: The variable can only ever hold one of two values.
 - beyond-notes: no
 - source: coursework.html#w1d1
@@ -86,7 +86,7 @@ Count: 7 challenges
 - explanation: The best answer gets the bug looked at today without anyone sharing a login: Ruth can check the fix, someone who already has access can deploy it, and your own access goes through the normal approval. Declining is safe, but it leaves Gavin with nothing, and the checkout stays broken. Using Gavin's login means the logs show him making a change he never made, and Security takes shared logins very seriously. Asking Barty to push an unchecked change on your behalf moves the risk onto Operations and skips the person who knows the code.
 - hint: Is there a way for the bug to get attention today without anyone borrowing anyone else's access?
 - beyond-notes: no
-- source: docs/story.md, feeds C1-B2
+- source: standard Java
 
 ### 1.1-05
 - id: 1.1-05
@@ -99,7 +99,7 @@ Count: 7 challenges
   - C: `int itemCount = 3`
   - D: `double totalPrice = price * 2;`
 - correct: B
-- explanation: Java widens an `int` to a `double` by itself, so B stores `12` as `12.0` and compiles. A breaks the naming rules, because a variable name cannot start with a digit. C is missing the semicolon that ends every statement. D uses `price`, which was never declared, so the compiler reports that it cannot find the symbol.
+- explanation: Java widens an `int` to a `double` by itself, so `double basketTotal = 12;` stores `12` as `12.0` and compiles. `2ndItem` breaks the naming rules, because a variable name cannot start with a digit. `int itemCount = 3` is missing the semicolon that ends every statement. The `totalPrice` line uses `price`, which was never declared, so the compiler reports that it cannot find the symbol.
 - hint: Check each line against the naming rules, the punctuation rules and the rule that a variable must be declared before it is used.
 - beyond-notes: no
 - source: precourse.html#lesson-2
@@ -149,7 +149,7 @@ Count: 7 challenges
   - C: `int total = (int) (lampPrice * quantity);`
   - D: `int total = lampPrice * (int) quantity;`
 - correct-fix: B
-- explanation: Multiplying a `double` by an `int` gives a `double`, here 49.98. Java will not put a `double` into an `int` variable by itself, because the decimals would be lost, so it reports a possible lossy conversion. Declaring `total` as a `double` keeps the pence and prints `Total: 49.98`. A and C compile, but both lose the pence: in A the cast applies only to `lampPrice`, giving 24 × 2 = 48, and C casts the finished product, giving 49. D still multiplies by a `double`, so it fails in the same way as the original.
+- explanation: Multiplying a `double` by an `int` gives a `double`, here 49.98. Java will not put a `double` into an `int` variable by itself, because the decimals would be lost, so it reports a possible lossy conversion. Declaring `total` as a `double` keeps the pence and prints `Total: 49.98`. Casting only `lampPrice` compiles but gives 24 × 2 = 48, and casting the finished product compiles but gives 49, so both lose the pence. Casting `quantity` changes nothing, because it is already an `int`: the line still multiplies by a `double`, so it fails in the same way as the original.
 - hint: What type does `double * int` produce, and which declaration can hold it without losing anything?
 - beyond-notes: no
 - source: coursework.html#w1d2-advanced
@@ -196,7 +196,7 @@ Count: 7 challenges
   - C: `(double) items / parcels`
   - D: `items / parcels * 1.0`
 - correct: C
-- explanation: Dividing one `int` by another throws the remainder away, so `items / parcels` is 3. A cast binds more tightly than `/`, so in C `items` becomes 7.0 before the division happens, and 7.0 / 2 is 3.5. B and D convert too late: the integer division has already produced 3, which then becomes 3.0.
+- explanation: Dividing one `int` by another throws the remainder away, so `items / parcels` is 3. A cast binds more tightly than `/`, so in `(double) items / parcels` the value of `items` becomes 7.0 before the division happens, and 7.0 / 2 is 3.5. `(double) (items / parcels)` and `items / parcels * 1.0` convert too late: the integer division has already produced 3, which then becomes 3.0.
 - hint: Ask when the conversion to `double` happens: before the division or after it?
 - beyond-notes: no
 - source: coursework.html#w1d2
@@ -208,7 +208,8 @@ Count: 7 challenges
 - prompt: Mugs ship in boxes of 6, plus one extra box for any loose mugs. What does this code print?
 - code:
   ```java
-  int mugs = 14;
+  int mugs = 10;
+  mugs += 4;
   int boxes = mugs / 6;
   int loose = mugs % 6;
   boxes++;
@@ -227,7 +228,7 @@ Count: 7 challenges
   ```text
   Crate, 2 loose mugs
   ```
-- explanation: `14 / 6` is 2 in integer division, and `14 % 6` is the remainder, 2. `boxes++` adds one, so `boxes` is 3. The ternary picks its second value because `loose` is not 1, which gives `"2 loose mugs"`. In the `if` chain, `boxes > 3` is false and `boxes > 2` is true, so only that branch prints. The later conditions are never checked, even though `boxes > 1` would also be true.
+- explanation: `mugs += 4` is short for `mugs = mugs + 4`, so `mugs` is 14. `14 / 6` is 2 in integer division, and `14 % 6` is the remainder, 2. `boxes++` adds one, so `boxes` is 3. The ternary picks its second value because `loose` is not 1, which gives `"2 loose mugs"`. In the `if` chain, `boxes > 3` is false and `boxes > 2` is true, so only that branch prints. The later conditions are never checked, even though `boxes > 1` would also be true.
 - hint: Work out `boxes` and `loose` first. In the chain, only the first true condition counts.
 - beyond-notes: no
 - source: coursework.html#w1d1
@@ -238,7 +239,7 @@ Count: 7 challenges
 - difficulty: 1
 - prompt: Marketing wants "free shipping on orders over 50" live within the hour, and Gavin has already approved the banner. As you open the shipping code, you notice that nobody has said whether an order of exactly 50.00 qualifies. Barty's team books its couriers around the shipping rule the checkout applies. What do you do?
 - options:
-  - A: Ask Marketing whether exactly 50.00 qualifies, build the rule they confirm, and tell Barty when it goes live.
+  - A: Ask Marketing whether exactly 50.00 qualifies, build the rule they confirm, and tell Barty before it goes live.
     - tier: best
     - reputation: Security 0, Operations +1, Management +1
   - B: Use "50 or more", since that is what customers will expect, put it live within the hour, and email Marketing your choice.
@@ -253,13 +254,13 @@ Count: 7 challenges
 - explanation: The difference between `>` and `>=` is one character, but it decides what many customers pay. Asking takes a minute and still meets the deadline, and a word to Barty means the warehouse is ready for the change in orders. Choosing "50 or more" yourself is reasonable and keeps Marketing happy, but you have made a business decision alone and Operations hears nothing. Delaying is safe but misses a deadline that could have been met. Putting the literal reading live without telling anyone leaves both Marketing and Operations to find out from customers.
 - hint: Which is quicker to settle: guessing what "over 50" means, or asking the people who wrote it?
 - beyond-notes: no
-- source: docs/story.md, feeds C1-B3
+- source: standard Java
 
 ### 1.2-05
 - id: 1.2-05
 - type: spot-the-bug
 - difficulty: 2
-- prompt: Orders of 50 or more ship free. This basket comes to 38.50, yet the program says shipping is free. Find the faulty line and pick the fix.
+- prompt: The agreed rule is 50 or more: orders of 50.00 and above ship free. This basket comes to 38.50, yet the program says shipping is free. Find the faulty line and pick the fix.
 - code:
   ```java
   double total = 38.50;
@@ -277,7 +278,7 @@ Count: 7 challenges
   - C: `if (total >= 50) {`
   - D: `if (total => 50)`
 - correct-fix: B
-- explanation: The semicolon straight after `if (total >= 50)` is an empty statement, and it becomes the whole body of the `if`. The block in braces below is then an ordinary block that runs every time, so every basket gets free shipping and this one prints `Shipping: 0.0`. Without the semicolon, the block is the body of the `if` again, and this basket prints `Shipping: 4.99`. A keeps the stray semicolon. C opens a brace that is never closed, so it does not compile, and `=>` in D is not a Java operator.
+- explanation: The semicolon straight after `if (total >= 50)` is an empty statement, and it becomes the whole body of the `if`. The block in braces below is then an ordinary block that runs every time, so every basket gets free shipping and this one prints `Shipping: 0.0`. Without the semicolon, the block is the body of the `if` again, and this basket prints `Shipping: 4.99`. Changing `>=` to `>` keeps the stray semicolon. Ending line 3 with an opening brace leaves a brace that is never closed, so it does not compile, and `=>` is not a Java operator.
 - hint: Where does the `if` statement on line 3 actually end?
 - beyond-notes: no
 - source: coursework.html#w1d1-cfu
@@ -342,7 +343,7 @@ Count: 7 challenges
   - C: `fee = 6.50; break;`
   - D: `fee = 6.50; return;`
 - correct-fix: C
-- explanation: A classic `switch` starts at the matching label and keeps going until it meets a `break` or the end of the `switch`. The `"IE"` case sets `fee` to 6.50, then falls through into the `"FR"` case, which overwrites it with 8.00, so the program prints `Fee: 8.0`. Adding `break;` after the assignment stops there and prints `Fee: 6.5`. `continue` only belongs in loops, so A does not compile. In B the assignment comes after `break` and can never run, which Java rejects. D leaves `main` before anything is printed. The arrow form (`case "IE" -> fee = 6.50;`) cannot fall through, so this bug cannot happen there.
+- explanation: A classic `switch` starts at the matching label and keeps going until it meets a `break` or the end of the `switch`. The `"IE"` case sets `fee` to 6.50, then falls through into the `"FR"` case, which overwrites it with 8.00, so the program prints `Fee: 8.0`. Adding `break;` after the assignment stops there and prints `Fee: 6.5`. `continue` only belongs in loops, so that fix does not compile. Putting `break;` before the assignment means the assignment can never run, which Java rejects. `return;` leaves `main` before anything is printed. The arrow form (`case "IE" -> fee = 6.50;`) cannot fall through, so this bug cannot happen there.
 - hint: After line 8 runs, which line runs next?
 - beyond-notes: no
 - source: coursework.html#w1d2-advanced
@@ -403,6 +404,7 @@ Count: 8 challenges
   System.out.println(clean.substring(0, clean.indexOf('-')));
   System.out.println(clean.substring(clean.lastIndexOf('-') + 1));
   System.out.println(String.join("/", clean.split("-")));
+  System.out.println(clean.startsWith("desk"));
   System.out.println(clean.contains("Lamp"));
   ```
 - expected:
@@ -411,9 +413,10 @@ Count: 8 challenges
   desk
   blue
   desk/lamp/blue
+  true
   false
   ```
-- explanation: `trim()` removes the spaces at both ends, leaving `desk-lamp-blue`, which is 14 characters long. The first hyphen is at position 4, and `substring(0, 4)` stops just before position 4, giving `desk`. The last hyphen is at position 9, so `substring(10)` runs from 10 to the end: `blue`. `split("-")` breaks the text into three pieces, and `String.join` glues them back together with `/` between them. `contains` is case-sensitive, so `"Lamp"` with a capital L is not found.
+- explanation: `trim()` removes the spaces at both ends, leaving `desk-lamp-blue`, which is 14 characters long. The first hyphen is at position 4, and `substring(0, 4)` stops just before position 4, giving `desk`. The last hyphen is at position 9, so `substring(10)` runs from 10 to the end: `blue`. `split("-")` breaks the text into three pieces, and `String.join` glues them back together with `/` between them. `startsWith` checks only the beginning of the text, and `desk-lamp-blue` begins with `desk`. `contains` is case-sensitive, so `"Lamp"` with a capital L is not found.
 - hint: The end position of `substring` is not included in the result.
 - beyond-notes: yes
 - source: coursework.html#w1d1-advanced
@@ -449,9 +452,9 @@ Count: 8 challenges
 - id: 1.3-05
 - type: workplace-scenario
 - difficulty: 1
-- prompt: Marketing asks you to make discount codes work in any capitalisation, so "welcome" and "WELCOME" both count, and they want it today. While you are looking at it, Sunniva from Security stops by your desk: the short codes, such as "SAVE5", are already being swapped on a bargain forum, and the next ones are easy to guess. What do you do?
+- prompt: Marketing asked for discount codes to work in any capitalisation, so "welcome" and "WELCOME" both count. Your change is ready, and Marketing wants it live today. Just as you are about to ship it, Sunniva from Security stops by your desk: the short codes, such as "SAVE5", are already being swapped on a bargain forum, and the next ones are easy to guess. What do you do?
 - options:
-  - A: Make the check ignore case today, and set up a short call with Sunniva and Marketing about longer, random codes.
+  - A: Put the change live today, and set up a short call with Sunniva and Marketing about longer, random codes.
     - tier: best
     - reputation: Security +1, Operations 0, Management +1
   - B: Ship the change today and forward Sunniva's concern to Marketing by email, leaving the decision about the codes to them.
@@ -463,10 +466,10 @@ Count: 8 challenges
   - D: Ship the change and tell Sunniva that codes being shared online is a question for Marketing, not for the code.
     - tier: poor
     - reputation: Security -1, Operations 0, Management 0
-- explanation: Matching any capitalisation is a small, safe change, and Marketing needs it. Sunniva's point is separate and bigger: codes that can be guessed or shared cost money however they are typed, and ignoring case even makes them slightly easier to guess. Delivering the change while getting Security and Marketing to plan better codes serves both. Forwarding the concern by email is better than nothing, but the decision then waits in an inbox. Holding the requested change pleases Security at Marketing's expense. Waving the concern away tells Security you will not help.
+- explanation: Matching any capitalisation is a small, safe change, it is already built, and Marketing needs it. Sunniva's point is separate and bigger: codes that can be guessed or shared cost money however they are typed, and ignoring case even makes them slightly easier to guess. Delivering the change while getting Security and Marketing to plan better codes serves both. Forwarding the concern by email is better than nothing, but the decision then waits in an inbox. Holding the requested change pleases Security at Marketing's expense. Waving the concern away tells Security you will not help.
 - hint: Can you deliver what was asked and still act on the warning?
 - beyond-notes: no
-- source: docs/story.md, feeds C1-B2
+- source: standard Java
 
 ### 1.3-06
 - id: 1.3-06
@@ -489,7 +492,7 @@ Count: 8 challenges
   - B: `entered = entered.toUpperCase();`
   - C: `entered.trim().toUpperCase();`
 - correct-fix: B
-- explanation: A `String` can never be changed. `toUpperCase()` builds a new string, `"WELCOME"`, and leaves `entered` exactly as it was, and line 2 throws that new string away. Assigning the result back to `entered` means the comparison sees the capitals. A keeps the result, but in a new variable that the `if` never looks at. C still throws the result away.
+- explanation: A `String` can never be changed. `toUpperCase()` builds a new string, `"WELCOME"`, and leaves `entered` exactly as it was, and line 2 throws that new string away. Assigning the result back to `entered` means the comparison sees the capitals. Storing the result in a new variable `upper` keeps it, but the `if` never looks at that variable. `entered.trim().toUpperCase();` still throws the result away.
 - hint: What does `toUpperCase()` return, and where does that value end up?
 - beyond-notes: yes
 - source: coursework.html#w1d1
@@ -516,7 +519,7 @@ Count: 8 challenges
   - C: `if ("WELCOME" == code) {`
   - D: `if (code.compareTo("WELCOME")) {`
 - correct-fix: B
-- explanation: On objects, `==` asks whether both sides are the very same object. `trim()` built a new `String` while the program ran, so `code` holds the right text in a different object from the literal `"WELCOME"`, and `==` is false. `equals` compares the characters, so it is true. A and C still use `==`; trimming a string that has no spaces left simply returns the same object. D does not compile, because `compareTo` returns an `int` and an `if` needs a `boolean`. Beware the trap: two identical literals, as in `"WELCOME" == "WELCOME"`, are `true`, because Java reuses one object for equal literals. That is why `==` sometimes seems to work.
+- explanation: On objects, `==` asks whether both sides are the very same object. `trim()` built a new `String` while the program ran, so `code` holds the right text in a different object from the literal `"WELCOME"`, and `==` is false. `equals` compares the characters, so it is true. Trimming again before `==`, or swapping the two sides of `==`, still compares objects; trimming a string that has no spaces left simply returns the same object. The `compareTo` fix does not compile, because `compareTo` returns an `int` and an `if` needs a `boolean`. Beware the trap: two identical literals, as in `"WELCOME" == "WELCOME"`, are `true`, because Java reuses one object for equal literals. That is why `==` sometimes seems to work.
 - hint: Is the question "do they say the same thing?" or "are they the same object?"
 - beyond-notes: yes
 - source: udemy.html#java-master
@@ -595,7 +598,7 @@ Count: 6 challenges
   22
   3
   ```
-- explanation: The inner loop runs completely for each round of the outer loop, and it starts from the current value of `shelf`. For shelf 1 it runs for boxes 1, 2 and 3, printing `1` three times; for shelf 2 it runs twice; for shelf 3 once. `print` keeps everything on the same line, and the `println()` after the inner loop ends that line.
+- explanation: The inner loop runs completely for each round of the outer loop, and it starts from the current value of `shelf`. For shelf 1 it runs for boxes 1, 2 and 3, printing `1` three times; for shelf 2 it runs twice; for shelf 3 once. `print` keeps everything on the same line, and the `println()` after the inner loop ends that line. Writing `box < 3` instead of `box <= 3` would drop one round from every shelf, an off-by-one error, and print `11`, `2` and an empty line.
 - hint: Count the inner rounds separately for each value of `shelf`.
 - beyond-notes: no
 - source: coursework.html#w1d2-cfu
@@ -648,7 +651,7 @@ Count: 6 challenges
 - explanation: Stopping the damage comes before fixing the cause. Pausing the job ends the texts and the cost within a minute, and a short summary means Gavin hears about it from you rather than from customers. Waking Ruth is a sound call, since she knows the job, but it costs her a night's sleep for a decision you and Barty can make. Waiting until morning lets thousands more texts go out. Patching and redeploying at 2 a.m. with nobody checking the change swaps one night-time surprise for another, which is exactly what Operations dreads.
 - hint: What stops the texts fastest while adding the least new risk?
 - beyond-notes: no
-- source: docs/story.md, feeds C1-B3
+- source: standard Java
 
 ### 1.4-05
 - id: 1.4-05
@@ -675,7 +678,7 @@ Count: 6 challenges
   - C: `item++; continue;`
   - D: `continue; item++;`
 - correct-fix: C
-- explanation: When `item` is 2, `continue` jumps straight back to the loop condition and skips `item++`, so `item` stays at 2 for ever. Moving the counter on before `continue` skips item 2 and lets the loop reach 5, shipping items 0, 1, 3 and 4. `break` (A) ends the loop at item 2 and prints `Shipped: 2`. `item--` (B) pushes the counter backwards, so the loop still never ends. In D the statement after `continue` can never run, and Java rejects unreachable code.
+- explanation: When `item` is 2, `continue` jumps straight back to the loop condition and skips `item++`, so `item` stays at 2 for ever. Moving the counter on before `continue` skips item 2 and lets the loop reach 5, shipping items 0, 1, 3 and 4. `break` ends the loop at item 2 and prints `Shipped: 2`. `item--` pushes the counter backwards, so the loop still never ends. An `item++` placed after `continue` can never run, and Java rejects unreachable code.
 - hint: Follow `item` from 0. Which line changes it, and what makes the loop skip that line?
 - beyond-notes: no
 - source: coursework.html#w1d2
@@ -835,10 +838,10 @@ Count: 8 challenges
   - D: Paste the email, with the customer's name and address, into the all-staff chat and ask who owns the basket code.
     - tier: poor
     - reputation: Security -1, Operations 0, Management -1
-- explanation: Ruth knows the code, and Barty's warehouse ships whatever is in the order, paid for or not, so the two people who can limit the damage need to hear first. A short, factual note to Gavin follows, without guesses about numbers. Going to Gavin first is not wrong, but it means the people who can act hear about it second. Waiting for the fix lets the problem grow in silence. Posting a customer's personal details to the whole company creates a privacy problem on top of the bug.
+- explanation: Ruth knows the code, and Barty's warehouse may already be shipping these orders, so the two people who can limit the damage need to hear first. A short, factual note to Gavin follows, without guesses about numbers. Going to Gavin first is not wrong, but it means the people who can act hear about it second. Waiting for the fix lets the problem grow in silence. Posting a customer's personal details to the whole company creates a privacy problem on top of the bug.
 - hint: Who can limit the damage while the fix is being written?
 - beyond-notes: no
-- source: docs/story.md, feeds C1-B3
+- source: standard Java
 
 ### 1.5-06
 - id: 1.5-06
@@ -861,7 +864,7 @@ Count: 8 challenges
   - C: `for (int i = 0; i < prices.length; i++) {`
   - D: `for (int i = 0; i <= prices.length - 2; i++) {`
 - correct-fix: C
-- explanation: The valid indexes go from 0 up to `length - 1`, so `i < prices.length` already stops at the last item. Writing `i < prices.length - 1` stops one step early, and the last lamp is never added. Starting at 1 (A) skips the first lamp instead. `<=` with `length` (B) reaches index 4, which does not exist, so it throws. D is the original bound written a different way.
+- explanation: The valid indexes go from 0 up to `length - 1`, so `i < prices.length` already stops at the last item. Writing `i < prices.length - 1` stops one step early, and the last lamp is never added. Starting at 1 skips the first lamp instead. `<=` with `length` reaches index 4, which does not exist, so it throws. `i <= prices.length - 2` is the original bound written a different way.
 - hint: With four prices, what is the last index the loop must reach?
 - beyond-notes: no
 - source: coursework.html#w1d2
@@ -889,7 +892,7 @@ Count: 8 challenges
   - C: `int lowest = stock[0];`
   - D: `int lowest = stock[stock.length];`
 - correct-fix: C
-- explanation: Every stock level is above 0, so `stock[i] < lowest` is never true and `lowest` keeps its starting value. Starting from the first element guarantees the answer is a real value from the array, and the loop then finds 6. `Integer.MAX_VALUE` would also be a safe start, because every value is smaller than it; `Integer.MIN_VALUE` (A) is the opposite, and nothing is ever smaller. `stock.length` (B) is 5, which is below every level, so 5 would be reported. `stock[stock.length]` (D) is one past the end and throws.
+- explanation: Every stock level is above 0, so `stock[i] < lowest` is never true and `lowest` keeps its starting value. Starting from the first element guarantees the answer is a real value from the array, and the loop then finds 6. `Integer.MAX_VALUE` would also be a safe start, because every value is smaller than it; `Integer.MIN_VALUE` is the opposite: nothing is ever smaller, so it would be reported as the lowest. `stock.length` is 5, which is below every level, so 5 would be reported. `stock[stock.length]` is one past the end and throws.
 - hint: Can any value in this array be smaller than the starting value?
 - beyond-notes: no
 - source: coursework.html#w2-async-lab
@@ -943,15 +946,21 @@ Count: 6 challenges
 - id: 1.6-02
 - type: multiple-choice
 - difficulty: 2
-- prompt: Which pair of methods cannot both be declared in the same class?
+- prompt: A class declares these three methods. Which one does the call `total(3, 2.5)` run?
+- code:
+  ```java
+  static int total(int a, int b) { return a + b; }
+  static double total(double a, double b) { return a + b; }
+  static double total(int a, double b, int c) { return a + b + c; }
+  ```
 - options:
-  - A: `int total(int a, int b)` and `int total(int a, int b, int c)`
-  - B: `double total(double a)` and `int total(int a)`
-  - C: `int total(int a)` and `double total(int a)`
-  - D: `int total(int a, double b)` and `int total(double a, int b)`
-- correct: C
-- explanation: Overloaded methods share a name but must differ in their parameter lists: in the number, the types or the order of the parameters. A differs in number, B in type and D in order, so all three pairs are fine. In C both methods take a single `int`, so a call such as `total(5)` could not tell them apart. A different return type alone does not count, and the compiler reports that the method is already defined.
-- hint: When Java chooses between methods with the same name, which part of the call does it look at?
+  - A: `total(int a, int b)`
+  - B: `total(double a, double b)`
+  - C: `total(int a, double b, int c)`
+  - D: None: the class does not compile, because the methods have different return types
+- correct: B
+- explanation: Java picks an overload by the number and types of the arguments, never by the return type. The call has two arguments, which rules out the three-parameter method. `2.5` is a `double` and cannot go into an `int` parameter, which rules out `total(int a, int b)`. `3` widens to `3.0`, so `total(double a, double b)` runs and returns 5.5. The different return types are allowed because the parameter lists differ. Two methods that differ only in their return type, such as `int total(int a)` and `double total(int a)`, could not both be declared.
+- hint: Count the arguments first, then check which parameter types each argument can go into.
 - beyond-notes: no
 - source: precourse.html#lesson-6
 
@@ -997,16 +1006,16 @@ Count: 6 challenges
   - B: Do the full split Ruth asked for, miss today's window, and tell Gavin now that it will go live tomorrow morning.
     - tier: good
     - reputation: Security 0, Operations +1, Management 0
-  - C: Merge it without the split, since the code already works, and ask Barty to deploy it at four as planned.
+  - C: Merge it without the split, since the code works, and ask Barty to deploy it at four without mentioning Ruth's open comment.
     - tier: poor
     - reputation: Security 0, Operations -1, Management +1
-  - D: Finish the full split in the evening and deploy it at seven, after the window, so it is live before Gavin checks.
+  - D: Finish the full split in the evening and deploy it at seven, after the window, without telling Gavin it will be late.
     - tier: poor
     - reputation: Security 0, Operations -1, Management -1
-- explanation: A review comment, a promise made upstairs and a deploy window can all be respected if the work is cut to fit: a smaller split that Ruth accepts, a deploy inside the window, and a clear date for the rest. Doing the full split and telling Gavin straight away is honest and safe, and it only costs a day. Skipping the review pleases Gavin today at the cost of Ruth's and Barty's trust. The evening deploy lands after Operations has gone home, and Gavin finds out afterwards instead of being told.
+- explanation: A review comment, a promise made upstairs and a deploy window can all be respected if the work is cut to fit: a smaller split that Ruth accepts, a deploy inside the window, and a clear date for the rest. Doing the full split and telling Gavin straight away is honest and safe, and it only costs a day. Skipping the review pleases Gavin today, but Ruth's comment is ignored and Barty deploys a change without knowing it was never approved. The evening deploy lands after Operations has gone home, and Gavin is left to notice the delay himself instead of being told.
 - hint: Could a smaller piece of the work fit inside the window?
 - beyond-notes: no
-- source: docs/story.md, feeds C2-B3
+- source: standard Java
 
 ### 1.6-05
 - id: 1.6-05
@@ -1034,7 +1043,7 @@ Count: 6 challenges
   - C: `total = applyVoucher(total);`
   - D: `return applyVoucher(total);`
 - correct-fix: C
-- explanation: `applyVoucher` returns the new total, but line 8 throws the returned value away. The method cannot change the `total` in `main` itself, because it only received a copy of 30.0. Assigning the result back to `total` keeps it, and the program prints `To pay: 25.0`. A still throws the result away. B declares a second `total` in the same method, which does not compile. D tries to return a value from `main`, which is `void`.
+- explanation: `applyVoucher` returns the new total, but line 8 throws the returned value away. The method cannot change the `total` in `main` itself, because it only received a copy of 30.0. Assigning the result back to `total` keeps it, and the program prints `To pay: 25.0`. Passing `total - 5.0` still throws the result away. Writing `double total = ...` declares a second `total` in the same method, which does not compile. `return applyVoucher(total);` tries to return a value from `main`, which is `void`.
 - hint: The method hands a value back. Where does that value go?
 - beyond-notes: yes
 - source: coursework.html#w2d2
@@ -1072,16 +1081,16 @@ Count: 8 challenges
 - prompt: What value does `crates` hold after this line runs?
 - code:
   ```java
-  int crates = (int) 7.9;
+  int crates = (int) 7.9 / 2;
   ```
 - options:
-  - A: `7`
-  - B: `8`
-  - C: `7.9`
+  - A: `4`
+  - B: `3`
+  - C: `3.95`
   - D: It does not compile
-- correct: A
-- explanation: Casting a `double` to an `int` cuts off the decimal part. It does not round, so 7.9 becomes 7. The cast is also what lets the line compile: without `(int)`, Java refuses, because the decimals would be lost.
-- hint: Does a cast round, or does it cut?
+- correct: B
+- explanation: The cast applies to `7.9` and cuts it to 7. It does not round, so the value is not 8. Then `7 / 2` divides one `int` by another, which drops the remainder and gives 3. The cast is also what lets the line compile: without `(int)`, `7.9 / 2` would be the `double` 3.95, and Java refuses to store a `double` in an `int` variable, because the decimals would be lost.
+- hint: Does a cast round, or does it cut? And what kind of division is left after it?
 - beyond-notes: no
 - source: coursework.html#w1d2
 
@@ -1151,7 +1160,7 @@ Count: 8 challenges
   - C: `System.out.println(label + lamps + (mugs));`
   - D: `System.out.println(label + lamps + + mugs);`
 - correct-fix: A
-- explanation: `+` is worked out from left to right. `label + lamps` is already text, `"Items: 2"`, so adding `mugs` joins one more character and gives `"Items: 23"`. Brackets around `lamps + mugs` make the numbers add first, giving 5, and only then is the result joined to the label. B and C put brackets where they change nothing, and the second `+` in D only marks `mugs` as a positive number.
+- explanation: `+` is worked out from left to right. `label + lamps` is already text, `"Items: 2"`, so adding `mugs` joins one more character and gives `"Items: 23"`. Brackets around `lamps + mugs` make the numbers add first, giving 5, and only then is the result joined to the label. Brackets around `label + lamps`, or around `mugs` alone, change nothing, and the second `+` in `+ + mugs` only marks `mugs` as a positive number.
 - hint: Work along the expression from the left. When does it turn into text?
 - beyond-notes: no
 - source: coursework.html#w1d1
@@ -1177,7 +1186,7 @@ Count: 8 challenges
 - explanation: Gavin wants good news he can stand behind. A measured claim that credits the team is true today and stays true even if the checkout breaks next month, and leaving out how the bugs worked avoids handing anyone a map of past weaknesses. Waiting a month is safe, but it throws away a real, modest story. "Forever" is a promise nobody can keep. Openness is good, but explaining how the codes could be guessed tells the wrong readers exactly where to look.
 - hint: Which claim would still be true if the checkout broke again next month?
 - beyond-notes: no
-- source: docs/story.md, feeds C2-B2
+- source: standard Java
 
 ### 1.PR-06
 - id: 1.PR-06
@@ -1239,12 +1248,12 @@ Count: 8 challenges
   ```
 - buggy-line: 7
 - fix-options:
-  - A: `return (double) (sum / ratings.length);`
+  - A: `double result = sum / ratings.length; return result;`
   - B: `return (double) sum / ratings.length;`
-  - C: `return sum / ratings.length * 1.0;`
+  - C: `return (float) (sum / ratings.length);`
   - D: `return sum / (ratings.length - 1);`
 - correct-fix: B
-- explanation: `sum` and `ratings.length` are both `int`, so `17 / 4` is an integer division and gives 4. The `double` return type only turns that 4 into 4.0 afterwards. Casting `sum` before dividing makes the division work with decimals, giving 4.25. A and C convert after the division has already dropped the .25, and D divides by the wrong count.
+- explanation: `sum` and `ratings.length` are both `int`, so `17 / 4` is an integer division and gives 4. The `double` return type only turns that 4 into 4.0 afterwards. Casting `sum` before dividing makes the division work with decimals, giving 4.25. Storing the result in a `double` variable first, or casting the result to `float`, converts only after the division has already dropped the .25. Dividing by `ratings.length - 1` uses the wrong count.
 - hint: At which moment does the division throw the remainder away?
 - beyond-notes: no
 - source: coursework.html#w1d2
