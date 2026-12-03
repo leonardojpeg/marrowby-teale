@@ -96,7 +96,7 @@ Count: 6 challenges
   - C: `MT 24 VAN 120`, the field values in declaration order
   - D: Nothing: it does not compile until `Van` has a `toString()`
 - correct: B
-- explanation: Every class inherits `toString()` from `Object`. Unless a class overrides it, printing an object shows the class name, an `@` and the object's hash code in hexadecimal, and the number can differ from one run to the next. The bracketed form in A is what a record prints (lesson 3.3). To print the registration and capacity, override `toString()` and build the text yourself.
+- explanation: Every class inherits `toString()` from `Object`. Unless a class overrides it, printing an object shows the class name, an `@` and the object's hash code in hexadecimal, and the number can differ from one run to the next. The bracketed form with field names is what a record prints (lesson 3.3). To print the registration and capacity, override `toString()` and build the text yourself.
 - hint: Which class does `Van` inherit `toString()` from when it does not write its own?
 - beyond-notes: yes
 - source: standard Java
@@ -105,17 +105,17 @@ Count: 6 challenges
 - id: 2.1-04
 - type: workplace-scenario
 - difficulty: 1
-- prompt: Barty catches you by the loading bay. "Gavin's promised upstairs digital gift cards by Friday. Sent by email, no box. Copy the order class and change what you need, like everyone else does." You open the order class. Building gift cards as a proper class of their own would take until the middle of next week. You also notice that the order class writes the full number of every gift card it handles into the log file, so a copy would do the same.
+- prompt: Barty catches you by the loading bay. "Gavin's promised upstairs digital gift cards by Friday. Sent by email, no box. Copy the order class and change what you need, like everyone else does. I know, I know." You open the order class. Building gift cards as a proper class of their own would take until the middle of next week. You also notice that the order class writes the full number of every gift card it handles into the log file, so a copy would do the same.
 - options:
   - A: Copy the order class so Friday holds, but strip the card-number logging out of the copy and book time next week to replace the copy with a proper class.
     - tier: good
     - reputation: Security 0, Operations +1, Management +1
-  - B: Tell Barty and Gavin today that gift cards will be ready on Wednesday as their own small class with the number masked, and tell Sunniva what the order class logs.
+  - B: Tell Barty and Gavin today that gift cards will be ready on Wednesday, as their own small class with the number masked, and tell Sunniva what gets logged.
     - tier: best
     - reputation: Security +2, Operations +1, Management +1
-  - C: Copy the order class as it is, logging included, so that Friday holds, and raise the logging with Sunniva once the launch is safely out of the way.
+  - C: Copy the order class as it is, card-number logging included, so that Friday holds, and raise the logging with Sunniva once the launch is safely out of the way.
     - tier: poor
-    - reputation: Security -1, Operations +1, Management +1
+    - reputation: Security -2, Operations +1, Management +1
   - D: Refuse to start on gift cards until Sunniva has been through everything the order class writes to its logs, however long that takes, and tell Barty why.
     - tier: poor
     - reputation: Security +1, Operations -1, Management -1
@@ -151,8 +151,8 @@ Count: 6 challenges
   - C: `this.weightGrams = this.weightGrams;`
   - D: `int weightGrams = weightGrams;`
 - correct-fix: B
-- explanation: Inside the constructor, the parameter `weightGrams` hides the field with the same name, so line 7 copies the parameter into itself and the field keeps its default value of 0. `this.weightGrams` names the field of the object being built, which is where the value has to go. Option A copies the field into the parameter, C copies the field into itself, and D does not compile, because a parameter called `weightGrams` already exists.
-- hint: On line 7, which `weightGrams` is the field and which is the parameter? How could Java tell them apart?
+- explanation: Inside the constructor, the parameter `weightGrams` hides the field with the same name, so line 7 copies the parameter into itself and the field keeps its default value of 0. `this.weightGrams` names the field of the object being built, which is where the value has to go. `weightGrams = this.weightGrams;` copies the field into the parameter, `this.weightGrams = this.weightGrams;` copies the field into itself, and `int weightGrams = weightGrams;` does not compile, because a parameter called `weightGrams` already exists.
+- hint: Inside the constructor, which `weightGrams` is the field and which is the parameter? How could Java tell them apart?
 - beyond-notes: no
 - source: coursework.html#w2d1-cfu
 
@@ -291,7 +291,7 @@ Count: 6 challenges
   - B: Ship the banner now, since it never touches orders, and start on the public fields straight afterwards, before anyone else finds the hole.
     - tier: poor
     - reputation: Security -2, Operations 0, Management +1
-  - C: Fix the total first, a private field with a check, ask Sunniva to review it and let the banner follow, and give Gavin a firm time this afternoon.
+  - C: Fix the total first, as a private field with a check, ask Sunniva to review it, and give Gavin a firm time this afternoon for the banner.
     - tier: best
     - reputation: Security +2, Operations 0, Management +1
 - explanation: The public total is a real hole, and the fix is small: a private field and a setter that refuses a negative amount. Doing it first and letting Sunniva review it answers her worry, and a firm time for the banner is something Gavin can plan around. A full freeze is safe but costs Gavin his launch for longer than needed. Shipping the banner without asking may well be harmless, but it means going around the person who just found the problem.
@@ -372,7 +372,7 @@ Count: 6 challenges
   - C: `setPricePence(pricePence);`
   - D: `this.pricePence = setPricePence(pricePence);`
 - correct-fix: C
-- explanation: The check lives in the setter, but line 7 writes the field directly, so the constructor skips it. Calling the setter from the constructor puts every new product through the same check. Option A passes the field's current value (still 0) instead of the parameter, so every product would cost nothing; B copies the field into the parameter and leaves the price at 0; D does not compile, because the setter returns nothing. In a class that others extend, make such a setter `final` so a subclass cannot change what the constructor relies on.
+- explanation: The check lives in the setter, but line 7 writes the field directly, so the constructor skips it. Calling the setter from the constructor puts every new product through the same check. `setPricePence(this.pricePence);` passes the field's current value (still 0) instead of the parameter, so every product would cost nothing; `pricePence = this.pricePence;` copies the field into the parameter and also leaves the price at 0; `this.pricePence = setPricePence(pricePence);` does not compile, because the setter returns nothing. In a class that others extend, make such a setter `final` so a subclass cannot change what the constructor relies on.
 - hint: Which line of the class contains the check? Does the constructor ever go through it?
 - beyond-notes: no
 - source: coursework.html#w2d1-exercises
@@ -522,11 +522,11 @@ Count: 7 challenges
 - options:
   - A: Approve it, since Gavin already has and the contractor is senior, and leave a comment suggesting the refund check be put back in a later change.
     - tier: poor
-    - reputation: Security -1, Operations -1, Management +1
+    - reputation: Security -1, Operations -1, Management 0
   - B: Ask the contractor to walk you through the refund change on a call before you decide either way, and leave the review open until then.
     - tier: good
     - reputation: Security 0, Operations +1, Management 0
-  - C: Hold your approval, write down what the override skips and ask for it to call `super.refund()`; tell Gavin yourself first and warn Barty's refunds team.
+  - C: Hold your approval, write down what the override skips and ask for a call to `super.refund()`; tell Gavin first, and warn Barty's refunds team.
     - tier: best
     - reputation: Security +1, Operations +1, Management +1
   - D: Reject it, with a note in the review saying that it should never have been approved in the first place, and that Gavin missed the problem.
@@ -620,8 +620,8 @@ Count: 7 challenges
   - C: `throw new IllegalArgumentException("No value for " + this.name);`
   - D: `throw new IllegalArgumentException("No value for " + name);`
 - correct-fix: D
-- explanation: Since Java 25, statements may come before `super(...)`, so checking `valuePence` there is fine. What they may not do is use the object being built: its `Product` part has not been set up yet, so line 18 cannot call `getName()` on it. The parameter `name` already holds the same text and belongs to no object. Options A and B still call the method on the unfinished object, and C reads `this.name`, which uses the unfinished object too (and the field is private to `Product` anyway). In the classic form, the check would move below `super(name)`.
-- hint: Before `super(name)` has run, which of the values on line 18 already exist without the object?
+- explanation: Since Java 25, statements may come before `super(...)`, so checking `valuePence` there is fine. What they may not do is use the object being built: its `Product` part has not been set up yet, so line 18 cannot call `getName()` on it. The parameter `name` already holds the same text and belongs to no object. `this.getName()` and `super.getName()` still call the method on the unfinished object, and `this.name` uses the unfinished object too (and the field is private to `Product` anyway). In the classic form, the check would move below `super(name)`.
+- hint: Before `super(name)` has run, which values can the constructor use without touching the object being built?
 - beyond-notes: yes
 - source: standard Java
 
@@ -669,7 +669,7 @@ Count: 7 challenges
   Field initialiser runs
   GiftCard body, note is by email
   ```
-- explanation: The statements before `super(...)` run first; they use only the parameter, which is allowed. Then the parent's constructor runs. Only after it has finished does the child set up its own fields, so the initialiser `note = makeNote()` runs next, even though it is written above the constructor. Finally the rest of the child's constructor body runs, and by then `note` has its value.
+- explanation: The statements before `super(...)` run first; they use only the parameter, which is allowed. Then the parent's constructor runs. Only after it has finished does the child set up its own fields, so the initialiser `note = makeNote()` runs next, even though it is written above the constructor. Finally the rest of the child's constructor body runs, and by then `note` has its value. Without the statements before `super(...)`, the order is the same, minus the first line: parent constructor, field initialisers, then the rest of the body.
 - hint: The field initialiser is written first in the class, but can a child's fields be set up before its parent part exists?
 - beyond-notes: yes
 - source: standard Java
@@ -813,7 +813,7 @@ Count: 6 challenges
 - correct: D
 - explanation: The declared type of the variable decides which methods may be called, and the compiler checks that before the program ever runs. `p` is a `Product`, and `Product` has no `getEmail()`, so the call is a compile error even though the object is a gift card. To reach it, check the actual type first: `if (p instanceof GiftCard) { GiftCard g = (GiftCard) p; ... }`, or in one step with a pattern, `if (p instanceof GiftCard g) { ... }`.
 - hint: Which type does the compiler see when it reads `p.getEmail()`?
-- beyond-notes: no
+- beyond-notes: yes
 - source: coursework.html#w2d2
 
 ### 2.4-05
@@ -860,9 +860,9 @@ Count: 6 challenges
   - C: `if (!(p instanceof Lamp)) {`
   - D: `if (p instanceof DigitalProduct && p != null) {`
 - correct-fix: B
-- explanation: The e-book is a `DigitalProduct` too, so it passes the check on line 23 and then fails the cast to `GiftCard` on the next line. A cast is only safe when the `instanceof` test names the same type you cast to. Options A, C and D all still let the e-book through. The pattern form `if (p instanceof GiftCard card)` tests and casts in one step, so the two can never drift apart; with it, the separate cast line would go.
+- explanation: The e-book is a `DigitalProduct` too, so it passes the check on line 23 and then fails the cast to `GiftCard` on the next line. A cast is only safe when the `instanceof` test names the same type you cast to. Testing for `Product`, testing that the item is not a `Lamp`, or adding a `null` check all still let the e-book through. The pattern form `if (p instanceof GiftCard card)` tests and casts in one step, so the two can never drift apart; with it, the separate cast line would go.
 - hint: Is every `DigitalProduct` a `GiftCard`? Walk the e-book through the loop.
-- beyond-notes: no
+- beyond-notes: yes
 - source: coursework.html#w2d2
 
 ### 2.4-06
@@ -996,6 +996,7 @@ Count: 7 challenges
 - accepted:
   - default
   - public default
+  - default public
 - explanation: A `default` method gives an interface method a body, and every implementing class inherits it unless it overrides it. Both providers write only `charge`, and `chargeWithReceipt` works on either, calling whichever `charge` the object has. A `private` method could also have a body, but implementing classes could not call it; a `static` one would belong to the interface rather than to each provider.
 - hint: Interface methods normally have no body. Which keyword marks one that does, for implementing classes to use?
 - beyond-notes: no
@@ -1038,8 +1039,8 @@ Count: 7 challenges
     - reputation: Security +1, Operations -1, Management +1
   - C: Do it properly, behind one interface with both keys stored where Sunniva says, and tell Gavin it will be ready on the Wednesday after.
     - tier: good
-    - reputation: Security +1, Operations +1, Management -1
-  - D: Use one `Courier` interface and Sunniva's key store, and tell Gavin today what Monday can hold: labels on Monday, live tracking the week after.
+    - reputation: Security +1, Operations +1, Management 0
+  - D: Use one `Courier` interface and Sunniva's key store, and tell Gavin today what Monday can hold: labels Monday, live tracking a week later.
     - tier: best
     - reputation: Security +1, Operations +1, Management +1
 - explanation: One interface gives Barty his wish: the warehouse code talks to "a courier" and never needs to know which one. Access keys belong in a store Sunniva controls, not in code or a shared settings file. Splitting the work lets Gavin keep a smaller Monday promise instead of breaking a big one, and telling him today means he can tell the courier himself. A copied class meets the date but doubles the code Barty has to look after.
@@ -1057,7 +1058,7 @@ Count: 7 challenges
   - C: `interface Courier { private String prefix() { return "C-"; } }`
   - D: `enum Courier { VAN; public Courier() { } }`
 - correct: C
-- explanation: Interface methods are either public or private; `protected` is not allowed, which rules out A. A private interface method is a helper for the interface's own default methods, so it must have a body: no implementing class can see it to supply one, which rules out B. An enum's constructor is implicitly private, because only the constants may call it, and marking it `public` does not compile, which rules out D. C is a private helper with a body, legal since Java 9.
+- explanation: Interface methods are either public or private, so the `protected` method does not compile. A private interface method is a helper for the interface's own default methods, so it must have a body: no implementing class can see it to supply one, which is why the `private abstract` method does not compile. An enum's constructor is implicitly private, because only the constants may call it, so the enum with a `public` constructor does not compile. The private helper with a body is legal since Java 9.
 - hint: For each one, ask who could ever see or call the method or constructor.
 - beyond-notes: no
 - source: coursework.html#w3d1-cfu
@@ -1279,7 +1280,7 @@ Count: 8 challenges
   - 4, 7, 9, 6, 2, 8, 5, 1, 10, 3, 11
 - explanation: Catch blocks are checked from the top, so the more specific `NumberFormatException` must come before its parent `IllegalArgumentException`. The other way round, the second block could never be reached and the compiler rejects it. The parse has to sit inside `try` so its exception is caught, and the quantity check has to come before the success `return`, or it would be unreachable.
 - hint: If the parent type's catch came first, what would be left for the child type's catch to do?
-- beyond-notes: no
+- beyond-notes: yes
 - source: coursework.html#w3d2
 
 ### 2.6-05
@@ -1288,19 +1289,19 @@ Count: 8 challenges
 - difficulty: 1
 - prompt: Forty customers were charged twice last week. A payment call timed out, the code caught the error without a word and tried again, and the first charge had in fact gone through. Barty's team has the list of orders. Gavin wants "a name" for Monday's post-mortem. You wrote part of the code involved, though not the empty `catch` itself.
 - options:
-  - A: Give Gavin the name of the colleague who wrote the empty `catch`, since that is the line that failed, and leave the rest to the post-mortem.
+  - A: Give Gavin the name of the colleague who wrote the empty `catch`, since that is the line that actually failed, and leave the rest to the post-mortem.
     - tier: poor
     - reputation: Security -1, Operations -1, Management +1
-  - B: Tell Gavin now which part you wrote, suggest the post-mortem asks how a silent `catch` passed review, and help Barty's team refund the forty today.
+  - B: Tell Gavin now which part you wrote, suggest the post-mortem asks how a silent `catch` passed review, and help Barty's team refund the forty.
     - tier: best
     - reputation: Security +1, Operations +2, Management +1
   - C: Say nothing about names for now: fix the code, work through the refunds with Barty's team, and leave the question of blame for Monday.
     - tier: good
     - reputation: Security -1, Operations +1, Management -1
-  - D: Own up straight away and offer to take all of the blame on your own, so that the meeting can move on quickly to the fix.
+  - D: Own up straight away and offer to take all of the blame on your own, so that Monday's meeting can move on quickly to talking about the fix.
     - tier: good
     - reputation: Security +1, Operations 0, Management 0
-- explanation: The double charges came from a `catch` that hid a failure, and a name will not stop the next one; asking how it got through review might. Saying early which part you wrote is what Sunniva and Gavin both value, and the forty refunds are the work that matters to customers and to Barty's team. Taking all the blame is honest but teaches nobody anything; fixing quietly helps customers but leaves Gavin without the story he has to tell; naming a colleague gives him what he asked for and makes the next silent `catch` more likely to be hidden.
+- explanation: The double charges came from a `catch` that hid a failure, and a name will not stop the next one; asking how it got through review might. Saying early which part you wrote is what Sunniva and Gavin both value, and the forty refunds are the work that matters to customers and to Barty's team. Taking all the blame owns more than your part and teaches nobody anything; fixing quietly helps customers but leaves Gavin without the story he has to tell; naming a colleague gives him what he asked for and makes the next silent `catch` more likely to be hidden.
 - beyond-notes: no
 - source: standard Java
 
@@ -1326,9 +1327,9 @@ Count: 8 challenges
   - C: `total += (int) (price * 10) * 10;`
   - D: `total += (int) Math.round(price * 100);`
 - correct-fix: D
-- explanation: A `double` stores binary fractions, so neither 19.99 nor 0.29 is held exactly: `19.99 * 100` comes out as 1998.9999999999998 and `0.29 * 100` as 28.999999999999996. The `(int)` cast drops the decimals instead of rounding, which loses a penny on each item. `Math.round` rounds to the nearest whole number first. Option B is the same calculation, and A and C throw the pence away. The lasting fix is to keep money in `BigDecimal`, made from text, or in whole pence from the start.
+- explanation: A `double` stores binary fractions, so neither 19.99 nor 0.29 is held exactly: `19.99 * 100` comes out as 1998.9999999999998 and `0.29 * 100` as 28.999999999999996. The `(int)` cast drops the decimals instead of rounding, which loses a penny on each item. `Math.round` rounds to the nearest whole number first. Multiplying by `100.0` is the same calculation, and casting the price before multiplying, or multiplying by 10 first, throws pence away. The lasting fix is to keep money in `BigDecimal`, made from text, or in whole pence from the start.
 - hint: Work out `0.29 * 100` the way a `double` does, then apply the cast.
-- beyond-notes: no
+- beyond-notes: yes
 - source: coursework.html#w3d2
 
 ### 2.6-07
@@ -1351,8 +1352,8 @@ Count: 8 challenges
   - C: `BigDecimal delivery = new BigDecimal("4.99");`
   - D: `BigDecimal delivery = new BigDecimal(499 / 100);`
 - correct-fix: C
-- explanation: `new BigDecimal(4.99)` starts from the `double` 4.99, which is already a binary approximation, and copies that approximation exactly, all 49 decimal places of it. Built from the text "4.99", the value is exact. Option A throws an `ArithmeticException`, because cutting the long value to two places needs a rounding mode; B starts from an even rougher `float`; D divides two `int` values first and gets 4. `BigDecimal.valueOf(4.99)` would also work, but making money from text is the safer habit.
-- hint: The lamp's price on line 2 is built differently from the delivery charge on line 3. What does the delivery charge start from?
+- explanation: `new BigDecimal(4.99)` starts from the `double` 4.99, which is already a binary approximation, and copies that approximation exactly, all 49 decimal places of it. Built from the text "4.99", the value is exact. Adding `.setScale(2)` throws an `ArithmeticException`, because cutting the long value to two places needs a rounding mode; the `(float)` version starts from an even rougher value; `499 / 100` divides two `int` values first and gets 4. `BigDecimal.valueOf(4.99)` would also work, but making money from text is the safer habit.
+- hint: When you pass a `double` to `new BigDecimal(...)`, what value does it actually receive?
 - beyond-notes: no
 - source: coursework.html#w3d2
 
@@ -1398,7 +1399,7 @@ Count: 8 challenges
   ```
 - explanation: 8.33 × 3 is exactly 24.99, and 15% of it is 3.7485; cutting that to two places with `HALF_UP` gives 3.75. `equals` compares the number of decimal places as well as the value, so 2.0 and 2.00 are not equal, while `compareTo` returns 0 because the amounts are the same. One divided by three never ends, so `divide` without a scale throws `ArithmeticException`, which the multi-catch handles; with a scale and a rounding mode it gives 0.33. `negate()` turns the total into a refund amount.
 - hint: Which of the two comparisons cares about how many decimal places each number was written with?
-- beyond-notes: no
+- beyond-notes: yes
 - source: coursework.html#w3d2-cfu
 
 ## Performance Review 2.PR
@@ -1522,7 +1523,7 @@ Count: 8 challenges
 - id: 2.PR-04
 - type: workplace-scenario
 - difficulty: 1
-- prompt: It is 4 p.m. on a Friday at Marrowby & Teale. The switch-over to TallyBird, the company's new payment provider, is ready. "Upstairs", the leadership team, has just rung Gavin, the VP of Digital Commerce, asking for it to go live before the weekend. Earlier in the week Gavin agreed that a Friday go-live was a bad idea, and now he is wobbling. Barty, who runs the Depot, wants to wait until next Thursday evening, when his whole team is in. Sunniva, who heads security, still has one check to finish on how TallyBird's access keys are stored. Gavin asks what you would recommend before he decides.
+- prompt: It is 4 p.m. on a Friday at Marrowby & Teale. The switch-over to TallyBird, the company's new payment provider, is ready. "Upstairs", the leadership team, has just rung Gavin, the VP of Digital Commerce, asking for it to go live before the weekend. Gavin had agreed earlier that a Friday go-live was a bad idea, and now he is wobbling. Barty, who runs the Depot, wants to wait until next Thursday evening, when his whole team is in. Sunniva, who heads security, still has one check to finish on how TallyBird's access keys are stored. Gavin asks what you would recommend before he decides.
 - options:
   - A: Recommend waiting until Thursday, and leave it to Gavin to explain to upstairs why the go-live has moved, since it is his call to make.
     - tier: good
@@ -1533,7 +1534,7 @@ Count: 8 challenges
   - C: Recommend giving upstairs what it asked for and going live tonight; anything that breaks over the weekend can be fixed first thing on Monday.
     - tier: poor
     - reputation: Security -1, Operations -2, Management +1
-  - D: Recommend Thursday evening, with Barty's team in and Sunniva's check done, and offer Gavin a short note for upstairs on what is ready and why Thursday is safer.
+  - D: Recommend next Thursday, with Barty's team in and Sunniva's check done, and offer Gavin a short note for upstairs on why Thursday is safer.
     - tier: best
     - reputation: Security +1, Operations +2, Management +1
 - explanation: This is advice, and Gavin makes the call. A new payment provider going live with half the team away and a security check unfinished puts the weekend's payments at risk, which is the case for Thursday. Giving Gavin the words for upstairs helps him hold the line he agreed to earlier. A Friday launch with a way back and someone on call reduces the risk without removing it, and leaving Gavin to explain the delay alone makes the right call harder for him to make.
@@ -1631,7 +1632,7 @@ Count: 8 challenges
   - C: `if (remaining.compareTo(BigDecimal.ZERO) == 0) {`
   - D: `if (remaining.toString().equals("0")) {`
 - correct-fix: C
-- explanation: `25.00 - 25.00` is `0.00`, with two decimal places, while `BigDecimal.ZERO` is `0` with none, and `BigDecimal.equals` treats those as different. `compareTo` looks only at the amount, so it returns 0 for any zero. Option A compares references, B and D repeat the decimal-places problem in another form.
+- explanation: `25.00 - 25.00` is `0.00`, with two decimal places, while `BigDecimal.ZERO` is `0` with none, and `BigDecimal.equals` treats those as different. `compareTo` looks only at the amount, so it returns 0 for any zero. `==` compares references, not amounts, and comparing with `new BigDecimal("0")` or with the text "0" repeats the decimal-places problem in another form.
 - hint: Print `remaining` and `BigDecimal.ZERO` side by side. Do they look the same?
 - beyond-notes: no
 - source: coursework.html#w3d2-exercises
@@ -1752,5 +1753,6 @@ None of these blocked a challenge; all counts and mixes follow `docs/syllabus.md
 
 - **Lesson 2.1, `toString()`.** The concept summary teaches overriding `toString()`, but the course notes never override it or show the default `ClassName@hash` form, and the lesson has no "Beyond the notes" line. Challenges 2.1-03, 2.1-06 and 2.PR-03 depend on it and are flagged `beyond-notes: yes`.
 - **Lesson 2.3, static hiding.** The notes say static members cannot be overridden; that a hidden static method is chosen by the declared type of the call is not in them and not flagged in the lesson. 2.3-05 is flagged `beyond-notes: yes`.
-- **Lesson 2.4, the `instanceof` pattern.** The notes use `instanceof` with a cast only; the pattern form is shown alongside under D183 but not flagged. 2.4-06 is flagged `beyond-notes: yes`.
+- **Lesson 2.4, the `instanceof` pattern.** The notes use `instanceof` with a cast only; the pattern form is shown alongside under D183 but not flagged. 2.4-06 uses it in code, and the explanations of 2.4-04 and 2.4-05 teach it; all three are flagged `beyond-notes: yes`.
 - **Lesson 2.5, `values()`.** The notes never call an enum's `values()`, and the lesson has no "Beyond the notes" line. 2.5-07 and 2.PR-08 are flagged `beyond-notes: yes`.
+- **Lesson 2.6, `Math.round` and `NumberFormatException`.** Neither appears in the course notes (nor does `BigDecimal.ONE`), and the lesson has no "Beyond the notes" line. 2.6-06 (`Math.round` as the fix), 2.6-04 and 2.6-08 (`NumberFormatException`, and `BigDecimal.ONE` in 2.6-08) are flagged `beyond-notes: yes`.
