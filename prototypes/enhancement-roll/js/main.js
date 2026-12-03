@@ -20,8 +20,10 @@
     $('motion-state').textContent = `System setting: ${mq.matches ? 'reduce motion' : 'no preference'}. ` +
       `The next roll plays ${window.RollPrefs.reducedMotion() ? 'the gentler, reduced-motion version' : 'with full motion'}.`;
   }
-  $('motion').addEventListener('change', (e) => { motionPref = e.target.value; store.set(MOTION_KEY, motionPref); showMotion(); });
-  if (mq.addEventListener) mq.addEventListener('change', showMotion);
+  // The stakes readout states the build-up length, which depends on the motion setting.
+  function onMotionChange() { showMotion(); refreshReadout(); }
+  $('motion').addEventListener('change', (e) => { motionPref = e.target.value; store.set(MOTION_KEY, motionPref); onMotionChange(); });
+  if (mq.addEventListener) mq.addEventListener('change', onMotionChange);
   showMotion();
 
   // ------------------------------------------------------------ game
@@ -82,7 +84,8 @@
       $('btn-restore').disabled = !st.destroyed;
     }
     const t = window.RollTuning.values, s = window.RollTuning.stakes(st.target);
-    const ms = window.RollTuning.blend(t.buildupMsAtPlus1, t.buildupMsAtPlus15, s);
+    let ms = window.RollTuning.blend(t.buildupMsAtPlus1, t.buildupMsAtPlus15, s);
+    if (window.RollPrefs.reducedMotion()) ms *= t.reducedBuildupScale;
     $('stakes').textContent = `At +${st.target}: stakes ${s.toFixed(2)} of 1, build-up ${(ms / 1000).toFixed(1)} s, ` +
       `reveal size ${window.RollTuning.blend(1, t.revealScaleMax, s).toFixed(2)}x. Shown chance ${st.chance.toFixed(1)}%.`;
   }
