@@ -519,7 +519,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 #### Acceptance Criteria
 
-1. THE system SHALL play sound effects for correct and wrong answers, level-ups, and enhancement build-up, success, failure and destruction, with a mute toggle that is remembered. There SHALL be no music (D109).
+1. THE system SHALL play sound effects for correct and wrong answers, level-ups, and enhancement build-up, success, failure and destruction, with a mute toggle that is remembered. There SHALL be no background or looping music (D109); short jingles under 3 seconds MAY play on a level-up, a new title band and enhancement successes at +10 and above, and the mute toggle SHALL silence them too (D208).
 2. THE site SHALL follow the device's light or dark setting (D125).
 3. THE HTML pages SHALL meet WCAG 2.1 AA; the campus scene SHALL have its HTML list fallback (D126).
 
