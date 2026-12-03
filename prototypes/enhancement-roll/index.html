@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Everything is served from this folder; the browser refuses any other origin. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Destiny: enhancement roll prototype</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="page-dark" aria-hidden="true"></div>
+
+  <header class="top">
+    <div>
+      <h1>Enhancement roll prototype</h1>
+      <p class="sub">Destiny alchemy box (Req 28, D201). Pick a target or a preset, press <strong>Fuse</strong>, judge the feel.</p>
+    </div>
+    <button id="mute" type="button" aria-pressed="false">
+      <img id="mute-icon" src="assets/ui/audioOn.png" alt="" width="25" height="25">
+      <span id="mute-label">Sound on</span>
+    </button>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="Alchemy box">
+      <div id="game"></div>
+      <p id="result" role="status" aria-live="polite"></p>
+      <p class="keys">Keys: <kbd>F</kbd> Fuse, <kbd>Q</kbd> quick roll, <kbd>Esc</kbd> skip the animation.</p>
+    </section>
+
+    <aside class="panel" aria-label="Prototype controls">
+      <fieldset id="roll-controls">
+        <legend>Roll</legend>
+        <label class="row">Target level
+          <select id="target"></select>
+        </label>
+        <div class="row radios" role="radiogroup" aria-label="Outcome">
+          <span>Outcome</span>
+          <label><input type="radio" name="mode" value="random" checked> Random by the shown chance</label>
+          <label><input type="radio" name="mode" value="success"> Force success</label>
+          <label><input type="radio" name="mode" value="fail"> Force failure</label>
+        </div>
+        <p class="hint">A failure follows the rules: +1 to +3 keep the level, +4 to +9 reset to +0, +10 to +15 destroy the item. With a Rubber Duck in its slot (+4 and up), the duck takes the hit instead.</p>
+        <label class="row check"><input type="checkbox" id="lucky"> Lucky Commit in its slot</label>
+        <label class="row check"><input type="checkbox" id="duck"> Rubber Duck in its slot</label>
+        <label class="row">Failstacks
+          <input type="number" id="failstacks" min="0" max="50" value="0">
+        </label>
+        <label class="row">Item art
+          <select id="item-art">
+            <option value="item_keyboard">Mechanical keyboard (drawn in Kenney style)</option>
+            <option value="item_kenney_keyboard">Kenney Furniture Kit keyboard (41 px, upscaled)</option>
+            <option value="item_kenney_mug">Kenney Food Kit mug (64 px, upscaled)</option>
+          </select>
+        </label>
+        <div class="buttons">
+          <button type="button" id="btn-fuse" class="primary">Fuse</button>
+          <button type="button" id="btn-quick">Quick roll (+1 to +3)</button>
+          <button type="button" id="btn-restore">Restore item</button>
+        </div>
+        <p id="stakes" class="hint"></p>
+      </fieldset>
+
+      <button type="button" id="btn-skip" disabled>Skip animation</button>
+
+      <fieldset id="presets">
+        <legend>Presets (set up and fuse at once)</legend>
+        <div class="buttons grid"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Motion</legend>
+        <label class="row">Animation style
+          <select id="motion">
+            <option value="system">Follow the system setting</option>
+            <option value="full">Full motion</option>
+            <option value="reduced">Reduced motion</option>
+          </select>
+        </label>
+        <p id="motion-state" class="hint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Tuning (applies to the next roll, remembered)</legend>
+        <div id="tuning"></div>
+        <div class="buttons">
+          <button type="button" id="btn-copy">Copy tuning as JSON</button>
+          <button type="button" id="btn-reset">Reset tuning to defaults</button>
+        </div>
+        <textarea id="tuning-json" rows="6" readonly hidden aria-label="Tuning as JSON"></textarea>
+      </fieldset>
+    </aside>
+  </main>
+
+  <script src="vendor/phaser/phaser.min.js"></script>
+  <script src="js/tuning.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
