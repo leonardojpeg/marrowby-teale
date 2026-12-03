@@ -14,27 +14,23 @@ Count: 6 challenges
 - id: 3.1-01
 - type: fill-in-blank
 - difficulty: 1
-- prompt: The warehouse adds codes to its broken-products list every week, so a `String[]`, whose size is fixed when it is created, would soon run out of room. Fill in the class, imported at the top, that creates a list able to grow.
+- prompt: The Depot's records class keeps two things: the names of its seven aisles, a number that has not changed in years, and the codes of broken products, which the crew add whenever they find one, with no telling how many there will be. `java.util` is imported. Fill in the type of the `brokenCodes` field.
 - code:
   ```java
-  import java.util.List;
-  import java.util.ArrayList;
-
-  public class BrokenProducts {
-      public static void main(String[] args) {
-          List<String> brokenCodes = new ___<>();
-          brokenCodes.add("LAMP-07");
-          brokenCodes.add("HOSE-15");
-          brokenCodes.add("RAKE-02");
-          System.out.println(brokenCodes.size() + " broken products");
-      }
+  class DepotRecords {
+      String[] aisles = new String[7];
+      ___ brokenCodes;
   }
   ```
 - accepted:
-  - ArrayList
-  - java.util.ArrayList
-- explanation: `List` is an interface: it says what a list can do, but it has no code of its own, so `new List<>()` does not compile. `ArrayList` is a class that implements `List` and grows each time an element is added. The variable is declared by the interface and the object is created from the class, and the empty `<>` lets Java take `String` from the left-hand side. An array would need its final size before the first code is added.
-- hint: One of the two imports is an interface and one is a class. Only one of them can follow `new`.
+  - List<String>
+  - ArrayList<String>
+  - LinkedList<String>
+  - java.util.List<String>
+  - java.util.ArrayList<String>
+  - java.util.LinkedList<String>
+- explanation: An array suits data whose size is known and fixed when the array is created, like seven aisles. A list suits data that grows, or whose size nobody knows yet, because `add` makes room for each new element. An array of broken codes would need a size chosen in advance, and a new array whenever the crew outgrew it. Declaring the field by the interface, `List<String>`, is the usual choice, so the class behind it can change without touching the code that uses it. When the field is filled, it takes `new ArrayList<>()`. Writing `new List<>()` fails to compile, because an interface has no code of its own to run.
+- hint: Which of the two has a size you already know today?
 - beyond-notes: no
 - source: coursework.html#w2d1, precourse.html#lesson-10
 
@@ -82,7 +78,7 @@ Count: 6 challenges
   - D: Photograph the sheet, save the photo to the shared drive where everyone can find it, and tell Gavin that the list is now in the system.
     - tier: poor
     - reputation: Security 0, Operations -1, Management -1
-- explanation: The stock count already lives in four lists that disagree, and two of them have no owner. A list only stays right if someone is responsible for keeping it right. Option A gives Gavin his "today" and gives the list an owner in the team that actually finds the broken products. Option B also meets the deadline, but the paper copy keeps changing, so by Friday there are two lists again, and the person keeping it is you rather than the crew. Option C keeps one accurate list, at the cost of Gavin's deadline; he hears it straight, so he is not misled. Option D adds a fifth copy that nobody can search, and Gavin finds out later that "in the system" meant a photo.
+- explanation: The stock count already lives in four lists that disagree, and two of them have no owner. A list only stays right if someone is responsible for keeping it right. Option A gives Gavin his "today" and gives the list an owner in the team that actually finds the broken products. Option B also meets the deadline, but the paper copy keeps changing, so by Friday there are two lists again, and the person keeping it is you rather than the crew. Option C keeps one accurate list, at the cost of Gavin's deadline; he hears it straight, so he is not misled. Option D adds another copy that nobody can search, and Gavin finds out later that "in the system" meant a photo.
 - beyond-notes: no
 - source: standard Java
 
@@ -259,20 +255,20 @@ Count: 7 challenges
 - id: 3.2-05
 - type: order-lines
 - difficulty: 2
-- prompt: Put the lines in order to make a method that prints the code of every product with zero units in stock, one per line. Indentation has been removed.
+- prompt: Put the lines in order to make a method that prints the code and the units of every product with fewer than 5 units in stock, one product per line. Indentation has been removed.
 - code:
   ```java
-  System.out.println(entry.getKey());
+  System.out.println(entry.getKey() + " " + entry.getValue());
   }
-  static void printOutOfStock(Map<String, Integer> stock) {
-  if (entry.getValue() == 0) {
+  static void printLowStock(Map<String, Integer> stock) {
+  if (entry.getValue() < 5) {
   }
   for (Map.Entry<String, Integer> entry : stock.entrySet()) {
   }
   ```
 - accepted-orders:
   - 3, 6, 4, 1, 2, 5, 7
-- explanation: The method header comes first, then a loop over `entrySet()`, which hands over each key and its value together as a `Map.Entry`. Inside the loop, `getValue()` gives the units, and only when they are 0 does `getKey()` get printed. The three closing braces end the `if`, the loop and the method. Looping over `keySet()` and calling `get` for each key would also work, but it does a second lookup for every product.
+- explanation: The method header comes first, then a loop over `entrySet()`, which hands over each key and its value together as a `Map.Entry`. Inside the loop, `getValue()` gives the units, and only when they are below 5 does the line print, with `getKey()` for the code beside the units. The three closing braces end the `if`, the loop and the method. Looping over `keySet()` and calling `get` for each key would also work, but it does a second lookup for every product.
 - hint: `entry` must exist before anything can call a method on it.
 - beyond-notes: no
 - source: coursework.html#w3-async-hashmaps, coursework.html#w3-async-cfu
@@ -369,7 +365,8 @@ Count: 7 challenges
 - accepted:
   - Price
   - public Price
-- explanation: A compact constructor is written as the record's name followed straight by a block, with no brackets and no parameters: it receives the record's components automatically and assigns them to the fields after its body has run. Throwing in the body stops a negative `Price` from ever existing. `signum()` returns -1, 0 or 1 for a negative, zero or positive `BigDecimal`. Adding `public` is allowed too, because the constructor may be more visible than the record, never less.
+  - protected Price
+- explanation: A compact constructor is written as the record's name followed straight by a block, with no brackets and no parameters: it receives the record's components automatically and assigns them to the fields after its body has run. Throwing in the body stops a negative `Price` from ever existing. `signum()` returns -1, 0 or 1 for a negative, zero or positive `BigDecimal`. Adding `public` or `protected` is allowed too, because the constructor may be more visible than the record, never less, so only `private` is ruled out here.
 - hint: An ordinary constructor is the class name followed by a parameter list. A compact one drops part of that.
 - beyond-notes: no
 - source: coursework.html#w9-async-records-advanced, coursework.html#w9-async-records-exercises
@@ -415,7 +412,7 @@ Count: 7 challenges
 - difficulty: 1
 - prompt: This morning Marketing found hundreds of customers with more than one account and wants a job to merge them all automatically tonight, before the next newsletter goes out. Sunniva wants to read the list of accounts to be merged before anything runs. Meanwhile a customer has emailed asking what personal data Marrowby & Teale holds about her, and her name turns up on more than one account. What do you tell Marketing and Sunniva?
 - options:
-  - A: Hold the merge, build the list of likely duplicates for Sunniva to review, give Marketing a date once she signs off, and pass the customer's request to Sunniva to answer across every account.
+  - A: Hold the merge, build the list of likely duplicates for Sunniva, agree a review date with her and give Marketing that date, and pass the customer's request to Sunniva to answer across every account.
     - tier: best
     - reputation: Security +1, Operations 0, Management +1
   - B: Hold the merge until Sunniva has reviewed the list, and reply to the customer yourself tonight with everything held on the account she emailed from, so that she is not left waiting for an answer.
@@ -423,11 +420,11 @@ Count: 7 challenges
     - reputation: Security -1, Operations 0, Management 0
   - C: Run the merge tonight only for accounts whose email addresses match exactly, character for character, and leave every less certain match on a list for Sunniva to review later in the week.
     - tier: good
-    - reputation: Security -1, Operations 0, Management +1
+    - reputation: Security -2, Operations 0, Management +1
   - D: Let Marketing's job merge everything tonight as planned; Sunniva can check the results first thing in the morning, and the customer will then have one tidy account to ask about.
     - tier: poor
     - reputation: Security -2, Operations 0, Management 0
-- explanation: Merging accounts cannot easily be undone, and deciding that two accounts are the same person is the exact question this lesson is about: a rule that is too loose merges strangers, and one that is too strict misses real duplicates. Option A gives Sunniva her review, gives Marketing a clear date instead of a vague "later", and gets the customer a complete answer. Option B is kind to the customer, but answering a data request from one account, outside Security's process, gives her an incomplete answer. Option C is a fair compromise for Marketing, but it still runs a merge Sunniva has not read. Option D trades a newsletter deadline for a change nobody has checked, on data a customer has just asked about.
+- explanation: Merging accounts cannot easily be undone, and deciding that two accounts are the same person is the exact question this lesson is about: a rule that is too loose merges strangers, and one that is too strict misses real duplicates. Option A gives Sunniva her review, gives Marketing a clear date instead of a vague "later", and gets the customer a complete answer. Option B is kind to the customer, but answering a data request from one account, outside Security's process, gives her an incomplete answer. Option C is a fair compromise for Marketing and keeps the merge to the most certain matches, but it still runs a merge that cannot be undone, which Sunniva asked to read first, and it leaves the customer's request unanswered, so Security takes it almost as badly as D. Option D trades a newsletter deadline for a change nobody has checked, on data a customer has just asked about.
 - beyond-notes: no
 - source: standard Java
 
@@ -616,23 +613,30 @@ Count: 7 challenges
 - id: 3.4-05
 - type: fill-in-blank
 - difficulty: 2
-- prompt: `Product` is the record `record Product(String name, int stock)`. The warehouse screen shows the lowest stock first, and products with the same stock in A–Z order of name. Fill in the method that adds the second sort key.
+- prompt: `Product` is the record `record Product(String name, int stock)`, and `products` is an `ArrayList<Product>`. Marketing's gift-guide email should list only products a customer can buy today. Complete the lambda so that `removeIf` drops every product with no stock. Its body is already written.
 - code:
   ```java
-  products.sort(Comparator.comparingInt(Product::stock).___(Product::name));
+  products.removeIf(___ p.stock() == 0);
   ```
 - accepted:
-  - thenComparing
-- explanation: `Comparator.comparingInt(Product::stock)` orders by stock, lowest first. `thenComparing` adds a tie-breaker that is only used when two products have the same stock; here it compares the names, which as strings sort alphabetically. Without it, products with equal stock keep whatever order they happened to be in, because `List.sort` does not reorder elements that compare as equal.
-- hint: The method name says what happens next, when the first comparison is a tie.
+  - p ->
+  - p->
+  - (p) ->
+  - (p)->
+  - (Product p) ->
+  - (Product p)->
+  - (var p) ->
+  - (var p)->
+- explanation: A lambda is a parameter list, an arrow, then a body. `removeIf` expects a `Predicate<Product>`, a function that takes one product and returns a `boolean`, and it removes every product for which the body returns `true`. Java works out the parameter's type from the list, so a single parameter can be written bare, without a type or brackets. Once the type is written out, the brackets are required: `Product p -> ...` does not compile.
+- hint: The body already uses the name `p`, so the lambda has to declare it. What separates a lambda's parameters from its body?
 - beyond-notes: yes
-- source: coursework.html#w9-async-records-advanced
+- source: coursework.html#w5d1-advanced
 
 ### 3.4-06
 - id: 3.4-06
 - type: predict-output
 - difficulty: 3
-- prompt: The warehouse screen drops products that are out of stock and shows the best-stocked first. What does this program print?
+- prompt: Marketing's homepage banner promotes the products the shop has most of: it leaves out anything that has run out and shows the best-stocked first. What does this program print?
 - code:
   ```java
   record Item(String name, int stock) { }
@@ -756,14 +760,14 @@ Count: 7 challenges
     - reputation: Security +1, Operations 0, Management +1
   - B: Keep the feed as it is, but cut each name down to initials and each postcode to its first half, and put it on the lobby screen today, as Gavin asked.
     - tier: good
-    - reputation: Security 0, Operations 0, Management +1
+    - reputation: Security -1, Operations 0, Management +1
   - C: Keep the lobby screen switched off until Sunniva has reviewed the whole feed line by line, and tell Gavin it may not be ready in time for the All-Hands.
     - tier: good
     - reputation: Security +1, Operations 0, Management -1
   - D: Put the feed up as built; the lobby is mostly staff anyway, and watching real orders come in from real customers is the whole point of having the screen.
     - tier: poor
     - reputation: Security -2, Operations 0, Management 0
-- explanation: What Gavin wants on the screen is the sense that orders are flowing, and that does not need anyone's name. A stream that groups orders by hour or region and counts them gives him a livelier dashboard and shows no personal data, and showing it to both of them first means no surprises on the day. Option B keeps the deadline, but initials plus part of a postcode can still point to a real person. Option C protects customers, but Gavin is left with a blank screen and a problem rather than a choice. Option D puts customers' details in front of anyone who walks in.
+- explanation: What Gavin wants on the screen is the sense that orders are flowing, and that does not need anyone's name. A stream that groups orders by hour or region and counts them gives him a livelier dashboard and shows no personal data, and showing it to both of them first means no surprises on the day. Option B keeps the deadline, but initials plus part of a postcode can still point to a real person, and Sunniva, who raised the problem, never gets to check the fix. Option C protects customers, but Gavin is left with a blank screen and a problem rather than a choice. Option D puts customers' details in front of anyone who walks in.
 - beyond-notes: no
 - source: standard Java
 
@@ -915,7 +919,7 @@ Count: 8 challenges
 - id: 3.PR-04
 - type: workplace-scenario
 - difficulty: 1
-- prompt: It is 11 p.m. on stocktake night at Marrowby & Teale. Every aisle in the warehouse has been counted except one, and that one is a few units short of what the stock system says. In the morning the stock dashboard goes up in front of the whole company, and Gavin, the vice president who promised a clean count, will be presenting it. The warehouse crew ask you what they should tell Barty, who runs the Depot and signs off the count. What do you advise?
+- prompt: It is 11 p.m. on stocktake night at Marrowby & Teale. Every aisle in the warehouse has been counted, and all but one match the stock system; that one is a few units short. In the morning the stock dashboard goes up in front of the whole company, and Gavin, the vice president who promised a clean count, will be presenting it. The warehouse crew ask you what they should tell Barty, who runs the Depot and signs off the count. What do you advise?
 - options:
   - A: Recount that aisle now with two people, and if it is still short, put the real number on the dashboard with a note that it was counted twice.
     - tier: best
@@ -1034,3 +1038,7 @@ Count: 8 challenges
 - hint: What should `toMap` do when it meets a code it already has?
 - beyond-notes: yes
 - source: coursework.html#w9-async-records-advanced, coursework.html#w9-async-records-exercises
+
+## Problems found
+
+- Syllabus lesson 3.1 has no "Beyond the notes" line, but its fourth objective (`ConcurrentModificationException` when removing inside an enhanced `for`) is not in the course notes. 3.1-04 is flagged `beyond-notes: yes`. The author may want to add the flag to the syllabus.
