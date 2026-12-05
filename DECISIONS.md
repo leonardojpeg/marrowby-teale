@@ -369,8 +369,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D221 | (D207 pilot judged) **The pilot passes, in its alternative form: Ruth with her reading glasses low on her nose** ("a level look over the glasses"), not pushed up on her head. The author: "it's clear she's a woman in her late fifties". The Modular Characters approach is confirmed for all 12 portraits; the committed pilot and Ruth's recipe switch to the glasses-low version. |
 
+| D222 | (Design Q10) **"Employee of the Week" goes to the top 3 of the Weekly XP board as published**, so opted-out players cannot win it; a repeat winner keeps one badge with a count ("×3"). |
+
 ## Open
 
-Design §27 questions Q1, Q6–Q13, Q15–Q18, Q20, Q21, Q24–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q6–Q9, Q11–Q13, Q15–Q18, Q20, Q21, Q24–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
