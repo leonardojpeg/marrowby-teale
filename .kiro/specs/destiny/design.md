@@ -1624,8 +1624,10 @@ Page data never sits in inline scripts (the CSP forbids them). Server-rendered v
 Each plot in the manifest has this shape (grid cells as `[i, j]`; the stage textures and the `complete` flag are described below):
 
 ```
-{ "building": "annex", "nodes": [[i, j], …], "performanceReviewNode": [i, j], "testOutSign": [i, j], "stages": […], "complete": false }
+{ "building": "annex", "nodes": [[i, j], …], "performanceReviewNode": [i, j], "testOutSign": [i, j], "stages": […], "restored": false, "locked": false, "complete": false }
 ```
+
+`stages` lists the n of each `stage-<n>.png` that exists, ascending (e.g. `[0, 1, 2]`); `"restored": true` and `"locked": true` record that `restored.png` and `locked.png` exist. The manifest's walkable graph is `"waypoints": { "vertices": [[i, j], …], "edges": [[a, b], …] }`, where `a` and `b` are indexes into `vertices` and edges are undirected; the Review node is `"reviewNode": [i, j]`.
 
 `nodes` is an ordered list of lesson-node positions for the chapter's regular lessons and may hold spare positions beyond the seeded lesson count. Every coming-soon plot has the same fields, with at least 6 `nodes`, so a chapter an admin later publishes on that building (§19.2) has nodes to stand on. The positions come from `art/scenes/campus.json`, and each one is a vertex of the waypoint graph, so the player's character can walk to it.
 
