@@ -355,8 +355,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 |---|---|
 | D214 | (Design Q35, agent-applied under D212) The three public concept texts that referred to the course (lessons 2.3, 2.5, 3.1 in `docs/syllabus.md`) are reworded to stand alone, using the design's proposed wording. No allowlist. |
 
+| D215 | (Design Q2) **Asking the AI mentor about the current challenge before the first answer forfeits that challenge's first-try bonus**, like the written hint; the mentor panel says so before the player asks. |
+
 ## Open
 
-Design §27 questions Q1–Q13, Q15–Q18, Q20–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q3–Q13, Q15–Q18, Q20–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
