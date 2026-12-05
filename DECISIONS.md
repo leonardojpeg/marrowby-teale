@@ -363,8 +363,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D218 | (Design Q23) **Reduced-rate XP (×0.25: replays and D217 repeats, including practice answers and scenarios) is capped at 200 XP per player per Madrid day.** Answers past the cap are graded and recorded with 0 XP, the response says the cap was reached, they still count toward the streak, and they do not move the Weekly XP tie-break time. Full-rate XP (first correct answers, reviews, community solves) is uncapped. The cap is configuration. |
 
+| D219 | (Design Q4) Community rewards: (a) the author's 200 Story Points are paid only for a challenge's **first** approval, not for approved revisions; (b) solvers earn XP and Story Points only on their **first** correct solve of each community challenge; (c) the normal per-challenge rate is 6 Story Points (a 40-point lesson pass over about 6 gradable challenges), so community solves pay **3**. |
+
 ## Open
 
-Design §27 questions Q1, Q4–Q13, Q15–Q18, Q20, Q21, Q24–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q5–Q13, Q15–Q18, Q20, Q21, Q24–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
