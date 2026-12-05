@@ -375,8 +375,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D224 | (Design Q21) **Milestones are evaluated normally after a test-out** and grant their badges, titles and Story Points; they reward the state reached, not the skipped lessons themselves. |
 
+| D225 | (Design Q16) **Streak milestone Story Points and the Lucky Commit pay every time a streak reaches 3, 7, 14 or 30 days**, including after a broken streak; streak badges are milestones granted once. |
+
 ## Open
 
-Design §27 questions Q1, Q6–Q9, Q12, Q13, Q15–Q18, Q20, Q24–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q6–Q9, Q12, Q13, Q15, Q17, Q18, Q20, Q24–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
