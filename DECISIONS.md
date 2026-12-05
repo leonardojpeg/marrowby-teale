@@ -349,8 +349,14 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D213 | The author tested the enhancement-roll prototype (`prototypes/enhancement-roll/`, main 009d854) by hand: "works very well", and he likes the tuning panel and **Copy tuning as JSON**. Final tuning values are pending his feedback (Req 28.10); until then the prototype's defaults stand. |
 
+## Design open questions (design.md §27)
+
+| # | Decision |
+|---|---|
+| D214 | (Design Q35, agent-applied under D212) The three public concept texts that referred to the course (lessons 2.3, 2.5, 3.1 in `docs/syllabus.md`) are reworded to stand alone, using the design's proposed wording. No allowlist. |
+
 ## Open
 
-None.
+Design §27 questions Q1–Q13, Q15–Q18, Q20–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
