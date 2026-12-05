@@ -1,0 +1,20 @@
+{
+  "name": "reading-glasses",
+  "sourceId": "drawn-prop-reading-glasses",
+  "description": "Ruth's reading glasses: two rounded-rectangle frames and a bridge in Kenney's face dark, lenses a pale see-through tint with one flat shine each. Flat fills, no outline.",
+  "size": [112, 36],
+  "origin": [56, 18],
+  "shapes": [
+    {"type": "rect", "box": [6, 6, 50, 32], "radius": 10, "fill": "#4d4743"},
+    {"type": "rect", "box": [62, 6, 106, 32], "radius": 10, "fill": "#4d4743"},
+    {"type": "rect", "box": [11, 11, 45, 27], "radius": 6, "erase": true},
+    {"type": "rect", "box": [67, 11, 101, 27], "radius": 6, "erase": true},
+    {"type": "rect", "box": [11, 11, 45, 27], "radius": 6, "fill": "#ecf0f180"},
+    {"type": "rect", "box": [67, 11, 101, 27], "radius": 6, "fill": "#ecf0f180"},
+    {"type": "polygon", "points": [[18, 25], [28, 11], [34, 11], [24, 25]], "fill": "#ffffff99"},
+    {"type": "polygon", "points": [[74, 25], [84, 11], [90, 11], [80, 25]], "fill": "#ffffff99"},
+    {"type": "line", "points": [[48, 16], [56, 12], [64, 16]], "width": 5, "fill": "#4d4743"},
+    {"type": "line", "points": [[8, 15], [2, 19]], "width": 4, "fill": "#4d4743"},
+    {"type": "line", "points": [[104, 15], [110, 19]], "width": 4, "fill": "#4d4743"}
+  ]
+}

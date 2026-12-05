@@ -1,0 +1,18 @@
+{
+  "name": "gerald",
+  "sourceId": "drawn-prop-gerald",
+  "description": "Gerald, Ruth's yellow rubber duck, in side view facing right, in Kenney's yellow shirt colours (#ffcc00, light #ffdb4f, shade #e7b900) with an orange beak. Flat fills, no outline.",
+  "size": [72, 64],
+  "origin": [34, 62],
+  "shapes": [
+    {"type": "polygon", "points": [[8, 44], [1, 27], [20, 37]], "fill": "#ffcc00"},
+    {"type": "ellipse", "box": [4, 30, 64, 62], "fill": "#ffcc00"},
+    {"type": "chord", "box": [4, 30, 64, 62], "start": 15, "end": 165, "fill": "#e7b900"},
+    {"type": "ellipse", "box": [4, 30, 64, 56], "fill": "#ffcc00"},
+    {"type": "ellipse", "box": [14, 38, 40, 52], "fill": "#ffdb4f"},
+    {"type": "ellipse", "box": [32, 4, 62, 34], "fill": "#ffcc00"},
+    {"type": "rect", "box": [54, 19, 71, 28], "radius": 4, "fill": "#f39c12"},
+    {"type": "rect", "box": [54, 24, 69, 29], "radius": 3, "fill": "#e67e22"},
+    {"type": "ellipse", "box": [47, 12, 53, 18], "fill": "#4d4743"}
+  ]
+}

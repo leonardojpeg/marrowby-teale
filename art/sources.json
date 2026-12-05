@@ -1,0 +1,50 @@
+{
+  "sources": {
+    "kenney-modular-characters": {
+      "kind": "kenney-pack",
+      "name": "Modular Characters",
+      "author": "Kenney (www.kenney.nl)",
+      "pageUrl": "https://kenney.nl/assets/modular-characters",
+      "version": "2014-10-13",
+      "versionNote": "The pack page and the ZIP carry no version number; the page gives the release date October 13, 2014.",
+      "license": "CC0 1.0",
+      "licenseFile": "art/licenses/kenney-modular-characters.txt",
+      "zipFile": "kenney_modular-characters.zip",
+      "zipSha256": "ff08976d4b93c10cca1e2d67a99588fa82e63737676be543d6f5929606c13b93",
+      "downloaded": "2026-12-05",
+      "committedUnder": "art/parts/kenney-modular-characters/",
+      "files": [
+        {"path": "PNG/Face/Eyebrows/greyBrow2.png", "sha256": "cb96f78fabef20908ee8a9d0149390297ad25ec785397822a197e9bad40b3971"},
+        {"path": "PNG/Face/Eyes/eyeBlack_large.png", "sha256": "d0378e55dd2a31c81711b3d839230c6c8660698edb62f90be46ede3d0ba81af8"},
+        {"path": "PNG/Face/Mouth/mouth_straight.png", "sha256": "1b7b8f031cd466bc962506874e0dcfcb5d006dc7030d95f09566f25a4bc33131"},
+        {"path": "PNG/Face/Nose/Tint 8/tint8Nose1.png", "sha256": "87040208ed48f0e769e239e18e609253c1ebbd04567830fa89ca041759263939"},
+        {"path": "PNG/Hair/Grey/greyMan7.png", "sha256": "036d2adddd8eb908578ea69b479199d8e6cb90224ead615a063bffbc0e394892"},
+        {"path": "PNG/Shirts/Pine/pineArm_long.png", "sha256": "70ab6bb33798f3090ec2c7705452104fb944821e7d7f59b33962ef3ed959afb9"},
+        {"path": "PNG/Shirts/Pine/pineShirt1.png", "sha256": "47bf549aec8b15353d37de5fea36d47e5ae281fb05afe3cce9789c460cb0b7cc"},
+        {"path": "PNG/Skin/Tint 8/tint8_head.png", "sha256": "fb3976f51c7409519be8a7cd6cc39c7634b666c5c71cb99f924e62e9bde873d1"},
+        {"path": "PNG/Skin/Tint 8/tint8_neck.png", "sha256": "3b7e53ece2275d4a1e21a65192a21599f574f800a02148fdd8912476e31920ba"},
+        {"path": "license.txt", "sha256": "5cc7ef76b27299ef5f66cca4f06aa83165af1415e4f88e0d4a5d397f444e627b", "committedAs": "art/licenses/kenney-modular-characters.txt"}
+      ]
+    },
+    "drawn-prop-cardigan-front": {
+      "kind": "drawn",
+      "name": "Teal cardigan front (V opening, plain shirt, placket, buttons)",
+      "sourceFile": "art/portraits/props/cardigan-front.json"
+    },
+    "drawn-prop-earring": {
+      "kind": "drawn",
+      "name": "Stud earring",
+      "sourceFile": "art/portraits/props/earring.json"
+    },
+    "drawn-prop-gerald": {
+      "kind": "drawn",
+      "name": "Gerald, Ruth's rubber duck",
+      "sourceFile": "art/portraits/props/gerald.json"
+    },
+    "drawn-prop-reading-glasses": {
+      "kind": "drawn",
+      "name": "Reading glasses",
+      "sourceFile": "art/portraits/props/reading-glasses.json"
+    }
+  }
+}

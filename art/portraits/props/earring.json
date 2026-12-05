@@ -1,0 +1,11 @@
+{
+  "name": "earring",
+  "sourceId": "drawn-prop-earring",
+  "description": "A small round stud earring in Kenney's yellow (#ffcc00) with its shade (#e7b900). Not in story.md's portrait note; added so the short-haired Kenney head reads as a woman (D189). Flat fills, no outline.",
+  "size": [12, 12],
+  "origin": [6, 6],
+  "shapes": [
+    {"type": "ellipse", "box": [1, 1, 11, 11], "fill": "#e7b900"},
+    {"type": "ellipse", "box": [1, 1, 10, 9], "fill": "#ffcc00"}
+  ]
+}

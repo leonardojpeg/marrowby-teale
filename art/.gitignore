@@ -1,0 +1,3 @@
+# Downloaded Kenney ZIPs and their extracted files (design 8.7); only the files actually used are committed.
+vendor/
+__pycache__/

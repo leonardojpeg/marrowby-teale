@@ -1,0 +1,4 @@
+# Python 3 packages for the art tools (design 2 "Art toolchain", 8.7). Not needed to build or run Destiny.
+# Install into a virtual environment outside the repository, for example:
+#   python -m venv <dir>\venv && <dir>\venv\Scripts\python -m pip install -r art/tools/requirements.txt
+pillow==13.0.0

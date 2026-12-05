@@ -1,0 +1,18 @@
+{
+  "outputs": {
+    "art/portraits/pilot/ruth-neutral.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-cardigan-front",
+        "drawn-prop-earring",
+        "drawn-prop-reading-glasses",
+        "drawn-prop-gerald"
+      ],
+      "recipe": "art/portraits/ruth.json#neutral",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "abc0f0884a7ae18b07e7e289a750dfa8c0090ca31d1f03d366ba5c1b2445f8f7"
+    }
+  }
+}

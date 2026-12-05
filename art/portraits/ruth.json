@@ -1,0 +1,38 @@
+{
+  "character": "ruth",
+  "description": "Ruth Adeyemi (docs/story.md, Characters): late fifties, short grey natural hair, reading glasses pushed up on her head, a teal cardigan over a plain shirt, Gerald the duck at the shoulder. Skin Tint 8 and the short rounded greyMan7 hair stand for her short grey natural hair; the cardigan is the pack's pine shirt and sleeves (its teal) with a drawn V opening; small stud earrings, not in story.md, help the short-haired head read as a woman (D189). Layers are listed back to front; centres and anchors are canvas pixels.",
+  "canvas": [320, 320],
+  "layers": [
+    {"part": "kenney-modular-characters:PNG/Shirts/Pine/pineArm_long.png", "center": [246, 293], "rotate": -38},
+    {"part": "kenney-modular-characters:PNG/Shirts/Pine/pineArm_long.png", "center": [74, 293], "rotate": 38, "flip": true},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 8/tint8_neck.png", "center": [160, 216]},
+    {"id": "shirt", "part": "kenney-modular-characters:PNG/Shirts/Pine/pineShirt1.png", "center": [160, 290]},
+    {"prop": "cardigan-front", "at": [160, 290], "clipTo": "shirt"},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 8/tint8_head.png", "center": [160, 120]},
+    {"prop": "earring", "at": [84, 146]},
+    {"prop": "earring", "at": [236, 146]},
+    {"slot": "face"},
+    {"part": "kenney-modular-characters:PNG/Hair/Grey/greyMan7.png", "center": [160, 82]},
+    {"slot": "glasses"},
+    {"prop": "gerald", "at": [64, 244]}
+  ],
+  "expressions": {
+    "neutral": {
+      "output": "art/portraits/pilot/ruth-neutral.png",
+      "note": "Neutral, after story.md: a level look. Round eyes, flat brows set low, straight mouth; glasses pushed up on her head.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 8/tint8Nose1.png", "center": [160, 142]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [131, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [189, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow2.png", "center": [129, 106]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow2.png", "center": [191, 106], "flip": true},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_straight.png", "center": [160, 164]}
+        ],
+        "glasses": [
+          {"prop": "reading-glasses", "at": [160, 50]}
+        ]
+      }
+    }
+  }
+}

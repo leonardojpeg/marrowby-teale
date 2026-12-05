@@ -1,0 +1,2 @@
+# Licence files are kept byte for byte as they come in the pack ZIPs, so their SHA-256 in sources.json stays valid.
+licenses/** -text

@@ -1,0 +1,15 @@
+{
+  "name": "cardigan-front",
+  "sourceId": "drawn-prop-cardigan-front",
+  "description": "Turns a Modular Characters pine shirt into Ruth's teal cardigan over a plain shirt: a V opening showing a plain shirt in Kenney's white shirt colour (#eeeeee), edged and buttoned in Kenney's pine shade (#108a72) with buttons in the pine light (#26af94). Clipped to the shirt part's silhouette; same size and origin as the shirt part, so it is placed at the shirt's centre. Flat fills, no outline.",
+  "size": [153, 174],
+  "origin": [76, 87],
+  "shapes": [
+    {"type": "polygon", "points": [[42, 0], [111, 0], [82, 94], [71, 94]], "fill": "#108a72"},
+    {"type": "polygon", "points": [[49, 0], [104, 0], [78, 86], [75, 86]], "fill": "#eeeeee"},
+    {"type": "rect", "box": [73, 90, 80, 174], "fill": "#108a72"},
+    {"type": "ellipse", "box": [72, 102, 81, 111], "fill": "#26af94"},
+    {"type": "ellipse", "box": [72, 126, 81, 135], "fill": "#26af94"},
+    {"type": "ellipse", "box": [72, 150, 81, 159], "fill": "#26af94"}
+  ]
+}
