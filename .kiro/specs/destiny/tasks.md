@@ -93,7 +93,7 @@ Only the author can do these. Each one appears again in full at the point where 
 | A-10 | Tune the roll and send the tuning JSON (D213) | Phase 5 (right after the roll port) | P8-21 |
 | A-11 | Approve and date the three blog posts (D210) | Phase 3 | P3-10, then P10-01b |
 | A-12 | Run the AI latency check on demo-class hardware, if this machine is not one | Phase 6 | P6-11 |
-| A-13 | Trademark checks of the company and payment-provider names (D186, D198) | Phase 0 (early, so a rename touches as little as possible) | A-14 |
+| A-13 | Trademark checks of the company and payment-provider names (D186, D198) | Phase 0 (before A-18, so a rename touches as little as possible) | A-18 (for answer (a) or (b)), A-14 |
 | A-14 | Make the repository public and submit the deliverables | Phase 10 | A-16 |
 | A-15 | Write the "About me" slides and rehearse | Phase 10 | A-16 |
 | A-16 | Present and demo | Phase 10 | — |
@@ -106,8 +106,8 @@ The learn tasks (`<id>-L`) are also the author's: only he can sign them off.
 
 - [ ] **A-01** Confirm the instructor's policy on AI-generated code (D203, design §24.6). `author` · **Blocks:** every P1 task.
 - [x] **A-03** Answer the open questions of design §27 one at a time (Q1–Q13, Q15–Q18, Q20–Q34). **Done:** every one answered as proposed: Q2 (D215), Q3 (D216), Q22 (D217), Q23 (D218), Q4 (D219), Q5 (D220), Q10 (D222), Q11 (D223), Q21 (D224), Q16 (D225), Q24 (D226), and Q1, Q6–Q9, Q12, Q13, Q15, Q17, Q18, Q20, Q25–Q34 (D228). If the author later reverses one: record the decision in `DECISIONS.md`, revise the design, then revise only the tasks with that Q tag before they start. `author`
-- [ ] **A-13** Trademark checks of "Marrowby & Teale" and "TallyBird" (D186, D198), done now so that a negative result renames the company or the payment provider before the seed JSON, the portraits and the blog posts are built on them. `author` · **Blocks:** A-14 (the repository goes public only after it).
-- [ ] **A-18** Decide the scope of the "Marrowby & Teale" rename (`DECISIONS.md` "Open" table; Questions for the author, entry 13): (a) user-visible text only, (b) user-visible text and code names, or (c) no rename. Record the answer in `DECISIONS.md`. For (a) or (b), requirements and design are revised before any task with the `name` label starts, and then only the `name`-labelled tasks are revised (for (b), every `{main}` and `{test}` path also follows the new package). A-13's trademark check then also covers the name as the product's name. `author` · **Blocks:** A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys).
+- [ ] **A-13** Trademark checks of "Marrowby & Teale" and "TallyBird" (D186, D198), done in Phase 0, before A-18, so that a negative result changes the name before it becomes the product, package and repository name, and before the seed JSON and the blog posts are built on it; D186 and D198 require it before A-14 at the latest. `author` · **Blocks:** A-18 (when its answer is (a) or (b)), A-14 (the repository goes public only after it).
+- [ ] **A-18** Decide the scope of the "Marrowby & Teale" rename (`DECISIONS.md` "Open" table; Questions for the author, entry 13): (a) user-visible text only, (b) user-visible text and code names, or (c) no rename. Record the answer in `DECISIONS.md`. For (a) or (b), requirements and design are revised before any task with the `name` label starts, and then only the `name`-labelled tasks are revised (for (b), every `{main}` and `{test}` path also follows the new package). A-13's trademark check then also covers the name as the product's name. `author` · **Depends on:** A-13 when the answer is (a) or (b), because the product would take the checked name · **Blocks:** A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys).
 
 ### P0-01 Diagrams for the tutor's check, learn-file template and checklist folder
 `docs` `area:delivery`
@@ -128,8 +128,8 @@ The learn tasks (`<id>-L`) are also the author's: only he can sign them off.
 
 | Slot | Runs alone | Can run together |
 |---|---|---|
-| 1 | — | P0-01 (no dependency), with the author's A-01, A-13 and A-18 beside it |
-| 2 | — | A-04 (needs A-01 and A-18) |
+| 1 | — | P0-01 (no dependency), with the author's A-01 and A-13 beside it |
+| 2 | — | A-18 (after A-13 when the answer is (a) or (b)), then A-04 (needs A-01 and A-18) |
 | 3 | — | A-02 (needs P0-01 and A-04); Phase 1 starts after it |
 
 P0-01 is the only agent task of Phase 0.
@@ -160,7 +160,7 @@ P0-01 is the only agent task of Phase 0.
 - **Subtasks:**
   - [ ] `application.yml`: `server.address: ${DESTINY_BIND_ADDRESS:127.0.0.1}`, `spring.jpa.open-in-view: false`, `ddl-auto: validate`, `hibernate.jdbc.time_zone: UTC`, Spring Session (`timeout: 7d`, cookie `destiny_session`, `HttpOnly`, `SameSite=Lax`, `Max-Age` 30 days, cleanup cron hourly, `initialize-schema: never`), mail timeouts (`mail.smtp.*` and `mail.smtps.*`), actuator `health` only on `/health` with details and components `never`, `server.error.include-stacktrace/message: never`, whitelabel off, the Spring AI mapping of §17.4 (provider, timeouts, `max-attempts: 0`, `think: false`, `keep-alive: 30m`), and every `destiny.*` key of §21.1 with the values of §6.6 (rate limits), §10.1 (`scenario-tier-xp` 10 / 7 / 3), §10.6 (`trusted-at` 2, `wary-at` −2), §11.2 (economy, including the community solve's 3 Story Points, Q4), §12.1 and §22.2 (the 15-row alchemy table), §15.4 (royalty cap 10), §19.3 (`min-scored-attempts` 20), `destiny.demo.*` both `false`.
   - [ ] `application-local.yml`: demo seed and presenter switch `true`, allowed origins, non-`Secure` cookie, Mailpit, `min-scored-attempts: 3`. `application-prod.yml`: `Secure` cookie, HSTS, `server.forward-headers-strategy: native` with the proxy allowlist. `application-test.yml`: BCrypt strength 4, AI provider `none`.
-- **Done when:** `./mvnw test -Dtest=ConfigFilesTest` passes: it loads each YAML file with SnakeYAML and asserts that every key listed in §21.1 is present, that `destiny.demo.seed` and `destiny.demo.presenter-switch.enabled` are `false` outside `application-local.yml`, that `server.address` defaults to `127.0.0.1`, and that no value looks like a credential (no key ending in `password` or `secret` with a literal value).
+- **Done when:** `./mvnw test -Dtest=ConfigFilesTest` passes: it loads each YAML file with SnakeYAML and asserts that every key listed in §21.1 is present in `application.yml`, that each profile file sets only keys that `application.yml` defines (so a typo in a profile key fails), that `destiny.demo.seed` and `destiny.demo.presenter-switch.enabled` are `false` outside `application-local.yml`, that `server.address` defaults to `127.0.0.1`, and that no value looks like a credential (no key ending in `password` or `secret` with a literal value).
 - [ ] **P1-02-L** (learn) Drill focus: which profile changes what and why; why the bind address is one property; why a broken table must stop the start.
 
 ### P1-03 Clock, randomness, scheduling and startup tasks
@@ -178,7 +178,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P1-03-L** (learn) Drill focus: why one clock; why `SmartInitializingSingleton` runs before the port opens; why alchemy must use `SecureRandom` in every profile.
 
 ### P1-04 Error catalogue, problem details and request filters
-`feature` `area:foundation` `Q1`
+`feature` `area:foundation` `Q1` `name`
 - **Req:** 18.1, 18.2
 - **Design:** §7.1, §7.2, §6.9, §23, §3.3
 - **Depends on:** P1-01
@@ -1159,8 +1159,8 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - **Req:** 12.1, 12.2, 5.2, 5.7, 25.4, 30.3, 31.2, 11.1, 11.7, 10.4, 32.3
 - **Design:** §8.1 (`/play`), §8.3 (HTML list fallback), §10.8 (when beats play), §7.4 (roadmap, `GET /api/me`, notifications), §3.4
 - **Depends on:** P4-10, P4-15, P4-17, P4-18, P8-01, P8-11 (the panel shows the desk, and the roll port comes before the inventory UI, §13.6)
-- **Files:** `{main}/web/PlayPageController.java` (`/play` only), `{tpl}/play/panel.html`, `{static}/js/pages/panel.js`, `{static}/js/lib/roadmap-list.js`, `{static}/js/lib/story-player.js`, `docs/checklists/panel.md`
-- **Done when:** `docs/checklists/panel.md` is ticked against the demo: the HTML list shows every lesson by chapter with its state as text and icon, usable by keyboard and a screen reader; level, title line, XP bar, both streaks, reputation, mastery, rewards, desk, wallet, today's goal and unread notifications shown; "Continue" opens the unfinished run or the next lesson; the Review node shows "come back tomorrow" after today's review (Q5) and unavailable with an empty pool; pending `AFTER_LESSON` and `CHAPTER_END` beats play over the page, each line with its speaker's portrait in the expression the line asks for (`pleased`, `worried` or `neutral`) and each character's signature items from `docs/story.md` visible (author's look, closing P9-13 and P9-14); notifications can be marked read. `./mvnw verify` stays green.
+- **Files:** `{main}/web/PlayPageController.java` (`/play` only), `{tpl}/play/panel.html`, `{static}/js/pages/panel.js`, `{static}/js/lib/roadmap-list.js`, `{static}/js/lib/story-player.js`, `docs/checklists/panel.md`. The panel shows each equipped desk item as text (slot, item name, `+n` level and glow tier as a text label) with no item image; §8.1 does not ask for images there, and the item images (P9-10) appear only on `/play/desk`, `/play/shop` and `/play/alchemy`, so this task does not wait for the art.
+- **Done when:** `docs/checklists/panel.md` is ticked against the demo: the HTML list shows every lesson by chapter with its state as text and icon, usable by keyboard and a screen reader; level, title line, XP bar, both streaks, reputation, mastery, rewards, the desk as text (slot, item, `+n`, glow tier), wallet, today's goal and unread notifications shown; "Continue" opens the unfinished run or the next lesson; the Review node shows "come back tomorrow" after today's review (Q5) and unavailable with an empty pool; pending `AFTER_LESSON` and `CHAPTER_END` beats play over the page, each line with its speaker's portrait in the expression the line asks for (`pleased`, `worried` or `neutral`) and each character's signature items from `docs/story.md` visible (author's look, closing P9-13 and P9-14); notifications can be marked read. `./mvnw verify` stays green.
 - [ ] **P8-04-L** (learn) Drill focus: how the page shell gets its data without inline scripts.
 
 ### P8-05 Onboarding page
@@ -1269,7 +1269,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 `feature` `area:frontend` `area:economy`
 - **Req:** 19.4, 19.5, 10.5, 10.6, 10.9, 10.10, 12.3, 20.10
 - **Design:** §8.1 (`/play/shop`, `/play/desk`), §11.3, §10.7, §8.6 (rarity labels)
-- **Depends on:** P8-12, P5-01, P4-08, P5-04, P7-02 (items at the glow tiers are made with grants and presenter-forced rolls), P9-10 (the item images the desk shows; the design gives a drawn fallback only to the alchemy scene, §13.6, so the desk and shop pages wait for the real images instead of inventing a fallback)
+- **Depends on:** P8-12, P5-01, P4-08, P5-04, P7-02 (items at the glow tiers are made with grants and presenter-forced rolls), P9-10 (the item images the desk shows; the design gives a drawn fallback only to the alchemy scene, §13.6, so the desk and shop pages wait for the real images instead of inventing a fallback; the panel, P8-04, and the public profile, P8-14, show the desk as text and do not wait)
 - **Files:** `{main}/web/ShopDeskPageController.java` (`/play/shop`, `/play/desk`), `{tpl}/play/shop.html`, `desk.html`, `{static}/js/pages/shop.js`, `desk.js`, `docs/checklists/shop-desk.md`
 - **Done when:** `docs/checklists/shop-desk.md` is ticked: offers with prices; buying updates the wallet; too little Story Points shows the `409` message and changes nothing; the desk shows five slots with item images, levels and glow tiers at +7/+10/+13/+15; equip, swap and unequip; owned duplicates listed; title equip; badges with rarity shown by colour and text.
 - [ ] **P8-13-L** (learn) Drill focus: why the shop and desk pages come after the roll port (§13.6).
@@ -1279,8 +1279,8 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - **Req:** 21.1, 21.2, 21.3, 21.4, 21.5, 21.8, 22.1, 22.2, 22.3, 22.4, 10.4
 - **Design:** §8.1 (`/leaderboards`, `/players/{username}`), §14
 - **Depends on:** P5-05, P5-07, P8-01, P5-04 and P7-02 (a `+13` announcement for the feed), P7-03 ("Former player" needs a deletion)
-- **Files:** `{main}/web/LeaderboardPageController.java`, `{main}/player/PublicProfilePageController.java`, `{tpl}/play/leaderboards.html`, `{tpl}/public/profile.html` (its controller fills `PageMeta` with `noindex = true`), `{static}/js/pages/leaderboards.js`, `{test}/web/ProfilePageIT.java`, `docs/checklists/leaderboards.md`
-- **Done when:** `./mvnw verify -Dit.test=ProfilePageIT` passes (`noindex` meta, `404` page for an opted-out player and an admin) and `docs/checklists/leaderboards.md` is ticked (both boards with top 50 and own rank, entries link to profiles, names shown as "username · Lv n · title", the feed of the last 50 with "Someone" and "Former player").
+- **Files:** `{main}/web/LeaderboardPageController.java`, `{main}/player/PublicProfilePageController.java`, `{tpl}/play/leaderboards.html`, `{tpl}/public/profile.html` (its controller fills `PageMeta` with `noindex = true` and sets the `X-Robots-Tag: noindex` header; the page shows each equipped desk item as text, with slot, item name, `+n` level and glow tier as a text label and no item image, so this task does not wait for P9-10), `{static}/js/pages/leaderboards.js`, `{test}/web/ProfilePageIT.java`, `docs/checklists/leaderboards.md`
+- **Done when:** `./mvnw verify -Dit.test=ProfilePageIT` passes: anonymous `GET /players/{username}` for a seeded player renders, without JavaScript, the username, the sprite image, "Lv n", the title line, each badge with its rarity as text, each equipped desk item with its `+n` level and glow tier, and the all-time enhancement record; the page has no email anywhere in the HTML, carries `<meta name="robots" content="noindex">` and the `X-Robots-Tag: noindex` response header (§14.5), and is absent from `/sitemap.xml`; an unknown username, an opted-out player and an admin each get the `404` page; and `docs/checklists/leaderboards.md` is ticked (both boards with top 50 and own rank, entries link to profiles, names shown as "username · Lv n · title", the feed of the last 50 with "Someone" and "Former player").
 - [ ] **P8-14-L** (learn) Drill focus: what a visitor can and cannot see on a profile.
 
 ### P8-15 Account page and the sprite picker images
@@ -1671,7 +1671,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** a repository search for `0.0.0.0`, `[::]`, `bind-address`, `ports:`, `--host`, `permitAll`, `csrf().disable` and credential-looking literals is recorded with each hit explained as loopback, inside an unpublished container or covered by §6.1; `docker compose ps` publishes only `127.0.0.1:8080` and `127.0.0.1:8025`; `/actuator` and every path other than `/health` give `404`.
 
 ### P10-11 Class and use-case diagrams against the final code
-`docs` `area:delivery`
+`docs` `area:delivery` `name`
 - **Req:** —
 - **Design:** §4.1 (closing re-check task), §4.2, §5
 - **Depends on:** P10-08
@@ -1754,7 +1754,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 | 4 | — | P10-04, P10-06, P10-07 (separate folders) |
 | 5 | — | P10-05 |
 | 6 | — | P10-08, then P10-09, P10-10 and P10-11 together |
-| 7 | — | P10-12 then P10-13 (`README.md` is shared); P10-14, P10-15 and P10-16 beside them |
+| 7 | — | P10-12 then P10-13 (`README.md` is shared); P10-14 once P10-12 is merged; P10-15 and P10-16 beside them |
 | 8 | P10-17 | — |
 
 P10-04 to P10-08 each edit `src/test/resources/bruno/pending-folders.txt`, so they merge one after another.
@@ -1766,7 +1766,7 @@ A-01 ─► A-04 ─► A-02 ─► P1 ─► P2 ─► P3 ─► P4 ─► P5 �
                                                    └─► P8 (pages follow their APIs; most also wait for P7-02 or P7-03)
 P2-11, P2-12 ─► P8-01 ─┐
 P2-14 demo admin ──────┴─► P8-11 roll port ─► P5-02, P5-03 (alchemy backend) ─► P8-12 ─► P8-13;  P8-11 ─► A-10 ─► P8-21
-A-13 (Phase 0) ─► A-14;  A-18 rename scope (Phase 0) ─► A-04, P1-01
+A-13 (Phase 0) ─► A-18 rename scope (for (a) or (b)) ─► A-04, P1-01;  A-13 ─► A-14
 P9-08 ─► P8-09;  P9-06, P9-07 ─► P8-10;  P8-12 ─► P9-10 ─► P8-13
 A-05 ─► A-06 ─► P9 (rig pilot P9-02/P9-03 first, with the whole layout; runs beside P2–P8) ─► P9-04 ─► P9-09 ─► P8-08 campus spike
 P6-09, P6-10 (branches) ─► P6-11 latency gate ─► merge of all three
@@ -1968,4 +1968,4 @@ Each entry is an ambiguity found while planning, with its background and a propo
 10. **Is this build machine demo-class hardware?** The AI latency criterion of §17.4 must be measured on a 4-core, 16 GB machine with no GPU. *Proposed:* if this machine matches, P6-11 runs here and A-12 is dropped; if it is stronger, A-12 runs the measurement on a matching machine.
 11. **How is "no unused code" checked?** The rubric's clean-code row asks for no unused code, and the design's toolchain (§2) names no static-analysis tool. *Proposed:* P1-01 adds an opt-in Maven profile `unused-check` running PMD with only five unused-code rules (`config/pmd-unused.xml`), kept out of the default build so a PMD problem with Java 25 can never block `./mvnw verify`; P10-17 requires `./mvnw -Punused-check verify` green. The alternative is an IntelliJ "Unused declaration" inspection run by the author before release.
 12. **Status code for a session-chain `POST` without `Content-Type: application/json`.** §6.7 makes that header one of the three CSRF layers of the session chain but gives no status for a refusal, and D228 (Q1) allowed only `202`, `405`, `413` and `503` beyond 18.1's list. *Proposed:* `415 Unsupported Media Type` with the new problem code `UNSUPPORTED_MEDIA_TYPE` (§23 has no row for it), the status Spring MVC itself gives when a route's `consumes` does not match, applying Q1's principle ("allowed where it is the correct code"). P1-04 adds the code to `ProblemCode` and the `ProblemWriter` that filters use; P2-04's `JsonContentTypeFilter` sends it, also for the bodyless refresh route, so `api.js` (P2-12), `SessionFlowIT` (P2-06) and the Bruno renewal request (P10-03) send `Content-Type: application/json` on every session-chain `POST`; the README table (P10-13) lists it. A design revision would add the row to §23. The alternative is `403 ORIGIN_REJECTED`, which stays inside 18.1's list but names the wrong cause.
-13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open" table) records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. Requirements and design both name the product "Destiny", so any rename starts with a revision of both. *Proposed:* decide the scope in author task A-18, which blocks A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys); until A-18 says otherwise, the plan uses "Destiny". Every task that uses the name carries the board label `name`, so a rename touches only those tasks: (a) **user-visible text only** changes P2-02 (the reserved username `destiny`, §6.3), P2-08 (the reset mail text), P2-11 (the site name in the layout and titles), P2-14 (the demo admin `admin@destiny.local`), C-05, A-11, P3-05 and P3-10 (the "meet Destiny" post and its public slug `learn-java-free-meet-destiny`), P7-04 and P8-15 (the export file `destiny-export.json`), P8-02 (the landing page), P8-03 (the blog and RSS titles), P10-12 and P10-13 (the README), P10-14 (the slides), P10-15 (the demo script) and A-04 (the repository name); (b) **also code names** adds P1-01 (the package `com.destiny` and the artifact), P1-02 (the `destiny.*` keys and the `destiny_session` cookie), P1-05 (the `DESTINY_*` variables and Compose), P1-06 (the database user `destiny`), P2-04, P2-05, P2-10, P4-19, P5-04, P6-07 and P8-07 (the `destiny.*` keys and `DESTINY_*` variables they use), P8-01 and P8-11 (the mute key `destiny.muted`) and P10-03 to P10-09 (the collection folder `bruno/destiny/`), and every `{main}` and `{test}` path follows the new package; (c) **no rename** changes nothing. A-13's trademark check then also covers "Marrowby & Teale" as the product's name.
+13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open" table) records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. Requirements and design both name the product "Destiny", so any rename starts with a revision of both. *Proposed:* decide the scope in author task A-18, which blocks A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys); until A-18 says otherwise, the plan uses "Destiny". Every task that uses the name carries the board label `name`, so a rename touches only those tasks: (a) **user-visible text only** changes P2-02 (the reserved username `destiny`, §6.3), P2-08 (the reset mail text), P2-11 (the site name in the layout and titles), P2-14 (the demo admin `admin@destiny.local`), C-05, A-11, P3-05 and P3-10 (the "meet Destiny" post and its public slug `learn-java-free-meet-destiny`), P7-04 and P8-15 (the export file `destiny-export.json`), P8-02 (the landing page), P8-03 (the blog and RSS titles), P10-12 and P10-13 (the README), P10-14 (the slides), P10-15 (the demo script) and A-04 (the repository name); (b) **also code names** adds P1-01 (the package `com.destiny` and the artifact), P1-02 (the `destiny.*` keys and the `destiny_session` cookie), P1-05 (the `DESTINY_*` variables and Compose), P1-06 (the database user `destiny`), P2-04, P2-05, P2-10, P4-19, P5-04, P6-07 and P8-07 (the `destiny.*` keys and `DESTINY_*` variables they use), P8-01 and P8-11 (the mute key `destiny.muted`), P10-03 to P10-09 (the collection folder `bruno/destiny/`), P1-04 (`DestinyException`) and P10-11 (the scanned package `com.destiny`), and every `{main}` and `{test}` path follows the new package; (c) **no rename** changes nothing. A-13's trademark check then also covers "Marrowby & Teale" as the product's name.
