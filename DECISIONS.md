@@ -361,8 +361,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D217 | (Design Q22) **No farming by failing on purpose:** in lesson and test-out runs, a correct answer to a challenge the player already answered correctly in an earlier run, and a scenario already answered in an earlier run, earn 25% of their XP (same factor as a replay, not stacked). The first correct answer to a challenge always earns full XP. Scenario Story Points are paid only on the first answer (D216). Review runs are exempt. The level curve stays flattened so v1 still lands at level 12–15 (D179). |
 
+| D218 | (Design Q23) **Reduced-rate XP (×0.25: replays and D217 repeats, including practice answers and scenarios) is capped at 200 XP per player per Madrid day.** Answers past the cap are graded and recorded with 0 XP, the response says the cap was reached, they still count toward the streak, and they do not move the Weekly XP tie-break time. Full-rate XP (first correct answers, reviews, community solves) is uncapped. The cap is configuration. |
+
 ## Open
 
-Design §27 questions Q1, Q4–Q13, Q15–Q18, Q20, Q21, Q23–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q4–Q13, Q15–Q18, Q20, Q21, Q24–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
