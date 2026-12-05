@@ -26,6 +26,15 @@ another host.
 
 Sound starts after the first click on the page (browser autoplay rules).
 
+The effects need WebGL. If the browser falls back to Phaser's Canvas renderer, a red notice
+at the top of the panel says so, because the dust colour, the greying, the tinted glows and
+the sweep clipping do not show there.
+
+If your very first load shows a blank canvas, reload and please mention it in your feedback.
+In a brand-new Chrome profile on this managed machine, the first load sometimes stalled
+while Chrome installed the policy-forced extensions (see "Automated check"). Nobody has
+checked whether your everyday profile does the same.
+
 ## What the controls do
 
 **The alchemy box (left, the part being prototyped)**
@@ -98,8 +107,9 @@ flash, a darker screen, more shake (Req 28.8).
 **Reduced motion** keeps every reveal and its outcome text but drops the motion: no
 trembling, flying sparks, shake, flying shards or bouncing text. The build-up keeps its
 length, so it still grows with the target (shorten it with `reducedBuildupScale`). Dust
-becomes a soft haze. Destruction shows the cracks, plays the shatter sound and fades the
-item out. The duck fades in front of the item instead of flying. Every sound still plays.
+becomes a soft haze. Destruction shows the cracks at once, plays the shatter sound, and the
+item breaks into the same shards, which part about 10 px and fade without flying, spinning
+or shaking. The duck fades in front of the item instead of flying. Every sound still plays.
 
 ## Files
 
@@ -119,8 +129,8 @@ item out. The duck fades in front of the item instead of flying. Every sound sti
 
 With the server running: `node tools/check-in-browser.mjs` (Node 22+, Chrome or Edge
 installed). It plays every preset in full and reduced motion, a random roll and a skip,
-checks mute and tuning across reloads, lists console errors and any request outside
-127.0.0.1, and saves screenshots to `%TEMP%\enhancement-roll-shots`. It cannot judge feel
+checks mute and tuning across reloads, checks that the Canvas notice matches the renderer,
+lists console errors and any request outside 127.0.0.1, and saves screenshots to `%TEMP%\enhancement-roll-shots`. It cannot judge feel
 and it runs with audio muted. Both page loads, the cold first one and the measured one,
 count towards the exit status; a stalled first load also records where the loader stopped.
 The browser starts with `--disable-extensions`: on this managed machine, a fresh profile
@@ -192,6 +202,7 @@ Tuning panel group; the key is the entry in `js/tuning.js`.
 | What goes dark: the whole page around the box, or only the game area | whole page | Failure: `darkScope` |
 | Darkness during a duck save vs a normal failure | 0.5× | Rubber Duck save: `duckDarkFactor` |
 | Number of shards | 14 | Destruction: `shardCount` |
+| Reduced-motion shatter: how far the shards part, and their fade | 10 px over 900 ms | `js/scene.js`, `revealDestroy` (the `rm` branch) |
 | Tier glow strength | 1× | Glow tiers: `tierGlowStrength` |
 | Volume | 0.8 | Sounds: `masterVolume` |
 

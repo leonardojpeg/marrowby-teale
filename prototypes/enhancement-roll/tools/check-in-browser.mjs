@@ -7,6 +7,12 @@
 //
 // The DevTools port is opened by the browser on 127.0.0.1 only and closed on exit.
 // Needs Node 22+ (global WebSocket).
+//
+// Cold loads: each run uses a brand-new browser profile. On this managed machine a new
+// profile first installs the policy-forced extensions, and with extensions on, the cold first
+// load stalled in 1 of 5 headless and 1 of 2 headed runs. The check therefore starts the
+// browser with --disable-extensions, so it does not cover that setup. A person opening the
+// page in a brand-new managed Chrome profile may still see a blank canvas; reloading fixes it.
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
@@ -114,6 +120,8 @@ results.checks.pageLoads = await load();
 results.checks.pageLoadMs = Date.now() - loadT0;
 await sleep(500);
 results.renderer = await evaluate('window.rollPrototype.state().renderer');
+const warnHidden = await evaluate('document.getElementById("renderer-warning").hidden');
+results.checks.rendererWarning = { renderer: results.renderer, hidden: warnHidden, ok: warnHidden === (results.renderer === 'webgl') };
 results.preFX = await evaluate('!!window.rollPrototype.game.scene.getScene("alchemy").item.preFX');
 results.sounds = await evaluate(`(() => { const c = window.rollPrototype.game.cache.audio; return window.ROLL_SOUND_FILES.map(k => [k, c.exists(k) ? Number(c.get(k).duration.toFixed(2)) : null]); })()`);
 await shot('00-idle');
@@ -240,5 +248,5 @@ proc.kill();
 await sleep(300);
 try { rmSync(profile, { recursive: true, force: true }); } catch (e) { /* profile still locked */ }
 const ok = results.checks.firstLoad && results.checks.pageLoads && results.checks.allScenarios && results.checks.retryAtMax?.ok && results.checks.consoleErrors.ok && results.checks.nothingOffOrigin.ok
-  && results.checks.mutePersists.ok && results.checks.randomMode.ok && results.checks.skipKeepsOutcome.ok && results.checks.tuningRemembered.ok;
+  && results.checks.mutePersists.ok && results.checks.randomMode.ok && results.checks.skipKeepsOutcome.ok && results.checks.tuningRemembered.ok && results.checks.rendererWarning.ok;
 process.exit(ok ? 0 : 1);

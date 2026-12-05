@@ -66,6 +66,7 @@ summary { cursor: pointer; font-weight: 600; }
 .row.check { justify-content: flex-start; }
 .radios { flex-direction: column; align-items: flex-start; gap: 2px; }
 .hint { color: var(--muted); font-size: 12px; margin: 6px 0; }
+.warning { background: #4a2430; border: 1px solid #7a3a4c; border-radius: 8px; padding: 10px 12px; margin: 0; }
 
 .tune { display: grid; grid-template-columns: 1fr 120px 56px; gap: 6px; align-items: center; margin: 5px 0; font-size: 12px; }
 .tune output { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }

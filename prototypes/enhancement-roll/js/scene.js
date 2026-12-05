@@ -344,7 +344,7 @@ class AlchemyScene extends Phaser.Scene {
   clearFx(skipped) {
     this.fx.forEach((o) => { if (o && o.destroy) o.destroy(); });
     this.fx = [];
-    this.shards.forEach((sh) => { sh.img.destroy(); if (this.textures.exists(sh.key)) this.textures.remove(sh.key); });
+    this.shards.forEach((sh) => { this.tweens.killTweensOf(sh.img); sh.img.destroy(); if (this.textures.exists(sh.key)) this.textures.remove(sh.key); });
     this.shards = [];
     this.buildup = null;
     // Loops always stop here; one-shot tails only stop when the roll was skipped.
@@ -688,7 +688,8 @@ class AlchemyScene extends Phaser.Scene {
     lines.forEach((l) => g.strokePoints(l.map((q) => ({ x: q.x - 1, y: q.y - 1 })), false));
   }
 
-  makeShards(c, tint) {
+  // still: the pieces are left to a tween (reduced motion) instead of flying in update().
+  makeShards(c, tint, still) {
     const key = this.model.itemArt;
     const src = this.textures.get(key).getSourceImage();
     const w = src.width, h = src.height, sc = this.itemScale;
@@ -725,7 +726,7 @@ class AlchemyScene extends Phaser.Scene {
       const img = this.add.image(left + mx * sc, top + my * sc, k).setOrigin(mx / w, my / h).setScale(sc).setDepth(11).setTint(tint);
       const dx = mx - ic.x, dy = my - ic.y, d = Math.hypot(dx, dy) || 1;
       const sp = rand(120, 380) * (0.7 + 0.3 * this.pending.scale);
-      this.shards.push({ img, key: k, vx: (dx / d) * sp, vy: (dy / d) * sp - 160, vr: rand(-6, 6), t0: this.time.now });
+      this.shards.push({ img, key: k, vx: (dx / d) * sp, vy: (dy / d) * sp - 160, vr: rand(-6, 6), t0: this.time.now, dx: dx / d, dy: dy / d, still: !!still });
     });
   }
 
@@ -764,8 +765,15 @@ class AlchemyScene extends Phaser.Scene {
     this.sfx(t.sfxShatter);
     this.sfx(t.sfxFailure, { rate: 0.8, volume: 0.9 });
     if (rm) {
-      await this.tween({ targets: [this.item], alpha: 0, duration: 700 });
+      // Gentler shatter: the pieces part a few pixels and fade, with no flight, spin or shake.
+      const tint = this.greyItem(grey);
+      this.makeShards(c, tint, true);
+      this.item.setVisible(false);
       this.cracks.clear();
+      this.shards.forEach((sh) => this.tweens.add({
+        targets: sh.img, x: sh.img.x + sh.dx * 10, y: sh.img.y + sh.dy * 10, alpha: 0, duration: 900, ease: 'Sine.easeOut',
+      }));
+      await this.wait(700);
     } else {
       const tint = this.greyItem(grey);
       this.makeShards(c, tint);
@@ -916,6 +924,7 @@ class AlchemyScene extends Phaser.Scene {
     if (this.shards.length) {
       const dt = delta / 1000, life = Math.max(1, t.shatterMs);
       this.shards.forEach((sh) => {
+        if (sh.still) return;
         sh.vy += 900 * dt;
         sh.img.x += sh.vx * dt; sh.img.y += sh.vy * dt; sh.img.rotation += sh.vr * dt;
         const age = (time - sh.t0) / life;

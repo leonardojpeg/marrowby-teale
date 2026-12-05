@@ -228,6 +228,8 @@
   // ------------------------------------------------------------ scene events
   game.events.on('alchemy:ready', (s) => {
     scene = s;
+    // Phaser.AUTO falls back to Canvas silently; tint, bitmap masks and preFX are WebGL-only.
+    $('renderer-warning').hidden = s.snapshot().renderer !== 'canvas';
     applyMute();
     onState(s.snapshot());
   });
