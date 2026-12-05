@@ -347,6 +347,8 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D212 | (Blog 4) **The public website does not mention the bootcamp or the school**; it reads as a real product. The bootcamp final-project context goes in the repository README. |
 
+| D213 | The author tested the enhancement-roll prototype (`prototypes/enhancement-roll/`, main 009d854) by hand: "works very well", and he likes the tuning panel and **Copy tuning as JSON**. Final tuning values are pending his feedback (Req 28.10); until then the prototype's defaults stand. |
+
 ## Open
 
 None.
