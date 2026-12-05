@@ -1,6 +1,6 @@
 # Implementation Plan — Destiny
 
-> Status: **v3, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
+> Status: **v4, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
 
 ## How to read this plan
 
@@ -62,6 +62,7 @@ Walkthrough and drills live in the same file (Questions for the author, entry 4)
 | `solo` | `#cf222e` red | writes a shared file (build file, configuration, migrations, security rules, shared layout or modules): no other task that touches those files runs at the same time |
 | `blocked` | `#000000` black | waiting on an author task |
 | `Q1` … `Q34` | `#fbca04` yellow | follows the proposed answer of that open question |
+| `name` | `#fbca04` yellow | uses the product name "Destiny" in user-visible text or in a code name; changes if A-18 renames the product (Questions for the author, entry 13) |
 | `area:foundation`, `area:security`, `area:content`, `area:learning`, `area:progression`, `area:economy`, `area:alchemy`, `area:leaderboard`, `area:community`, `area:ai`, `area:blog-seo`, `area:admin`, `area:privacy`, `area:frontend`, `area:art`, `area:delivery` | teal shades `#006b75` → `#0bd8b6` | feature area, matching the packages of design §3.2 |
 
 ## Done before this plan
@@ -72,7 +73,7 @@ These are finished and approved; they are listed so the traceability check can c
 - [x] **C-02** The 140 v1 challenges drafted by agents in original wording, flagged where they go beyond the notes, with one workplace scenario per lesson tied to the story and given its continuity review, and reviewed by the author (D140, D177, D178, D184; `docs/challenges/chapter-1.md` … `chapter-3.md`). Req: 4.8, 4.9, 4.10, 11.6.
 - [x] **C-03** `docs/story.md` (company, department, four characters, intro and 13 beats, tone, second person) approved (D43, D71, D127–D129, D186–D200, D209), and the three course references in concept texts reworded (D214). Req: 11.2, 11.3, 11.8, 11.9, 11.10.
 - [x] **C-04** The enhancement-roll prototype built and approved by hand by the author (D95, D201, D213; `prototypes/enhancement-roll/`). Req: 28.10, 28.12.
-- [x] **C-05** The three seed blog posts drafted (D123; `docs/blog/*.md`, still `status: draft` until A-11). Req: 15.11.
+- [x] **C-05** The three seed blog posts drafted (D123; `docs/blog/*.md`, still `status: draft` until A-11). Req: 15.11. `name` (the "meet Destiny" post and its slug `learn-java-free-meet-destiny`).
 
 ## Author tasks (index)
 
@@ -97,6 +98,7 @@ Only the author can do these. Each one appears again in full at the point where 
 | A-15 | Write the "About me" slides and rehearse | Phase 10 | A-16 |
 | A-16 | Present and demo | Phase 10 | — |
 | A-17 | (only if both `qwen3:4b` and `qwen3:1.7b` miss the latency criterion) Decide whether the 60 s read timeout or the 400-token budget changes (§17.4) | Phase 6 | the merge of P6-09, P6-10 and P6-11 |
+| A-18 | Decide the scope of the "Marrowby & Teale" rename (`DECISIONS.md` "Open"; Questions for the author, entry 13) and, if there is one, revise requirements and design first | Phase 0 | A-04, P1-01 |
 
 The learn tasks (`<id>-L`) are also the author's: only he can sign them off.
 
@@ -105,6 +107,7 @@ The learn tasks (`<id>-L`) are also the author's: only he can sign them off.
 - [ ] **A-01** Confirm the instructor's policy on AI-generated code (D203, design §24.6). `author` · **Blocks:** every P1 task.
 - [x] **A-03** Answer the open questions of design §27 one at a time (Q1–Q13, Q15–Q18, Q20–Q34). **Done:** every one answered as proposed: Q2 (D215), Q3 (D216), Q22 (D217), Q23 (D218), Q4 (D219), Q5 (D220), Q10 (D222), Q11 (D223), Q21 (D224), Q16 (D225), Q24 (D226), and Q1, Q6–Q9, Q12, Q13, Q15, Q17, Q18, Q20, Q25–Q34 (D228). If the author later reverses one: record the decision in `DECISIONS.md`, revise the design, then revise only the tasks with that Q tag before they start. `author`
 - [ ] **A-13** Trademark checks of "Marrowby & Teale" and "TallyBird" (D186, D198), done now so that a negative result renames the company or the payment provider before the seed JSON, the portraits and the blog posts are built on them. `author` · **Blocks:** A-14 (the repository goes public only after it).
+- [ ] **A-18** Decide the scope of the "Marrowby & Teale" rename (`DECISIONS.md` "Open" table; Questions for the author, entry 13): (a) user-visible text only, (b) user-visible text and code names, or (c) no rename. Record the answer in `DECISIONS.md`. For (a) or (b), requirements and design are revised before any task with the `name` label starts, and then only the `name`-labelled tasks are revised (for (b), every `{main}` and `{test}` path also follows the new package). A-13's trademark check then also covers the name as the product's name. `author` · **Blocks:** A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys).
 
 ### P0-01 Diagrams for the tutor's check, learn-file template and checklist folder
 `docs` `area:delivery`
@@ -118,15 +121,15 @@ The learn tasks (`<id>-L`) are also the author's: only he can sign them off.
   - [ ] Write the checklist index naming the per-page checklists of §24.5 that the frontend tasks will add.
 - **Done when:** both diagram files render without a Mermaid error in VS Code's Markdown preview and on mermaid.live, and their code blocks are identical to design §4.2 and §5 (checked with `git diff --no-index` against blocks extracted from `design.md`).
 
-- [ ] **A-04** Create the GitHub repository (private, name chosen then, not `destiny`, D8) and the GitHub Projects board from the "Board" section: milestones, labels with colours, one item per task, subtasks. Push `main` with the planning history. `author` · **Depends on:** A-01 · **Blocks:** A-02 (the diagram is submitted in the repository, D229), P1-01 (the brief wants the tasks on the board before building starts) and P1-07 (the CI badge needs the repository). Timing: Questions for the author, entry 2.
-- [ ] **A-02** Submit the UML class diagram (`docs/diagrams/class-diagram.md`, from P0-01) to the tutor as an attachment in the repository, and get his check (D229; brief, "Prerequisites"; project constraint 6; no separate presentation of the idea is needed). `author` · **Depends on:** P0-01, A-04 · **Blocks:** every P1 task (Questions for the author, entry 9).
+- [ ] **A-04** Create the GitHub repository (private, name chosen then, not `destiny`, D8, and following A-18) and the GitHub Projects board from the "Board" section: milestones, labels with colours, one item per task, subtasks. Push `main` with the planning history. `author` `name` · **Depends on:** A-01, A-18 · **Blocks:** A-02 (the diagram is submitted in the repository, D229), P1-01 (the brief wants the tasks on the board before building starts) and P1-07 (the CI badge needs the repository). Timing: Questions for the author, entry 2.
+- [ ] **A-02** Submit the UML class diagram (`docs/diagrams/class-diagram.md`, from P0-01) to the tutor as an attachment in the repository, and get his check (D229; brief, "Prerequisites"; project constraint 6; no separate presentation of the idea is needed). Before submitting, add the tutor to the private repository as a read-only collaborator (or share the file in another way he accepts). `author` · **Depends on:** P0-01, A-04 · **Blocks:** every P1 task (Questions for the author, entry 9).
 
 ### Phase 0 parallelism map
 
 | Slot | Runs alone | Can run together |
 |---|---|---|
-| 1 | — | P0-01 (no dependency), with the author's A-01 and A-13 beside it |
-| 2 | — | A-04 (needs A-01) |
+| 1 | — | P0-01 (no dependency), with the author's A-01, A-13 and A-18 beside it |
+| 2 | — | A-04 (needs A-01 and A-18) |
 | 3 | — | A-02 (needs P0-01 and A-04); Phase 1 starts after it |
 
 P0-01 is the only agent task of Phase 0.
@@ -134,10 +137,10 @@ P0-01 is the only agent task of Phase 0.
 ## Phase 1 — Foundation
 
 ### P1-01 Maven project skeleton
-`chore` `area:foundation` `solo`
+`chore` `area:foundation` `solo` `name`
 - **Req:** 17.3
 - **Design:** §1, §2, §3.2
-- **Depends on:** A-01, A-02, A-04
+- **Depends on:** A-01, A-02, A-04, A-18
 - **Files:** `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/*`, `{main}/DestinyApplication.java`, `{test}/DestinyApplicationTest.java`, `LICENSE` (MIT, D89), `.gitignore` (the file on `main` already ignores `target/`, `.env`, `.agents/`, `.worktrees/` and IDE files; add only what the build adds, such as `.mvn/wrapper/maven-wrapper.jar` if the wrapper downloads it; `art/vendor/` is already ignored by `art/.gitignore`), `CREDITS.md` (already on `main` since 7aa3631, with its "Kenney packs" table and "Drawn for Destiny" section; P1-01 adds an "Other sources" table header for the non-Kenney sources such as the word lists), `.editorconfig`, `.env.example` (every variable of §6.8, §17.4 and §21.3 with an empty value and a comment). P1-01 is the only task that adds `.gitignore` entries for the build and the "Other sources" table of `CREDITS.md`; every later task only appends rows.
 - **Subtasks:**
   - [ ] `spring-boot-starter-parent` 4.2.0, Java 25; every starter of §2 (webmvc, thymeleaf, data-jpa, validation, security, security-oauth2-resource-server, session-jdbc, mail, actuator, flyway + `flyway-mysql`, MySQL Connector/J), test starters (webmvc-test, security-test, spring-boot-testcontainers, testcontainers-mysql, `org.testcontainers:testcontainers-ollama`, all with Boot-managed versions), Spring AI BOM 2.1.0 with the Ollama and OpenAI starters, Bucket4j `bucket4j_jdk17-core` 8.23.0, commonmark 0.33.0 with `commonmark-ext-gfm-tables`, OWASP Java HTML Sanitizer 20261110.1, Caffeine (Boot-managed), Awaitility (test scope). SnakeYAML is not declared: it is already on the classpath through `spring-boot-starter`.
@@ -149,7 +152,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P1-01-L** (learn) Drill focus: what the Boot BOM decides and why four libraries are pinned; why Lombok needs `annotationProcessorPaths` in Boot 4; Surefire versus Failsafe.
 
 ### P1-02 Configuration files for every profile
-`chore` `area:foundation` `solo` `Q4` `Q7` `Q18` `Q23` `Q26` `Q31` `Q32`
+`chore` `area:foundation` `solo` `Q4` `Q7` `Q18` `Q23` `Q26` `Q31` `Q32` `name`
 - **Req:** 17.2, 17.3, 18.4, 32.1
 - **Design:** §21.1, §6.1, §6.2, §6.3, §6.6, §6.8, §17.4, §22.2, §3.3, §7.2, §8.5, §11.2, §12.1
 - **Depends on:** P1-01
@@ -179,17 +182,18 @@ P0-01 is the only agent task of Phase 0.
 - **Req:** 18.1, 18.2
 - **Design:** §7.1, §7.2, §6.9, §23, §3.3
 - **Depends on:** P1-01
-- **Files:** `{main}/common/error/ProblemCode.java` (every code of §23 with its status), `{main}/common/error/DestinyException.java` and one subclass per family (`NotFoundException`, `ConflictException`, `RunExpiredException`, `InvalidResetTokenException`, `RateLimitedException`, `AiUnavailableException`, …), `{main}/common/error/ProblemDetailsAdvice.java`, `{main}/common/RequestIdFilter.java`, `{main}/common/ContentLengthFilter.java`, `{test}/common/error/ProblemDetailsAdviceTest.java`, `{test}/common/ContentLengthFilterTest.java`
+- **Files:** `{main}/common/error/ProblemCode.java` (every code of §23 with its status, plus `UNSUPPORTED_MEDIA_TYPE` → `415`, which §23 lacks; Questions for the author, entry 12), `{main}/common/error/DestinyException.java` and one subclass per family (`NotFoundException`, `ConflictException`, `RunExpiredException`, `InvalidResetTokenException`, `RateLimitedException`, `AiUnavailableException`, …), `{main}/common/error/ProblemDetailsAdvice.java`, `{main}/common/error/ProblemWriter.java` (writes an `application/problem+json` body with `code` and `requestId` straight to an `HttpServletResponse`, for refusals that happen in servlet filters before the `DispatcherServlet`, where `ProblemDetailsAdvice` never sees them), `{main}/common/RequestIdFilter.java`, `{main}/common/ContentLengthFilter.java`, `{test}/common/error/ProblemDetailsAdviceTest.java`, `{test}/common/ContentLengthFilterTest.java`
 - **Subtasks:**
   - [ ] RFC 9457 body with `code`, `errors[]` for `400`, `retryAfterSeconds` for `429`, `requestId` for `500` (no message, no stack trace).
-  - [ ] Bean Validation and JSON parse failures map to `400 VALIDATION_FAILED`; unknown methods to `405`; a refused `Content-Type` (the session-chain rule of P2-04) to `415` (Questions for the author, entry 12).
-  - [ ] `ContentLengthFilter`: 64 KiB, or 1 MiB on `POST`/`PUT` under `/api/admin/**`, also for chunked bodies → `413 PAYLOAD_TOO_LARGE`.
+  - [ ] Bean Validation and JSON parse failures map to `400 VALIDATION_FAILED`; unknown methods to `405`; a thrown `HttpMediaTypeNotSupportedException` to `415 UNSUPPORTED_MEDIA_TYPE` (Questions for the author, entry 12).
+  - [ ] `ProblemWriter` builds the same body shape as `ProblemDetailsAdvice` (one shared builder, so the two cannot drift). Every filter-level refusal uses it: `ContentLengthFilter` here, and later `JsonContentTypeFilter` and `OriginCheckFilter` (P2-04) and the security entry point and access-denied handler (P2-03).
+  - [ ] `ContentLengthFilter`: 64 KiB, or 1 MiB on `POST`/`PUT` under `/api/admin/**`, also for chunked bodies → `413 PAYLOAD_TOO_LARGE`, written through `ProblemWriter`.
   - [ ] `RequestIdFilter`: MDC and `X-Request-Id`.
-- **Done when:** `./mvnw test -Dtest='ProblemDetailsAdviceTest,ContentLengthFilterTest'` passes (standalone MockMvc): one assertion per §23 code family on status and body shape; a 65 537-byte player body and a 1 048 577-byte admin body give `413`; a thrown `HttpMediaTypeNotSupportedException` gives a `415` problem body; a `500` body has a `requestId` and no exception text.
-- [ ] **P1-04-L** (learn) Drill focus: one error format for every failure; which errors keep a write (`noRollbackFor`); why the size limit is measured in bytes.
+- **Done when:** `./mvnw test -Dtest='ProblemDetailsAdviceTest,ContentLengthFilterTest'` passes (standalone MockMvc): one assertion per §23 code family on status and body shape; a 65 537-byte player body and a 1 048 577-byte admin body give `413`, and the `413` body has `code: PAYLOAD_TOO_LARGE`, a `requestId` and content type `application/problem+json`; a thrown `HttpMediaTypeNotSupportedException` gives a `415` body with `code: UNSUPPORTED_MEDIA_TYPE`; a `500` body has a `requestId` and no exception text.
+- [ ] **P1-04-L** (learn) Drill focus: one error format for every failure; why a filter's refusal needs `ProblemWriter` and cannot rely on `@RestControllerAdvice`; which errors keep a write (`noRollbackFor`); why the size limit is measured in bytes.
 
 ### P1-05 Dockerfile and Compose demo stack
-`chore` `area:foundation` `solo`
+`chore` `area:foundation` `solo` `name`
 - **Req:** 17.1, 17.2, 17.3, 2.14
 - **Design:** §21.2, §6.1, §6.8, §3.1
 - **Depends on:** P1-02
@@ -201,7 +205,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P1-05-L** (learn) Drill focus: why the database password lives in a volume; what each published port exposes and why only loopback; how `configtree` reads a secret.
 
 ### P1-06 Flyway schema V1–V9 and the Testcontainers base
-`feature` `area:foundation` `solo` `Q9` `Q23` `Q28`
+`feature` `area:foundation` `solo` `Q9` `Q23` `Q28` `name`
 - **Req:** 13.6, 19.9, 23.5, 6.10, 4.1
 - **Design:** §4.5, §4.7, §4.3, §4.4, §4.6
 - **Depends on:** P1-02, P1-05
@@ -263,7 +267,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P2-01-L** (learn) Drill focus: why `User` and `PlayerProfile` are split instead of `Player`/`Admin` subclasses; `@MapsId`; why every update starts from a row loaded under the lock.
 
 ### P2-02 Username and password policies
-`feature` `area:security`
+`feature` `area:security` `name`
 - **Req:** 2.2, 2.3, 2.18
 - **Design:** §6.3, §7.3
 - **Depends on:** P1-01
@@ -279,30 +283,32 @@ P0-01 is the only agent task of Phase 0.
 - **Req:** 3.2, 3.3, 3.4, 3.5, 3.6, 18.4, 18.7, 23.6, 6.8
 - **Design:** §6.1, §6.2 (four chains), §6.5, §6.7, §8.5, §24.3
 - **Depends on:** P2-01, P1-04
-- **Files:** `{main}/security/SecurityConfig.java` (static, session, API and page chains with the full URL matrix of §6.5, `denyAll` fallback), `{main}/security/ProblemAuthenticationEntryPoint.java`, `{main}/security/ProblemAccessDeniedHandler.java`, `{main}/security/SecurityHeaders.java` (CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS in prod, `Cache-Control: no-store` on `/api/**`, §6.7), `{test}/security/RouteCatalog.java` (every API route of §7.4 with its role), `{test}/security/PageRouteCatalog.java` (every page of §8.1 with its access), `{test}/security/AuthorizationMatrixIT.java`, `{test}/security/StaticChainIT.java`
+- **Files:** `{main}/security/SecurityConfig.java` (static, session, API and page chains with the full URL matrix of §6.5, `denyAll` fallback), `{main}/security/ProblemAuthenticationEntryPoint.java` and `{main}/security/ProblemAccessDeniedHandler.java` (both write their `401`/`403` bodies through P1-04's `ProblemWriter`), `{main}/security/SecurityHeaders.java` (CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS in prod, `Cache-Control: no-store` on `/api/**`, §6.7), `{test}/security/RouteCatalog.java` (every API route of §7.4 with its role), `{test}/security/PageRouteCatalog.java` (every page of §8.1 with its access), `{test}/security/AuthorizationMatrixIT.java`, `{test}/security/StaticChainIT.java`
 - **Subtasks:**
   - [ ] Static chain with `RequestAttributeSecurityContextRepository` and no session access; same headers as pages.
   - [ ] `/health` mapped to the actuator health endpoint, public, `{"status":"UP"}` only.
   - [ ] The matrix test runs every `RouteCatalog` entry that already has a handler mapping (later tasks add handlers, not catalogue lines; P10-02 removes this filter), as anonymous, PLAYER and ADMIN; a second test fails if a handler mapping is missing from the catalogue; the page test does the same with `PageRouteCatalog`.
-- **Done when:** `./mvnw verify -Dit.test='AuthorizationMatrixIT,StaticChainIT'` passes: anonymous `GET /api/me` → `401` with `WWW-Authenticate: Bearer`; an unknown `/api/x` → `401` anonymous and `403` authenticated; `/health` → `200 {"status":"UP"}`; `GET /api/me`, anonymous (`401`) and as a player (`200`), carries `Cache-Control: no-store`; `/css/site.css` with a valid session cookie leaves `LAST_ACCESS_TIME` unchanged and carries the CSP; an unknown page path → `404`.
+  - [ ] P2-03 does not configure Bearer authentication. The API chain's `oauth2ResourceServer` (with the decoder, the resolver and the converter) and the session-chain filters are added to `SecurityConfig` by P2-04, so this task's context starts without a `JwtDecoder` bean. P2-03's ITs authenticate with spring-security-test's `user("p").roles("PLAYER")` and `user("a").roles("ADMIN")` request post-processors; P2-04 keeps them working once Bearer is wired.
+- **Done when:** `./mvnw verify -Dit.test='AuthorizationMatrixIT,StaticChainIT'` passes: anonymous `GET /api/me` → `401` with `WWW-Authenticate: Bearer` and a `code: UNAUTHENTICATED` problem body written by the entry point; an unknown `/api/x` → `401` anonymous and `403` authenticated; `/health` → `200 {"status":"UP"}`; `GET /api/me` anonymous (`401`) carries `Cache-Control: no-store`, and the same request as a PLAYER carries it too (only the header is asserted, because the handler comes in P2-09); `/css/site.css` with a valid session cookie leaves `LAST_ACCESS_TIME` unchanged and carries the CSP; an unknown page path → `404`.
 - [ ] **P2-03-L** (learn) Drill focus: why four chains and what each one may read; why unmatched pages are `permitAll` but unmatched API routes are `denyAll`; how the catalogue test stops an unprotected new route.
 
 ### P2-04 Access tokens, sessions and their filters
-`feature` `area:security` `solo` `Q7` `Q20` `Q25`
+`feature` `area:security` `solo` `Q7` `Q20` `Q25` `name`
 - **Req:** 2.7, 2.11, 2.19, 3.2, 17.4
 - **Design:** §6.2, §6.5, §6.7, §6.8, §3.3
 - **Depends on:** P2-03
-- **Files:** `{main}/security/DestinyPrincipal.java`, `{main}/security/JwtConfig.java` (`NimbusJwtEncoder`/`NimbusJwtDecoder.withSecretKey`, HS256, `DESTINY_JWT_SECRET` or a random key in `local`), `{main}/security/AccessTokenService.java`, `{main}/security/DestinyJwtAuthenticationConverter.java`, `{main}/security/AuthSnapshotCache.java`, `{main}/security/SessionPrincipalRefreshFilter.java`, `{main}/security/PathAwareBearerTokenResolver.java`, `{main}/security/JsonContentTypeFilter.java`, `{main}/security/OriginCheckFilter.java`, `{main}/security/PasswordChangeRequiredFilter.java`, `{main}/security/SessionConfig.java`, `{test}/security/TokenAndSessionIT.java`, `{res}/application.yml` (only if the property-name check below finds a different name)
+- **Files:** `{main}/security/DestinyPrincipal.java`, `{main}/security/JwtConfig.java` (`NimbusJwtEncoder`/`NimbusJwtDecoder.withSecretKey`, HS256, `DESTINY_JWT_SECRET` or a random key in `local`), `{main}/security/AccessTokenService.java`, `{main}/security/DestinyJwtAuthenticationConverter.java`, `{main}/security/AuthSnapshotCache.java`, `{main}/security/SessionPrincipalRefreshFilter.java`, `{main}/security/PathAwareBearerTokenResolver.java`, `{main}/security/JsonContentTypeFilter.java`, `{main}/security/OriginCheckFilter.java`, `{main}/security/PasswordChangeRequiredFilter.java`, `{main}/security/SessionConfig.java`, `{main}/security/SecurityConfig.java` (P2-03's file; this task adds to the API chain the JWT resource server with `JwtConfig`'s decoder, `PathAwareBearerTokenResolver` and `DestinyJwtAuthenticationConverter`, then `PasswordChangeRequiredFilter` after the Bearer filter, and adds to the session chain `JsonContentTypeFilter`, `OriginCheckFilter` and `SessionPrincipalRefreshFilter`, in that order), `{test}/security/TokenAndSessionIT.java`, `{res}/application.yml` (only if the property-name check below finds a different name)
 - **Subtasks:**
   - [ ] Check against the Spring Security 7.2 and Spring Session 4.2 jars: the builder names, `InvalidBearerTokenException`, `FindByIndexNameSessionRepository.findByPrincipalName`, and the `spring.session.jdbc.initialize-schema` property name (§4.7, §26.4); record what was read in the commit message, and correct `application.yml` if the name differs.
+  - [ ] P2-03's ITs (`AuthorizationMatrixIT`, `StaticChainIT`) still pass with the Bearer wiring in place.
   - [ ] Claims `iss`, `sub`, `sid`, `iat`, `exp` (15 min), 30 s skew, no role claim; snapshot cache 10 000 entries / 30 s; eviction API used by every revocation.
   - [ ] 30-day absolute cap from `getCreationTime()` (Q7); origin allowlist from `destiny.allowed-origins`.
-  - [ ] `JsonContentTypeFilter` on the session chain, before `OriginCheckFilter`: a session-chain `POST` without `Content-Type: application/json` is refused with `415` (§6.7 CSRF; Questions for the author, entry 12). A filter is needed because `POST /api/sessions/current/access-tokens` has no body, and Spring MVC skips the `consumes` check for requests without a body.
-- **Done when:** `./mvnw verify -Dit.test=TokenAndSessionIT` passes: a refresh `POST` with `Content-Type: text/plain`, a valid cookie and a matching `Origin` is refused with `415` and issues no token; a Bearer request reaches a test controller with a non-null `@AuthenticationPrincipal DestinyPrincipal` and the current role as authority; a disabled user's token fails on the next request; an expired Bearer header on `/api/public/**` is ignored; a session-chain call with a missing or foreign `Origin` → `403 ORIGIN_REJECTED`; a session idle 7 days or created 30 days ago (fixed clock) is refused; a `mustChangePassword` user gets `403 PASSWORD_CHANGE_REQUIRED` except on `GET /api/me` and `PUT /api/me/password`.
+  - [ ] `JsonContentTypeFilter` on the session chain, before `OriginCheckFilter`: a session-chain `POST` without `Content-Type: application/json` is refused with `415 UNSUPPORTED_MEDIA_TYPE`, written through `ProblemWriter` (§6.7 CSRF; Questions for the author, entry 12). This also covers the bodyless refresh `POST /api/sessions/current/access-tokens`, so every client sends the header there too (P2-06, P2-12, P10-03). A filter is used so that one rule applies to every session-chain `POST`, before the origin check, whatever each handler declares. `OriginCheckFilter` writes its `403 ORIGIN_REJECTED` through `ProblemWriter` as well.
+- **Done when:** `./mvnw verify -Dit.test=TokenAndSessionIT` passes: a refresh `POST` with `Content-Type: text/plain`, or with no `Content-Type`, a valid cookie and a matching `Origin` is refused with `415` and `code: UNSUPPORTED_MEDIA_TYPE` and issues no token, while the same request with `Content-Type: application/json` and no body issues one; a Bearer request reaches a test controller with a non-null `@AuthenticationPrincipal DestinyPrincipal` and the current role as authority; a disabled user's token fails on the next request; an expired Bearer header on `/api/public/**` is ignored; a session-chain call with a missing or foreign `Origin` → `403 ORIGIN_REJECTED`; a session idle 7 days or created 30 days ago (fixed clock) is refused; a `mustChangePassword` user gets `403 PASSWORD_CHANGE_REQUIRED` except on `GET /api/me` and `PUT /api/me/password`.
 - [ ] **P2-04-L** (learn) Drill focus: why a 15-minute JWT plus a Spring Session login; what `sid` carries and why not the session id; how a demotion applies on the next request without a role claim; the three CSRF layers of the session chain and why a cross-site form cannot pass the `Content-Type` one.
 
 ### P2-05 Registration
-`feature` `area:security` `Q13`
+`feature` `area:security` `Q13` `name`
 - **Req:** 2.1, 2.2, 2.4, 2.5, 2.6, 2.10, 2.15, 2.17, 3.5, 19.10, 19.11
 - **Design:** §6.3, §7.3, §7.4 (RegistrationController), §6.2 (login step 4), §6.6, §10.7 (registration defaults)
 - **Depends on:** P2-02, P2-04, P2-07
@@ -323,6 +329,7 @@ P0-01 is the only agent task of Phase 0.
   - [ ] `POST /api/sessions` (`201`, no `Location`, Q1), refresh, `DELETE /api/sessions/current`, `DELETE /api/sessions` (all sessions, cache eviction).
   - [ ] Throttle: per email after 5 failures one attempt per 60 s for 15 min, Caffeine 100 000 entries; per IP 30 per 10 min; success clears it.
   - [ ] `ACCOUNT_DISABLED` only after a correct password; login awards nothing (19.11).
+  - [ ] Every session-chain `POST` in `SessionFlowIT`, including the bodyless refresh, sends `Content-Type: application/json` and a matching `Origin` (P2-04's filters).
 - **Done when:** `./mvnw test -Dtest=LoginThrottleTest` and `./mvnw verify -Dit.test=SessionFlowIT` pass: wrong password and unknown email give the same `401 INVALID_CREDENTIALS`; the sixth failure within the window → `429` with `Retry-After`; a `SPRING_SESSION` row has the user id as `PRINCIPAL_NAME`; an expired Bearer header plus a valid cookie on refresh → `200`; "log out everywhere" invalidates every session and their tokens; two sessions of one user are valid at once; a login sent with a pre-existing session cookie changes the session id, and the old id is refused afterwards (session fixation, §24.2).
 - [ ] **P2-06-L** (learn) Drill focus: throttle versus lockout (Q17); why the disabled message comes only after the password; why refresh is on the session chain.
 
@@ -338,7 +345,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P2-07-L** (learn) Drill focus: token buckets; why the cache is bounded; why `getRemoteAddr()` and not `X-Forwarded-For` locally.
 
 ### P2-08 Password reset
-`feature` `area:security` `Q1` `Q8` `Q20`
+`feature` `area:security` `Q1` `Q8` `Q20` `name`
 - **Req:** 2.12, 2.13, 2.14, 31.3, 17.6
 - **Design:** §6.3 (reset flow), §6.6, §3.3 ("Errors that keep a write")
 - **Depends on:** P2-05, P2-07
@@ -359,11 +366,11 @@ P0-01 is the only agent task of Phase 0.
 - **Subtasks:**
   - [ ] BCrypt check and hashing outside the transaction; `READ_COMMITTED` transaction locking profile then user; stale-hash check (`400 CURRENT_PASSWORD_INCORRECT`), disabled check (`401`).
   - [ ] Password change ends every other session (Q8) and clears `mustChangePassword`.
-- **Done when:** `./mvnw verify -Dit.test=AccountSettingsIT` passes: wrong current password → `400`; taken email → `409`; after a password change the other session's refresh → `401` and the current one still works; a forced-change admin can change the password and then reach other routes.
+- **Done when:** `./mvnw verify -Dit.test=AccountSettingsIT` passes: `GET /api/me` as a player → `200` with `Cache-Control: no-store`; wrong current password → `400`; taken email → `409`; after a password change the other session's refresh → `401` and the current one still works; a forced-change admin can change the password and then reach other routes.
 - [ ] **P2-09-L** (learn) Drill focus: why the hash comparison happens again under the lock; `READ_COMMITTED` and gap locks on accounts without a profile.
 
 ### P2-10 Production safety checks and the first admin
-`feature` `area:security`
+`feature` `area:security` `name`
 - **Req:** 17.5, 17.6, 17.7, 17.4
 - **Design:** §21.3, §6.8
 - **Depends on:** P2-02, P2-04, P1-03
@@ -374,7 +381,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P2-10-L** (learn) Drill focus: why the checks run before the port opens; why the first admin may be called `admin` but a player may not.
 
 ### P2-11 Site layout, theme and error pages
-`feature` `area:frontend` `solo`
+`feature` `area:frontend` `solo` `name`
 - **Req:** 18.3, 32.2, 32.3, 23.6, 1.5
 - **Design:** §8.2, §8.5, §8.6, §6.7, §16.4 (`PageMeta`)
 - **Depends on:** P2-03
@@ -394,6 +401,7 @@ P0-01 is the only agent task of Phase 0.
 - **Files:** `{main}/web/LoginPageController.java` (`/register`, `/login` with the `next` allowlist, `/forgot-password`, `/reset-password`), `{tpl}/public/register.html`, `login.html`, `forgot-password.html`, `reset-password.html`, `{static}/js/lib/api.js`, `{static}/js/lib/auth.js`, `{static}/js/pages/register.js`, `login.js`, `forgot-password.js`, `reset-password.js`, `{test}/web/LoginNextParameterTest.java`, `docs/checklists/auth-pages.md`
 - **Subtasks:**
   - [ ] `api.js` sends Bearer only on API-chain routes, never on the session-chain and anonymous routes of §6.2; one refresh on `401`; problem details to field messages.
+  - [ ] `api.js` sends `Content-Type: application/json` on every session-chain `POST`, including the bodyless refresh (`fetch()` adds no `Content-Type` when there is no body, and P2-04 refuses that with `415`).
   - [ ] Register form with the eight sprite choices as labelled radio buttons (images added in P8-15), age and terms checkboxes linking `/terms`.
   - [ ] `next` checked on the server (regex of §6.2, ≤ 200 characters) and in `login.js` (`new URL`, same origin).
 - **Done when:** `./mvnw test -Dtest=LoginNextParameterTest` passes with the §24.3 list (`/play/lessons/3` and `/admin/users?page=2` kept; `//evil.example`, `/%5Cevil.example`, `/\evil.example`, `https://evil.example`, `/%09/evil.example` and a 201-character path replaced by `/play`), and `docs/checklists/auth-pages.md` is ticked against the Compose demo: register, log in, reload keeps the login, log out, forgot-password shows the same message for any email, the reset email arrives in Mailpit at `127.0.0.1:8025` and the link resets the password.
@@ -412,7 +420,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P2-13-L** (learn) Drill focus: the three layers that make the log uneditable; why entries hold ids and not names.
 
 ### P2-14 Local demo admin (the first part of `DemoDataSeeder`)
-`feature` `area:delivery`
+`feature` `area:delivery` `name`
 - **Req:** 17.4, 2.14
 - **Design:** §21.2 (`DemoDataSeeder`), §21.3 (order 4), §6.8 ("First admin password")
 - **Depends on:** P2-06, P2-08, P2-10, P1-05
@@ -429,7 +437,7 @@ P0-01 is the only agent task of Phase 0.
 |---|---|---|
 | 1 | — | P2-01, P2-02, P2-07 |
 | 2 | P2-03 (security config and catalogues) | — |
-| 3 | — | P2-04 (security wiring, `solo` for the security files and `application.yml`), P2-11 (`solo` for the layout), P2-13 (disjoint files) |
+| 3 | — | P2-04 (security wiring: the only task changing `SecurityConfig.java` after P2-03, `solo` for the security files and `application.yml`), P2-11 (`solo` for the layout), P2-13 (disjoint files) |
 | 4 | — | P2-05, P2-10 |
 | 5 | — | P2-06, P2-08 |
 | 6 | — | P2-09, P2-12, P2-14 |
@@ -482,7 +490,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P3-04-L** (learn) Drill focus: how a beat line picks recap, Trusted, Wary or default text; why the report fails the build on an unreachable line.
 
 ### P3-05 Seed converter: blog posts, public text rule and the committed seed
-`content` `feature` `area:content` `area:blog-seo`
+`content` `feature` `area:content` `area:blog-seo` `name`
 - **Req:** 4.6, 15.2, 15.9, 15.11, 1.2, 33.1
 - **Design:** §4.8 ("Blog posts", "Public text rule", "Validation"), §16.1
 - **Depends on:** P3-04
@@ -534,10 +542,10 @@ P0-01 is the only agent task of Phase 0.
 - **Done when:** `./mvnw test -Dtest=BalanceContentTableTest` passes on the committed seed, and fails when one difficulty in the script's `CONTENT` table is edited.
 - [ ] **P3-09-L** (learn) Drill focus: why a content change forces a balance re-run.
 
-- [ ] **A-11** Approve the three blog posts and give their publication dates, the Destiny post one day before the other two (D210). `author` · **Blocks:** P3-10.
+- [ ] **A-11** Approve the three blog posts and give their publication dates, the Destiny post one day before the other two (D210). `author` `name` · **Blocks:** P3-10.
 
 ### P3-10 Publish the approved blog posts
-`content` `area:blog-seo`
+`content` `area:blog-seo` `name`
 - **Req:** 15.11, 15.2
 - **Design:** §4.8 ("Blog posts"), §16.1
 - **Depends on:** A-11, P3-05
@@ -758,7 +766,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P4-18-L** (learn) Drill focus: why rewards outside a response become notifications; how the dedupe key aggregates royalties.
 
 ### P4-19 Anonymous sample challenge
-`feature` `area:learning`
+`feature` `area:learning` `name`
 - **Req:** 1.4, 3.5
 - **Design:** §7.4 (SampleChallengeController), §9.3 (sample seed), §6.6, §21.3 (order 3)
 - **Depends on:** P3-08, P3-06, P2-07
@@ -815,7 +823,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P5-03-L** (learn) Drill focus: why the outcome is saved before any animation; trace a destruction through every row it changes.
 
 ### P5-04 Presenter switch
-`feature` `area:alchemy`
+`feature` `area:alchemy` `name`
 - **Req:** 17.7
 - **Design:** §12.5, §7.4 (PresenterController)
 - **Depends on:** P5-03
@@ -936,7 +944,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P6-06-L** (learn) Drill focus: why the vote takes the exclusive entry lock before inserting; how attribution follows a rename or deletion.
 
 ### P6-07 AI provider configuration and chat memory
-`feature` `area:ai` `Q27`
+`feature` `area:ai` `Q27` `name`
 - **Req:** 16.2, 16.5, 16.6, 17.1, 17.2
 - **Design:** §17.1, §17.2 ("The memory repository writes a diff"), §17.4
 - **Depends on:** P1-02, P4-04
@@ -964,8 +972,8 @@ P0-01 is the only agent task of Phase 0.
 - **Files:** `{main}/mentor/MentorService.java`, `{main}/mentor/MentorController.java`, `{main}/mentor/MentorPurgeJob.java` (03:30 Madrid), `{test}/mentor/MentorAccessTest.java`, `{test}/mentor/MentorServiceIT.java`
 - **Subtasks:**
   - [ ] Access table (lesson, replay and review runs and unlocked lessons; `409 MENTOR_NOT_AVAILABLE` in test-outs; `403` on a locked lesson); quota reservation under run, profile and `DailyActivity` locks with refund on failure; `mentorUsed` forfeits the bonus (Q2); model call outside any transaction; `recordExchange` at `READ_COMMITTED`.
-- **Done when:** `./mvnw test -Dtest=MentorAccessTest` and `./mvnw verify -Dit.test=MentorServiceIT` pass (stubbed `ChatModel`): a throwing model refunds the quota and restores `mentorUsed`; the 21st message of the day → `429 MENTOR_DAILY_LIMIT`; a mentor message and an answer on one item in parallel complete without deadlock; 10 players with consecutive ids send their first mentor message on one lesson in parallel, 50 rounds, with no MySQL 1213 or 1062 (the first `MentorConversation` rows of §24.2); the nightly purge deletes messages older than 7 days; the 2 s timeout against a silent socket → `503 AI_UNAVAILABLE` (Q1) within 5 s with exactly one request. **Merge gate:** this branch merges to `main` only after P6-11 passes on a branch that contains it (§17.4: the latency criterion holds before the AI feature is merged).
-- [ ] **P6-09-L** (learn) Drill focus: why the model call happens outside the transaction; trace a refund.
+- **Done when:** `./mvnw test -Dtest=MentorAccessTest` and `./mvnw verify -Dit.test=MentorServiceIT` pass (stubbed `ChatModel`): a throwing model refunds the quota and restores `mentorUsed`; the 21st message of the day → `429 MENTOR_DAILY_LIMIT`; a mentor message and an answer on one item in parallel complete without deadlock; 10 players with consecutive ids send their first mentor message on one lesson in parallel, 50 rounds, with no MySQL 1213 or 1062 (the first `MentorConversation` rows of §24.2); the nightly purge deletes messages older than 7 days, then deletes a conversation whose last message was purged (one conversation per transaction, its row locked first, §17.2) and keeps one that still has a newer message; the 2 s timeout against a silent socket → `503 AI_UNAVAILABLE` (Q1) within 5 s with exactly one request. **Merge gate:** this branch merges to `main` only after P6-11 passes on a branch that contains it (§17.4: the latency criterion holds before the AI feature is merged).
+- [ ] **P6-09-L** (learn) Drill focus: why the model call happens outside the transaction; trace a refund; why the purge removes empty conversations one at a time under the conversation's lock.
 
 ### P6-10 AI pre-check of submissions
 `feature` `area:ai` `Q1`
@@ -1036,7 +1044,7 @@ P0-01 is the only agent task of Phase 0.
 - [ ] **P7-03-L** (learn) Drill focus: what is deleted, what is anonymised, and why the subject key keeps metrics stable.
 
 ### P7-04 Data export
-`feature` `area:privacy`
+`feature` `area:privacy` `name`
 - **Req:** 23.3
 - **Design:** §18.3, §6.6
 - **Depends on:** P5-03, P6-04, P6-09
@@ -1116,7 +1124,7 @@ Phases 5, 6 and 7 overlap: their packages are disjoint, so a P7 task may run bes
 Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only pass, light and dark theme, phone width, the page's own cases) and ticks it against the Compose demo; page-specific CSS goes in `{static}/css/pages/<page>.css`, never in `site.css`.
 
 ### P8-01 Shared front-end modules and vendored libraries
-`feature` `area:frontend` `solo` `Q33`
+`feature` `area:frontend` `solo` `Q33` `name`
 - **Req:** 6.6, 11.7, 11.10, 10.4, 32.1
 - **Design:** §2 (vendored Phaser 3.90.0 and highlight.js 11.12.0), §8.2 (`sound.js`, `code.js`, `inline.js`, `dialog.js`, `format.js`), §8.6
 - **Depends on:** P2-12
@@ -1126,7 +1134,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-01-L** (learn) Drill focus: why no content string is parsed as HTML; why Phaser loads as a classic script.
 
 ### P8-02 Landing, privacy and terms pages
-`feature` `area:frontend` `area:privacy` `Q9` `Q28`
+`feature` `area:frontend` `area:privacy` `Q9` `Q28` `name`
 - **Req:** 1.1, 1.2, 1.3, 1.4, 1.5, 3.5, 23.1, 23.2, 23.6, 16.5
 - **Design:** §8.1, §18.1, §16.4 (`PageMeta`, Open Graph), §4.8 ("Public text rule", D212)
 - **Depends on:** P8-01, P4-19
@@ -1138,7 +1146,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-02-L** (learn) Drill focus: server rendering for search engines; why the public site never mentions the course.
 
 ### P8-03 Blog, concept pages, sitemap, robots and RSS
-`feature` `area:blog-seo`
+`feature` `area:blog-seo` `name`
 - **Req:** 15.1, 15.4, 15.5, 15.6, 15.10, 33.1, 33.2, 33.3, 22.3, 1.5
 - **Design:** §16.1, §16.3, §16.4, §8.1
 - **Depends on:** P5-08, P8-01, P3-06
@@ -1192,7 +1200,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-06c-L** (learn) Drill focus: what the result screen reads from `AnswerResult`; why practice answers do not change the score.
 
 ### P8-07 Run page: hint, report and the mentor panel
-`feature` `area:frontend` `area:ai` `Q2`
+`feature` `area:frontend` `area:ai` `Q2` `name`
 - **Req:** 24.7, 24.9, 16.4, 16.6, 34.18
 - **Design:** §8.4, §17.2 ("When no model is reachable", "Where the mentor is offered")
 - **Depends on:** P8-06c, P4-16, P6-09
@@ -1213,7 +1221,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 `feature` `area:frontend` `Q33`
 - **Req:** 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 25.1, 32.2, 32.3
 - **Design:** §8.3 ("Buildings and their repairs", "Coming soon", "Nodes and walking", "Which lesson stands on which node", fallback and themes)
-- **Depends on:** P8-08, P8-04
+- **Depends on:** P8-08, P8-04, P9-08 (the coming-soon `locked.png` renders, the test-out sign and the Review node props this checklist looks at)
 - **Files:** `{static}/js/scenes/campus-scene.js`, `{tpl}/play/panel.html` (canvas with `aria-hidden`, list toggle), `docs/checklists/campus.md`; removes `CampusSpikePageController.java` and `campus-spike.html`
 - **Done when:** the campus checklist items of §24.5 for this task are ticked: every stage of the Annex after passing lessons one by one; a coming-soon building; a building with no stage drawn as an empty plot without switching to the list; a stage capped at the highest listed stage; the Review node at the entrance greyed when unavailable; test-out signs; node colour plus icon per state; resize, pan and zoom on a phone width; WebGL disabled or a missing texture → the list view with an error in the console; both themes.
 - [ ] **P8-09-L** (learn) Drill focus: why the server sends the stage uncapped and the scene caps it.
@@ -1222,17 +1230,17 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 `feature` `area:frontend` `Q33`
 - **Req:** 5.3, 5.4, 26.4
 - **Design:** §8.3 (walking along the waypoint graph, restoration change, "More in the list view" signpost)
-- **Depends on:** P8-09, P9-09, P7-05, P7-06, P2-14 (the signpost case adds a lesson through the admin API as the demo admin)
+- **Depends on:** P8-09, P9-09, P9-06 and P9-07 (the Depot's and Head Office's stages and `restored.png`, without which chapters 2 and 3 show no restoration), P7-05, P7-06, P2-14 (the signpost case adds a lesson through the admin API as the demo admin)
 - **Files:** `{static}/js/scenes/campus-scene.js`, `{static}/js/scenes/campus-walk.js`, `docs/checklists/campus.md`
-- **Done when:** the remaining campus checklist items of §24.5 are ticked: clicking an available node walks the player's sprite along the shortest waypoint route facing the right direction, with each of the eight character atlases checked walking in all four directions, then opens the lesson panel; a rise in stage or `restored` plays the dust puff and cross-fade once (a plain cross-fade with reduced motion); a test-out of chapter 3 shows the three end beats in order with each building's restoration; a chapter with one regular lesson more than its plot's `nodes` (the extra lesson and its challenge added and published with the demo admin's token through `POST /api/admin/lessons` and the admin challenge route, §24.5) shows the signpost and the console warning, and that lesson starts from the list view.
+- **Done when:** the remaining campus checklist items of §24.5 are ticked: clicking an available node walks the player's sprite along the shortest waypoint route facing the right direction, with each of the eight character atlases checked walking in all four directions, then opens the lesson panel; a rise in stage or `restored` plays the dust puff and cross-fade once (a plain cross-fade with reduced motion); every stage of the Depot and of Head Office after passing their lessons one by one (§24.5; P8-09 did the Annex); a test-out of chapter 3 shows the three end beats in order with each building's restoration; a chapter with one regular lesson more than its plot's `nodes` (the extra lesson and its challenge added and published with the demo admin's token through `POST /api/admin/lessons` and the admin challenge route, §24.5) shows the signpost and the console warning, and that lesson starts from the list view.
 - [ ] **P8-10-L** (learn) Drill focus: breadth-first search on the waypoint graph.
 
 ### P8-11 Roll port: the prototype scene on the production stack (the first alchemy task)
-`feature` `area:alchemy` `area:frontend` `Q33` `Q34`
+`feature` `area:alchemy` `area:frontend` `Q33` `Q34` `name`
 - **Req:** 28.1, 28.3, 28.4, 28.5, 28.6, 28.7, 28.8, 28.10, 28.12, 32.1, 10.9
 - **Design:** §13.6, §13.3, §13.4, §13.5, §8.1 (`/admin/alchemy/prototype`), §8.7 (asset moves and credits)
 - **Depends on:** P8-01, P2-11, P9-01, P2-14 (the page is under `/admin/**`, so every check logs in as the demo admin)
-- **Files:** `{static}/js/scenes/alchemy-scene.js` (from `scene.js`), `roll-tuning.js` (from `tuning.js`, `ROLL_TUNING_DEFAULTS` unchanged), `roll-art.js` (from `art.js`), `{static}/js/pages/alchemy-prototype.js` (the prototype controls and tuning panel, no server calls), `{main}/web/AlchemyPrototypePageController.java` (`@Profile("local")`), `{tpl}/admin/alchemy-prototype.html`, `{static}/css/pages/alchemy.css` (from the prototype's `css/style.css`, with the prototype's `#page-dark` overlay renamed to the design's full-page `<div class="roll-dim">`, whose opacity and transition the page script sets through the CSSOM on the scene's `alchemy:dark` event, §13.5), `{static}/images/fx/`, `{static}/images/ui/`, `{static}/sounds/` (every file of the prototype's `assets/sfx/`, unchanged), `art/licenses/` (the prototype's `assets/licenses/*-License.txt`, one per Kenney pack), entries in `art/sources.json`, `art/outputs.json` and `CREDITS.md` (from the prototype's `CREDITS.md`, following the provenance rule), `tools/roll-check.mjs` (from `tools/check-in-browser.mjs`), `docs/checklists/roll.md`
+- **Files:** `{static}/js/scenes/alchemy-scene.js` (from `scene.js`), `roll-tuning.js` (from `tuning.js`, `ROLL_TUNING_DEFAULTS` unchanged), `roll-art.js` (from `art.js`), `{static}/js/pages/alchemy-prototype.js` (the prototype controls and tuning panel, no server calls), `{main}/web/AlchemyPrototypePageController.java` (`@Profile("local")`), `{tpl}/admin/alchemy-prototype.html`, `{static}/css/pages/alchemy.css` (from the prototype's `css/style.css`, with the prototype's `#page-dark` overlay renamed to the design's full-page `<div class="roll-dim">`, whose opacity and transition the page script sets through the CSSOM on the scene's `alchemy:dark` event, §13.5), `{static}/images/fx/`, `{static}/images/ui/`, `{static}/sounds/` (every file of the prototype's `assets/sfx/`, unchanged), `art/licenses/kenney-<pack>.txt` (copied byte for byte from the prototype's `assets/licenses/<pack>-License.txt`, following the `art/licenses/kenney-modular-characters.txt` convention on `main`, for the eight packs whose files are ported: `particle-pack`, `ui-pack`, `game-icons`, `sci-fi-sounds`, `digital-audio`, `interface-sounds`, `impact-sounds` and `music-jingles`; not `furniture-kit` or `food-kit`, whose only files are the stand-ins that are not copied), each pack a `kenney-<pack>` source in `art/sources.json` whose `licenseFile` names that file, entries in `art/outputs.json`, and `CREDITS.md` rows for the same eight packs (from the prototype's `CREDITS.md`, following the provenance rule), `tools/roll-check.mjs` (from `tools/check-in-browser.mjs`), `docs/checklists/roll.md`
 - **Placement:** runs right after P8-01 and before P5-02 and P5-03 (Phase 5 map, slot 0), because the design makes the port the first alchemy task (§13.6); it needs no alchemy backend, only the demo admin login (P2-14).
 - **Not copied:** the prototype's `assets/items/` stand-ins (`kenney_keyboard.png`, `kenney_mug.png`): §13.6 takes item art from the rendered desk items (P9-10) with `roll-art.js`'s drawn keyboard as the fallback, so the stand-ins have no place in production; `js/rules.js` is dropped as §13.6 says.
 - **Subtasks:**
@@ -1261,7 +1269,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 `feature` `area:frontend` `area:economy`
 - **Req:** 19.4, 19.5, 10.5, 10.6, 10.9, 10.10, 12.3, 20.10
 - **Design:** §8.1 (`/play/shop`, `/play/desk`), §11.3, §10.7, §8.6 (rarity labels)
-- **Depends on:** P8-12, P5-01, P4-08, P5-04, P7-02 (items at the glow tiers are made with grants and presenter-forced rolls)
+- **Depends on:** P8-12, P5-01, P4-08, P5-04, P7-02 (items at the glow tiers are made with grants and presenter-forced rolls), P9-10 (the item images the desk shows; the design gives a drawn fallback only to the alchemy scene, §13.6, so the desk and shop pages wait for the real images instead of inventing a fallback)
 - **Files:** `{main}/web/ShopDeskPageController.java` (`/play/shop`, `/play/desk`), `{tpl}/play/shop.html`, `desk.html`, `{static}/js/pages/shop.js`, `desk.js`, `docs/checklists/shop-desk.md`
 - **Done when:** `docs/checklists/shop-desk.md` is ticked: offers with prices; buying updates the wallet; too little Story Points shows the `409` message and changes nothing; the desk shows five slots with item images, levels and glow tiers at +7/+10/+13/+15; equip, swap and unequip; owned duplicates listed; title equip; badges with rarity shown by colour and text.
 - [ ] **P8-13-L** (learn) Drill focus: why the shop and desk pages come after the roll port (§13.6).
@@ -1276,7 +1284,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-14-L** (learn) Drill focus: what a visitor can and cannot see on a profile.
 
 ### P8-15 Account page and the sprite picker images
-`feature` `area:frontend` `area:privacy` `Q8`
+`feature` `area:frontend` `area:privacy` `Q8` `name`
 - **Req:** 12.3, 12.4, 12.5, 23.3, 21.5, 30.1, 2.16
 - **Design:** §8.1 (`/account`, `/register`), §18.2, §18.3, §8.7 (character atlases)
 - **Depends on:** P7-03, P7-04, P9-09, P2-12
@@ -1386,7 +1394,7 @@ P8-01 and P8-11 run earlier, in slot 0 of the Phase 5 map, so they are not repea
 | 6 | — | P8-21 (after A-10) |
 | 7 | P8-22 (fixes across every page) | — |
 
-**Waits on other phases.** A Phase 8 task starts only when its earlier-phase dependencies are merged, whatever its slot: P8-12 and P8-13 need P5-04 and P7-02; P8-14 needs P5-04, P7-02 and P7-03; P8-15 and P8-16 need P7-03; P8-10 needs P7-05 and P7-06; P8-07 and P8-19 wait for the P6-11 merge; every admin-page task and P8-11 need P2-14.
+**Waits on other phases.** A Phase 8 task starts only when its dependencies in other phases are merged, whatever its slot: P8-09 needs P9-08; P8-10 needs P9-06 and P9-07; P8-13 needs P9-10 (which itself follows P8-12, so P8-13 starts after slot 2's P8-12 and the P9-10 render); P8-12 and P8-13 need P5-04 and P7-02; P8-14 needs P5-04, P7-02 and P7-03; P8-15 and P8-16 need P7-03; P8-10 needs P7-05 and P7-06; P8-07 and P8-19 wait for the P6-11 merge; every admin-page task and P8-11 need P2-14.
 
 **Shared files.** Each page task writes its own page controller (process rule "One page controller per page task") and otherwise its own templates, scripts and CSS. The exceptions are files that a task extends after an earlier task created them: `panel.html` is shared by P8-04, P8-09 and P8-10; `run.js` by P8-06a, P8-06b and P8-06c; `alchemy-scene.js` by P8-11, P8-12 and P9-11; `content.html` by P8-18a, P8-18b and P8-18c, which merge in that order (P8-18d has its own pages and controller). Each of these sets merges one after another.
 
@@ -1594,20 +1602,20 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `./mvnw verify -Dit.test=AuthorizationMatrixIT` passes with every route of §7.4 run as anonymous, PLAYER and ADMIN (session routes with and without a cookie), and every page of §8.1 requested as anonymous, player and admin.
 
 ### P10-03 Bruno collection skeleton, setup, anonymous folder and its checks
-`test` `feature` `area:delivery` `Q25`
+`test` `feature` `area:delivery` `Q25` `name`
 - **Req:** 18.5, 18.1, 3.5, 3.2, 3.3
 - **Design:** §24.4 ("Logins and tokens", "Checks on the collection", "Limits per run")
 - **Depends on:** P10-01b, P10-02
 - **Files:** `src/test/resources/bruno/pending-folders.txt` (the folders not written yet: `10-learning`, `20-economy-alchemy`, `30-community`, `40-admin-content`, `50-admin-users`, `60-account-teardown`), `bruno/destiny/bruno.json`, `collection.bru` (pre-request script: role token, renewal through the refresh route, fallback logins), `environments/local.bru` (`baseUrl`, `adminEmail`, `authorEmail`, `lessonAnswers`, `communityPromptPreview`, `communityAnswer`), `00-setup/*.bru` (`runId`, register P and Q, log in admin and author, find user ids), `90-anonymous/*.bru` (public routes and wrong-role checks), `{test}/bruno/BrunoCollectionTest.java`
 - **Subtasks:**
   - [ ] Check `bru.setVar`, `bru.getVar`, `bru.runRequest`, `req.setHeader` against Bruno CLI 4.4.0 (`npm i -g @usebruno/cli@4.4.0`); record what was checked.
-  - [ ] Session-chain requests send `Origin` and an explicit `Cookie` header.
+  - [ ] Session-chain requests send `Origin`, an explicit `Cookie` header and `Content-Type: application/json`; this includes the bodyless renewal request in `collection.bru`, which P2-04 would otherwise refuse with `415 UNSUPPORTED_MEDIA_TYPE`.
   - [ ] `BrunoCollectionTest` maps each `RouteCatalog` route to the folder that must hold its request; a route whose folder is listed in `pending-folders.txt` is reported in the test output, not failed. Each of P10-04 to P10-07 removes its folder from the file, and P10-08 deletes the file, after which every route must be covered.
 - **Done when:** `bru run --env local 00-setup 90-anonymous` passes against the demo, and `./mvnw test -Dtest=BrunoCollectionTest` passes its three checks (every `RouteCatalog` route outside the pending folders has a request, destructive requests use only runtime ids, and the answer tables grade as correct with the real graders over the seed JSON); deleting a request from `90-anonymous` makes it fail naming the route.
 - [ ] **P10-03-L** (learn) Drill focus: how the collection logs in three roles without the cookie jar; why ids must come from runtime variables.
 
 ### P10-04 Bruno folder 10-learning
-`test` `area:delivery` `Q1`
+`test` `area:delivery` `Q1` `name`
 - **Req:** 18.5
 - **Design:** §24.4 ("Fixtures": lessons 1 and 2, review, mentor, beats, report)
 - **Depends on:** P10-03
@@ -1615,7 +1623,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 10-learning` passes: P passes `hello-checkout`, answers `making-decisions` with one deliberate wrong first answer, finishes a review that empties the pool, sends one mentor message (`200` or `503 AI_UNAVAILABLE`), marks beats seen and reports a problem; `./mvnw test -Dtest=BrunoCollectionTest` passes with `10-learning` no longer pending.
 
 ### P10-05 Bruno folder 20-economy-alchemy
-`test` `area:delivery` `Q29`
+`test` `area:delivery` `Q29` `name`
 - **Req:** 18.5
 - **Design:** §24.4 (grant, purchase, desk, quote, duck refusal, presenter, enhancement)
 - **Depends on:** P10-04
@@ -1623,7 +1631,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 10-learning 20-economy-alchemy` passes, including the `+1` quote with `useRubberDuck=true` → `400 DUCK_NOT_APPLICABLE` and a presenter-forced `SUCCESS`; `./mvnw test -Dtest=BrunoCollectionTest` passes with the folder no longer pending.
 
 ### P10-06 Bruno folder 30-community
-`test` `area:delivery`
+`test` `area:delivery` `name`
 - **Req:** 18.5
 - **Design:** §24.4 (the seeded author's submission, re-queued pre-check, reject; P's solve and vote)
 - **Depends on:** P10-03
@@ -1631,7 +1639,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 30-community` passes, the author's pending count returns to 1, and `./mvnw test -Dtest=BrunoCollectionTest` passes with the folder no longer pending.
 
 ### P10-07 Bruno folder 40-admin-content
-`test` `area:delivery`
+`test` `area:delivery` `name`
 - **Req:** 18.5
 - **Design:** §24.4 (draft chapter `bruno-{{runId}}` on `lab`, lesson, challenge, beat, reward, milestone, offer, post, preview, promotion, delete order)
 - **Depends on:** P10-03
@@ -1639,7 +1647,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 40-admin-content` passes, every `DELETE` really deletes (`404` afterwards), and the seeded community entry ends `PUBLISHED`; `./mvnw test -Dtest=BrunoCollectionTest` passes with the folder no longer pending.
 
 ### P10-08 Bruno folders 50-admin-users and 60-account-teardown
-`test` `area:delivery`
+`test` `area:delivery` `name`
 - **Req:** 18.5
 - **Design:** §24.4 (`50-admin-users`, `60-account-teardown`)
 - **Depends on:** P10-05, P10-06, P10-07
@@ -1647,7 +1655,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** the full `bru run --env local` passes and `./mvnw test -Dtest=BrunoCollectionTest` passes with no pending file, so every `RouteCatalog` route has a request.
 
 ### P10-09 Bruno repeatability and rate-limit check
-`test` `area:delivery`
+`test` `area:delivery` `name`
 - **Req:** 18.5
 - **Design:** §24.4 ("repeatable", "Writes to seeded records", "Limits per run")
 - **Depends on:** P10-08
@@ -1667,11 +1675,11 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Req:** —
 - **Design:** §4.1 (closing re-check task), §4.2, §5
 - **Depends on:** P10-08
-- **Files:** `docs/diagrams/class-diagram.md`, `docs/diagrams/use-case-diagram.md`, `design.md` is not changed (differences are listed in the task for the author, starting with the one known naming difference: the pure rule class `UnlockRules`, which §3.2's package tree calls `UnlockService`)
-- **Done when:** every JPA entity and embeddable under `{main}` appears in the class diagram with its persistent attributes and associations (checked with a script that lists entity fields by reflection and diffs them against the diagram), every route group of the use-case diagram exists, and the author has accepted any difference.
+- **Files:** `docs/diagrams/class-diagram.md`, `docs/diagrams/use-case-diagram.md`, `{test}/docs/ClassDiagramCoverageTest.java` (lists every `@Entity` and `@Embeddable` under `com.destiny` with its persistent fields and associations by reflection and fails on any that the Mermaid views of `class-diagram.md` lack, so the diagram cannot drift after release); `design.md` is not changed (differences are listed in the task for the author, starting with the one known naming difference: the pure rule class `UnlockRules`, which §3.2's package tree calls `UnlockService`)
+- **Done when:** `./mvnw test -Dtest=ClassDiagramCoverageTest` passes, so every JPA entity and embeddable under `{main}` appears in the class diagram with its persistent attributes and associations, every route group of the use-case diagram exists, and the author has accepted any difference.
 
 ### P10-12 README, part 1: description, diagrams, setup and technologies
-`docs` `area:delivery` `Q33`
+`docs` `area:delivery` `Q33` `name`
 - **Req:** 17.1, 17.2, 17.3, 17.4, 16.6
 - **Design:** §4.1, §5, §2, §6.1 (SSH forward), §17.4 (demo hardware), §21.2, §21.3, §8.1 (bootcamp context belongs in the README, D212)
 - **Depends on:** P10-11, P10-09
@@ -1684,18 +1692,18 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** a fresh clone followed step by step from the README on a clean machine reaches a working demo, and every Mermaid block renders on GitHub (author checks on the pushed branch).
 
 ### P10-13 README, part 2: routes, links, future work, resources, team, licence and badges
-`docs` `area:delivery` `Q1` `Q25` `Q27`
+`docs` `area:delivery` `Q1` `Q25` `Q27` `name`
 - **Req:** 18.1
 - **Design:** §7.4, §6.5 ("User (cookie)"), §25 (rubric alignment), §8.7 (`CREDITS.md`)
 - **Depends on:** P10-12, P1-07
-- **Files:** `README.md`, `CREDITS.md`
+- **Files:** `README.md`, `CREDITS.md`, `{test}/docs/ReadmeRoutesTest.java`
 - **Subtasks:**
-  - [ ] **Controllers and Routes structure**: one table per controller from §7.4 with method, path, role (Public, User, User (cookie), Player, Admin, Admin (local)), request, response and status codes, including `202`, `405`, `413`, `503` (Q1) and the session chain's `415` (Questions for the author, entry 12).
+  - [ ] **Controllers and Routes structure**: one table per controller from §7.4 with method, path, role (Public, User, User (cookie), Player, Admin, Admin (local)), request, response and status codes, including `202`, `405`, `413`, `503` (Q1) and the session chain's `415 UNSUPPORTED_MEDIA_TYPE` (Questions for the author, entry 12).
   - [ ] **Extra links**: slides, project board, Bruno collection. **Future Work**: code execution sandbox, branching story, Phaser 4, `spring-ai-session` migration (Q27), Redis for multi-instance, MCP server, more chapters. **Resources**: `CREDITS.md` (Kenney CC0, word lists, sound sources), libraries. **Team members**. **License**: MIT for code and content, Kenney CC0, community submissions CC BY-SA 4.0. Badges: CI build, licence, Java 25, Spring Boot 4.2.
-- **Done when:** every route of `RouteCatalog` appears in the README table (checked by a small test-scope script that compares the two), the README has the nine brief sections in order plus licence and badges, and the CI badge shows the latest `main` build.
+- **Done when:** `./mvnw test -Dtest=ReadmeRoutesTest` passes (`{test}/docs/ReadmeRoutesTest.java`, added to this task's files, parses the README's route tables and fails on any `RouteCatalog` route missing from them, so the README cannot drift after release), the README has the nine brief sections in order plus licence and badges, and the CI badge shows the latest `main` build.
 
 ### P10-14 Presentation
-`docs` `area:delivery`
+`docs` `area:delivery` `name`
 - **Req:** —
 - **Design:** project constraint 9
 - **Depends on:** P10-12
@@ -1705,7 +1713,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** the PDF exports with 7–11 slides, a timed read-through of the slide part takes about 3 minutes, and the author approves the draft.
 
 ### P10-15 Demo script and kit
-`docs` `area:delivery`
+`docs` `area:delivery` `name`
 - **Req:** 17.7, 17.1
 - **Design:** §12.5 (presenter switch), §21.2, §24.4 (reset before a demo)
 - **Depends on:** P10-01b, P8-21
@@ -1758,7 +1766,8 @@ A-01 ─► A-04 ─► A-02 ─► P1 ─► P2 ─► P3 ─► P4 ─► P5 �
                                                    └─► P8 (pages follow their APIs; most also wait for P7-02 or P7-03)
 P2-11, P2-12 ─► P8-01 ─┐
 P2-14 demo admin ──────┴─► P8-11 roll port ─► P5-02, P5-03 (alchemy backend) ─► P8-12 ─► P8-13;  P8-11 ─► A-10 ─► P8-21
-A-13 (Phase 0) ─► A-14
+A-13 (Phase 0) ─► A-14;  A-18 rename scope (Phase 0) ─► A-04, P1-01
+P9-08 ─► P8-09;  P9-06, P9-07 ─► P8-10;  P8-12 ─► P9-10 ─► P8-13
 A-05 ─► A-06 ─► P9 (rig pilot P9-02/P9-03 first, with the whole layout; runs beside P2–P8) ─► P9-04 ─► P9-09 ─► P8-08 campus spike
 P6-09, P6-10 (branches) ─► P6-11 latency gate ─► merge of all three
 P9-12, A-09, P9-13, P9-14 done (fd12392, D221, 7aa3631);  A-11 ─► P3-10 ─► P10-01b
@@ -1771,7 +1780,7 @@ The binding order notes of the design are kept: the first migration task proves 
 
 **Method.** A script (kept outside the repository, at `.agents/tasks/destiny-tasks-plan-wf5b11/trace2.py`) reads `requirements.md` and counts the numbered acceptance criteria of Requirements 1–34; reads the `##`/`###` headings of `design.md` and lists its leaf sections; then reads this plan's `Req:` and `Design:` lines (and the `Req:`/`§` references of the C- and A- entries) and maps each criterion and each section to the tasks that cite it. §24.1 (unit-test cases) and §24.2 (integration-test cases) are also mapped to every task whose done-criterion cites them, because most of their cases live in the done-criteria. The script also reports unknown criterion and section numbers, duplicate task ids, Q tags outside Q1–Q13, Q15–Q18, Q20–Q34, and `feature` tasks without a learn task.
 
-**Result.** 268 of 268 acceptance criteria are mapped to at least one task id; 124 of 124 leaf design sections (§1 to §27, counting each `###` subsection and each `##` section without subsections) are mapped; no unknown criterion or section numbers; no duplicate ids; every open question from Q1–Q13, Q15–Q18 and Q20–Q34 tags at least one task and no other Q is used; every `feature` task has its learn task. The plan has 163 entries: 5 finished prerequisites (C-01 to C-05), 17 author tasks (A-01 to A-17, of which A-03 and A-09 are done and A-07, A-08, A-12 and A-17 are conditional) and 141 agent tasks (P9-12, P9-13 and P9-14 done), 112 of them with a learn task.
+**Result.** 268 of 268 acceptance criteria are mapped to at least one task id; 124 of 124 leaf design sections (§1 to §27, counting each `###` subsection and each `##` section without subsections) are mapped; no unknown criterion or section numbers; no duplicate ids; every open question from Q1–Q13, Q15–Q18 and Q20–Q34 tags at least one task and no other Q is used; every `feature` task has its learn task. The plan has 164 entries: 5 finished prerequisites (C-01 to C-05), 18 author tasks (A-01 to A-18, of which A-03 and A-09 are done and A-07, A-08, A-12 and A-17 are conditional) and 141 agent tasks (P9-12, P9-13 and P9-14 done), 112 of them with a learn task.
 
 ### Requirement criteria → tasks
 
@@ -1955,8 +1964,8 @@ Each entry is an ambiguity found while planning, with its background and a propo
 6. **Which CI?** §21.2 says tests run "in CI and locally" without naming a CI, and the README needs a build badge. *Proposed:* GitHub Actions running `./mvnw -B verify` (P1-07); only the workflow file is written by an agent, nothing is created on GitHub.
 7. **Presentation format.** The brief allows any tool as long as the file is in the repository. *Proposed:* a Marp Markdown source plus its exported PDF in `docs/presentation/` (P10-14), so the slides diff like code; the alternative is a PowerPoint file.
 8. **The whole schema in the first migration task.** The design names `V1__accounts.sql`, `V2__content.sql`, …, `V9__audit_triggers.sql` and sets "V9 applies as the non-root user in Compose" as the first migration task's done-criterion (§4.7). This plan writes all nine files in that one task (P1-06), split by area as listed there, so parallel agents never compete for migration numbers and every later entity task validates against an existing schema. *Proposed:* agree. Mismatches that entity tasks find before the repository goes public (A-14) are fixed in the V1–V9 files themselves, as separate `solo` commits followed by `SchemaMigrationIT` and a "run `docker compose down -v`" note, because the schema has never been released and a stack of fix-up migrations would only clutter it; after A-14, every change is a new `V10+` migration marked `solo` (process rule "Schema fixes").
-9. **Must the tutor's check of the class diagram finish before Phase 1?** D229 settles the form (the diagram is a repository attachment, no separate idea presentation) but not whether building may start before the tutor answers. The brief lists the approval as a prerequisite. *Proposed:* yes, A-02 blocks P1-01 until the tutor has checked the diagram (the plan does this); a tutor's change request revises P0-01's diagram and design §4.2 before P1-06 writes the schema. A private repository needs the tutor added as a reader, which only the author can do.
+9. **Must the tutor's check of the class diagram finish before Phase 1?** D229 settles the form (the diagram is a repository attachment, no separate idea presentation) but not whether building may start before the tutor answers. The brief lists the approval as a prerequisite. *Proposed:* yes, A-02 blocks P1-01 until the tutor has checked the diagram (the plan does this); a tutor's change request revises P0-01's diagram and design §4.2 before P1-06 writes the schema. A private repository needs the tutor added as a reader, which only the author can do; A-02 includes that step.
 10. **Is this build machine demo-class hardware?** The AI latency criterion of §17.4 must be measured on a 4-core, 16 GB machine with no GPU. *Proposed:* if this machine matches, P6-11 runs here and A-12 is dropped; if it is stronger, A-12 runs the measurement on a matching machine.
 11. **How is "no unused code" checked?** The rubric's clean-code row asks for no unused code, and the design's toolchain (§2) names no static-analysis tool. *Proposed:* P1-01 adds an opt-in Maven profile `unused-check` running PMD with only five unused-code rules (`config/pmd-unused.xml`), kept out of the default build so a PMD problem with Java 25 can never block `./mvnw verify`; P10-17 requires `./mvnw -Punused-check verify` green. The alternative is an IntelliJ "Unused declaration" inspection run by the author before release.
-12. **Status code for a session-chain `POST` without `Content-Type: application/json`.** §6.7 makes that header one of the three CSRF layers of the session chain but gives no status for a refusal, and D228 (Q1) allowed only `202`, `405`, `413` and `503` beyond 18.1's list. *Proposed:* `415 Unsupported Media Type`, the code Spring MVC itself gives when a route's `consumes` does not match, applying Q1's principle ("allowed where it is the correct code"); P1-04 maps it and P2-04's `JsonContentTypeFilter` sends it, also for the bodyless refresh route. The alternative is `403 ORIGIN_REJECTED`, which stays inside 18.1's list but names the wrong cause.
-13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open") records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. The plan uses "Destiny" in names that later tasks build on: the Java package `com.destiny` and the artifact (P1-01), the `destiny.*` configuration keys, the `destiny_session` cookie and the `DESTINY_*` variables (P1-02, P1-05), `destiny.muted` (P8-01), `destiny-export.json` (P7-04), and the brand text of the layout, landing page, blog posts and README (P2-11, P8-02, C-05, P10-12). *Proposed:* decide the scope before P1-01 starts. If the rename covers only what users see (site name, page titles, posts, README), only P2-11, P8-02, P8-03, C-05/P3-10 and P10-12 change; if it also covers code names, P1-01, P1-02 and P1-05 change before they start and every `{main}` path follows the new package. A-13's trademark check then covers the new product name too.
+12. **Status code for a session-chain `POST` without `Content-Type: application/json`.** §6.7 makes that header one of the three CSRF layers of the session chain but gives no status for a refusal, and D228 (Q1) allowed only `202`, `405`, `413` and `503` beyond 18.1's list. *Proposed:* `415 Unsupported Media Type` with the new problem code `UNSUPPORTED_MEDIA_TYPE` (§23 has no row for it), the status Spring MVC itself gives when a route's `consumes` does not match, applying Q1's principle ("allowed where it is the correct code"). P1-04 adds the code to `ProblemCode` and the `ProblemWriter` that filters use; P2-04's `JsonContentTypeFilter` sends it, also for the bodyless refresh route, so `api.js` (P2-12), `SessionFlowIT` (P2-06) and the Bruno renewal request (P10-03) send `Content-Type: application/json` on every session-chain `POST`; the README table (P10-13) lists it. A design revision would add the row to §23. The alternative is `403 ORIGIN_REJECTED`, which stays inside 18.1's list but names the wrong cause.
+13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open" table) records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. Requirements and design both name the product "Destiny", so any rename starts with a revision of both. *Proposed:* decide the scope in author task A-18, which blocks A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys); until A-18 says otherwise, the plan uses "Destiny". Every task that uses the name carries the board label `name`, so a rename touches only those tasks: (a) **user-visible text only** changes P2-02 (the reserved username `destiny`, §6.3), P2-08 (the reset mail text), P2-11 (the site name in the layout and titles), P2-14 (the demo admin `admin@destiny.local`), C-05, A-11, P3-05 and P3-10 (the "meet Destiny" post and its public slug `learn-java-free-meet-destiny`), P7-04 and P8-15 (the export file `destiny-export.json`), P8-02 (the landing page), P8-03 (the blog and RSS titles), P10-12 and P10-13 (the README), P10-14 (the slides), P10-15 (the demo script) and A-04 (the repository name); (b) **also code names** adds P1-01 (the package `com.destiny` and the artifact), P1-02 (the `destiny.*` keys and the `destiny_session` cookie), P1-05 (the `DESTINY_*` variables and Compose), P1-06 (the database user `destiny`), P2-04, P2-05, P2-10, P4-19, P5-04, P6-07 and P8-07 (the `destiny.*` keys and `DESTINY_*` variables they use), P8-01 and P8-11 (the mute key `destiny.muted`) and P10-03 to P10-09 (the collection folder `bruno/destiny/`), and every `{main}` and `{test}` path follows the new package; (c) **no rename** changes nothing. A-13's trademark check then also covers "Marrowby & Teale" as the product's name.
