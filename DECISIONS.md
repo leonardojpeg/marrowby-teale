@@ -377,8 +377,11 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D225 | (Design Q16) **Streak milestone Story Points and the Lucky Commit pay every time a streak reaches 3, 7, 14 or 30 days**, including after a broken streak; streak badges are milestones granted once. |
 
+| D226 | (Design Q24) **Wrong answers in a failed test-out stay in the review pool** (a deliberate second exception to 5.10); the memorising risk is accepted for v1. |
+| D227 | (Portraits, author's "yes to all" on the reviewer's taste notes, read as "address all six") Revise the 12 portraits: (1) Ruth goes back to the smooth grey hair of the approved D221 pilot (remove the scalloped `natural-hair-edge`), keeping the other fixes; (2) Sunniva gets a clearer female read beyond the braid (e.g. longer hair part, earrings) and the darker green fleece of story.md; (3) Sunniva's and Gavin's worried expressions use different techniques, not both a sweat drop; (4) Barty's neutral mouth reads closed and patient, and his greying spreads through the beard rather than a chin patch; (5) Barty's and Gavin's hands grip the tin and the cup; (6) visible age cues so Gavin reads early forties and Sunniva mid-thirties, as far as the pack allows. |
+
 ## Open
 
-Design §27 questions Q1, Q6–Q9, Q12, Q13, Q15, Q17, Q18, Q20, Q24–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q6–Q9, Q12, Q13, Q15, Q17, Q18, Q20, Q25–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
