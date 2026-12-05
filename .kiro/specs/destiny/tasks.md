@@ -1,6 +1,6 @@
 # Implementation Plan — Destiny
 
-> Status: **v3, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D228, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
+> Status: **v3, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
 
 ## How to read this plan
 
@@ -81,7 +81,7 @@ Only the author can do these. Each one appears again in full at the point where 
 | Task | What | Placed in | Blocks |
 |---|---|---|---|
 | A-01 | Confirm the instructor's policy on AI-generated code (D203) | Phase 0 | all of Phase 1 |
-| A-02 | Get the teaching staff's approval of the idea and the UML class diagram | Phase 0 | all of Phase 1 |
+| A-02 | Submit the UML class diagram to the tutor as a repository attachment and get his check (D229) | Phase 0 | all of Phase 1 |
 | A-03 | Answer the open questions Q1–Q13, Q15–Q18, Q20–Q34 — **done**: all answered as proposed (D215–D228) | Phase 0 | — |
 | A-04 | Create the GitHub repository and the Projects board (D8) | Phase 0 | P1-01, P1-07 |
 | A-05 | Install Blender 4.5 LTS | Phase 9 | P9-02 (the rig pilot) |
@@ -106,7 +106,7 @@ The learn tasks (`<id>-L`) are also the author's: only he can sign them off.
 - [x] **A-03** Answer the open questions of design §27 one at a time (Q1–Q13, Q15–Q18, Q20–Q34). **Done:** every one answered as proposed: Q2 (D215), Q3 (D216), Q22 (D217), Q23 (D218), Q4 (D219), Q5 (D220), Q10 (D222), Q11 (D223), Q21 (D224), Q16 (D225), Q24 (D226), and Q1, Q6–Q9, Q12, Q13, Q15, Q17, Q18, Q20, Q25–Q34 (D228). If the author later reverses one: record the decision in `DECISIONS.md`, revise the design, then revise only the tasks with that Q tag before they start. `author`
 - [ ] **A-13** Trademark checks of "Marrowby & Teale" and "TallyBird" (D186, D198), done now so that a negative result renames the company or the payment provider before the seed JSON, the portraits and the blog posts are built on them. `author` · **Blocks:** A-14 (the repository goes public only after it).
 
-### P0-01 Diagrams for the staff review, learn-file template and checklist folder
+### P0-01 Diagrams for the tutor's check, learn-file template and checklist folder
 `docs` `area:delivery`
 - **Req:** —
 - **Design:** §4.1, §4.2, §5, §24.6
@@ -118,16 +118,16 @@ The learn tasks (`<id>-L`) are also the author's: only he can sign them off.
   - [ ] Write the checklist index naming the per-page checklists of §24.5 that the frontend tasks will add.
 - **Done when:** both diagram files render without a Mermaid error in VS Code's Markdown preview and on mermaid.live, and their code blocks are identical to design §4.2 and §5 (checked with `git diff --no-index` against blocks extracted from `design.md`).
 
-- [ ] **A-02** Present the project idea and the UML class diagram (`docs/diagrams/class-diagram.md`, from P0-01) to the teaching staff and get approval (brief, "Prerequisites"; project constraint 6; Questions for the author, entry 9). `author` · **Depends on:** P0-01 · **Blocks:** every P1 task.
-- [ ] **A-04** Create the GitHub repository (private, name chosen then, not `destiny`, D8) and the GitHub Projects board from the "Board" section: milestones, labels with colours, one item per task, subtasks. Push `main` with the planning history. `author` · **Depends on:** A-01, A-02 · **Blocks:** P1-01 (the brief wants the tasks on the board before building starts) and P1-07 (the CI badge needs the repository). Timing: Questions for the author, entry 2.
+- [ ] **A-04** Create the GitHub repository (private, name chosen then, not `destiny`, D8) and the GitHub Projects board from the "Board" section: milestones, labels with colours, one item per task, subtasks. Push `main` with the planning history. `author` · **Depends on:** A-01 · **Blocks:** A-02 (the diagram is submitted in the repository, D229), P1-01 (the brief wants the tasks on the board before building starts) and P1-07 (the CI badge needs the repository). Timing: Questions for the author, entry 2.
+- [ ] **A-02** Submit the UML class diagram (`docs/diagrams/class-diagram.md`, from P0-01) to the tutor as an attachment in the repository, and get his check (D229; brief, "Prerequisites"; project constraint 6; no separate presentation of the idea is needed). `author` · **Depends on:** P0-01, A-04 · **Blocks:** every P1 task (Questions for the author, entry 9).
 
 ### Phase 0 parallelism map
 
 | Slot | Runs alone | Can run together |
 |---|---|---|
 | 1 | — | P0-01 (no dependency), with the author's A-01 and A-13 beside it |
-| 2 | — | A-02 (needs P0-01) |
-| 3 | — | A-04 (needs A-01 and A-02); Phase 1 starts after it |
+| 2 | — | A-04 (needs A-01) |
+| 3 | — | A-02 (needs P0-01 and A-04); Phase 1 starts after it |
 
 P0-01 is the only agent task of Phase 0.
 
@@ -1754,7 +1754,7 @@ P10-04 to P10-08 each edit `src/test/resources/bruno/pending-folders.txt`, so th
 ## Cross-phase order at a glance
 
 ```
-A-01, A-02 ─► A-04 ─► P1 ─► P2 ─► P3 ─► P4 ─► P5 ─┬─► P6 ─► P7 ─► P10
+A-01 ─► A-04 ─► A-02 ─► P1 ─► P2 ─► P3 ─► P4 ─► P5 ─┬─► P6 ─► P7 ─► P10
                                                    └─► P8 (pages follow their APIs; most also wait for P7-02 or P7-03)
 P2-11, P2-12 ─► P8-01 ─┐
 P2-14 demo admin ──────┴─► P8-11 roll port ─► P5-02, P5-03 (alchemy backend) ─► P8-12 ─► P8-13;  P8-11 ─► A-10 ─► P8-21
@@ -1948,14 +1948,15 @@ The binding order notes of the design are kept: the first migration task proves 
 Each entry is an ambiguity found while planning, with its background and a proposed answer. The plan follows the proposed answer (or, for entry 1, the design's literal wording) until the author says otherwise.
 
 1. **Must every dependent task wait for the author's learn sign-off?** Design §24.6 says a feature's learn task "follows it directly, before later tasks build on that code", and this plan reads "Depends on X" as X and X-L. With several agents working in parallel and 112 learn tasks, the author's sign-offs become the pace of the whole build. *Proposed:* a task that changes X's code waits for X-L as written; a task that only calls X may start once X's walkthrough and drills are written, and every learn task of a phase is signed off before that phase's last task merges.
-2. **When are the GitHub repository and the board created?** D8 says "later"; the brief wants the tasks in the management tool "before starting" and the rubric counts commits per day and feature branches, which only GitHub shows. *Proposed:* A-04 creates both, private, right after A-01 and A-02 and before P1-01 (the plan's graph does this: P1-01 depends on A-04); the repository goes public only after the trademark checks (A-13). If the author prefers D8's "later" for the repository, only the board moves before P1-01, and P1-07 waits for the repository.
+2. **When are the GitHub repository and the board created?** D8 says "later"; the brief wants the tasks in the management tool "before starting" and the rubric counts commits per day and feature branches, which only GitHub shows. *Proposed:* A-04 creates both, private, right after A-01 and before A-02 and P1-01 (the plan's graph does this; D229 puts the diagram for the tutor in the repository, so the repository has to come first); the repository goes public only after the trademark checks (A-13).
 3. **Q35 in design §27.** *Settled:* the §27 note added on `main` (5789551) records Q35 as answered by D214, as this entry proposed. Kept here so the earlier review references still resolve; nothing is left to decide.
 4. **Where do the drills live?** §24.6 places the walkthrough in `docs/learn/<task-id>.md` and does not say where the drills go. *Proposed:* in the same file, with model answers hidden in `<details>` blocks (java-dojo's recall-first style), so walkthrough and drills stay together and public with the repository. The alternative is to log them in java-dojo's `coursework.html` as cards.
 5. **Source of the offensive-words list.** §6.3 names `security/offensive-words.txt` but no source. *Proposed:* the English list of "List of Dirty, Naughty, Obscene, and Otherwise Bad Words" (LDNOOBW, CC BY 4.0), credited in `CREDITS.md`; the common-passwords list is SecLists' 10 000 most common (MIT), as §6.3 says.
 6. **Which CI?** §21.2 says tests run "in CI and locally" without naming a CI, and the README needs a build badge. *Proposed:* GitHub Actions running `./mvnw -B verify` (P1-07); only the workflow file is written by an agent, nothing is created on GitHub.
 7. **Presentation format.** The brief allows any tool as long as the file is in the repository. *Proposed:* a Marp Markdown source plus its exported PDF in `docs/presentation/` (P10-14), so the slides diff like code; the alternative is a PowerPoint file.
 8. **The whole schema in the first migration task.** The design names `V1__accounts.sql`, `V2__content.sql`, …, `V9__audit_triggers.sql` and sets "V9 applies as the non-root user in Compose" as the first migration task's done-criterion (§4.7). This plan writes all nine files in that one task (P1-06), split by area as listed there, so parallel agents never compete for migration numbers and every later entity task validates against an existing schema. *Proposed:* agree. Mismatches that entity tasks find before the repository goes public (A-14) are fixed in the V1–V9 files themselves, as separate `solo` commits followed by `SchemaMigrationIT` and a "run `docker compose down -v`" note, because the schema has never been released and a stack of fix-up migrations would only clutter it; after A-14, every change is a new `V10+` migration marked `solo` (process rule "Schema fixes").
-9. **Has the teaching staff already approved the idea and the class diagram?** The brief requires it before building (A-02). *Proposed:* if it has happened, tick A-02 with the date; if not, present `docs/diagrams/class-diagram.md` from P0-01.
+9. **Must the tutor's check of the class diagram finish before Phase 1?** D229 settles the form (the diagram is a repository attachment, no separate idea presentation) but not whether building may start before the tutor answers. The brief lists the approval as a prerequisite. *Proposed:* yes, A-02 blocks P1-01 until the tutor has checked the diagram (the plan does this); a tutor's change request revises P0-01's diagram and design §4.2 before P1-06 writes the schema. A private repository needs the tutor added as a reader, which only the author can do.
 10. **Is this build machine demo-class hardware?** The AI latency criterion of §17.4 must be measured on a 4-core, 16 GB machine with no GPU. *Proposed:* if this machine matches, P6-11 runs here and A-12 is dropped; if it is stronger, A-12 runs the measurement on a matching machine.
 11. **How is "no unused code" checked?** The rubric's clean-code row asks for no unused code, and the design's toolchain (§2) names no static-analysis tool. *Proposed:* P1-01 adds an opt-in Maven profile `unused-check` running PMD with only five unused-code rules (`config/pmd-unused.xml`), kept out of the default build so a PMD problem with Java 25 can never block `./mvnw verify`; P10-17 requires `./mvnw -Punused-check verify` green. The alternative is an IntelliJ "Unused declaration" inspection run by the author before release.
 12. **Status code for a session-chain `POST` without `Content-Type: application/json`.** §6.7 makes that header one of the three CSRF layers of the session chain but gives no status for a refusal, and D228 (Q1) allowed only `202`, `405`, `413` and `503` beyond 18.1's list. *Proposed:* `415 Unsupported Media Type`, the code Spring MVC itself gives when a route's `consumes` does not match, applying Q1's principle ("allowed where it is the correct code"); P1-04 maps it and P2-04's `JsonContentTypeFilter` sends it, also for the bodyless refresh route. The alternative is `403 ORIGIN_REJECTED`, which stays inside 18.1's list but names the wrong cause.
+13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open") records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. The plan uses "Destiny" in names that later tasks build on: the Java package `com.destiny` and the artifact (P1-01), the `destiny.*` configuration keys, the `destiny_session` cookie and the `DESTINY_*` variables (P1-02, P1-05), `destiny.muted` (P8-01), `destiny-export.json` (P7-04), and the brand text of the layout, landing page, blog posts and README (P2-11, P8-02, C-05, P10-12). *Proposed:* decide the scope before P1-01 starts. If the rename covers only what users see (site name, page titles, posts, README), only P2-11, P8-02, P8-03, C-05/P3-10 and P10-12 change; if it also covers code names, P1-01, P1-02 and P1-05 change before they start and every `{main}` path follows the new package. A-13's trademark check then covers the new product name too.
