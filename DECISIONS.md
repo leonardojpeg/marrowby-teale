@@ -357,8 +357,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D215 | (Design Q2) **Asking the AI mentor about the current challenge before the first answer forfeits that challenge's first-try bonus**, like the written hint; the mentor panel says so before the player asks. |
 
+| D216 | (Design Q3) **A workplace scenario's reputation changes and Story Points count only the first time a player answers it**; replays still award its XP at the 25% replay rate. |
+
 ## Open
 
-Design §27 questions Q1, Q3–Q13, Q15–Q18, Q20–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q4–Q13, Q15–Q18, Q20–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
