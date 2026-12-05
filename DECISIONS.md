@@ -373,8 +373,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D223 | (Design Q11) **A Performance Review passed by test-out pays exactly what it pays in order**: its XP, its pass Story Points and its Coffee Bean drop. Only the skipped lessons pay nothing (26.5). |
 
+| D224 | (Design Q21) **Milestones are evaluated normally after a test-out** and grant their badges, titles and Story Points; they reward the state reached, not the skipped lessons themselves. |
+
 ## Open
 
-Design §27 questions Q1, Q6–Q9, Q12, Q13, Q15–Q18, Q20, Q21, Q24–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q6–Q9, Q12, Q13, Q15–Q18, Q20, Q24–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
