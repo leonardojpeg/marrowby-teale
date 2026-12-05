@@ -367,6 +367,8 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D220 | (Design Q5) **One review session per Madrid day, of up to 10 challenges, oldest wrong answers first**; afterwards the Review node shows "come back tomorrow". |
 
+| D221 | (D207 pilot judged) **The pilot passes, in its alternative form: Ruth with her reading glasses low on her nose** ("a level look over the glasses"), not pushed up on her head. The author: "it's clear she's a woman in her late fifties". The Modular Characters approach is confirmed for all 12 portraits; the committed pilot and Ruth's recipe switch to the glasses-low version. |
+
 ## Open
 
 Design §27 questions Q1, Q6–Q13, Q15–Q18, Q20, Q21, Q24–Q34, asked one at a time in chat.
