@@ -386,8 +386,16 @@ Resolved by the agent from earlier decisions (author may veto any):
 |---|---|
 | D228 | The author accepted the design's proposed answer for **every remaining open question in design.md §27**: **Q1** extra status codes `202`, `405`, `413`, `503` allowed where correct, `201` without `Location` for login sessions and problem reports; **Q6** field rules on every save, structural rules on publish and on saves of published content; **Q7** sessions also end 30 days after login; **Q8** a password change ends all other sessions, a completed reset ends all; **Q9** audit entries refer to players by id only, acting admin's username kept, privacy page says admin actions are logged permanently; **Q12** fill-in-the-blank trims leading/trailing whitespace, case-sensitive, one blank per challenge; **Q13** registration keeps `409` for a taken email, limited by the registration rate limit; **Q15** demoting an admin creates a fresh player profile (and a non-reserved username), promotion keeps the profile hidden; **Q17** after 5 failed logins, one attempt per minute for 15 minutes; **Q18** the balance's player-behaviour assumptions accepted for v1, re-run with real data after launch; **Q20** accept Spring Session and one-time-token storage trade-offs instead of custom credential code; **Q25** the three session routes (refresh, logout, log out everywhere) are cookie-authenticated, the documented exception to 3.2; **Q26** keep the royalty cap of 10 per challenge per day, no per-author cap; **Q27** keep `MessageWindowChatMemory` with the deprecation confined, migration noted in Future Work; **Q28** promoted challenges render attribution from the live community entry, so deletion shows "a former player"; **Q29** a Rubber Duck is refused for `+1`–`+3` targets (`400 DUCK_NOT_APPLICABLE`); **Q30** a placed Rubber Duck is spent on every attempt, success or failure; **Q31** one global pair of reputation thresholds (Trusted +2, Wary −2); **Q32** scenario option XP: best 10, good 7, poor 3; **Q33** Phaser 3.90.0 for both scenes (matches the approved prototype); **Q34** the quick roll's failure keeps the prototype's small puff with no darkened screen. Together with D215–D226 this closes every §27 question. |
 
+## Teaching staff and naming (2026-12)
+
+| # | Decision |
+|---|---|
+| D229 | **Brief prerequisite settled by the author with his tutor:** the UML class diagram is submitted as an **attachment in the repository** for the tutor to check; no separate presentation of the idea is needed. |
+
 ## Open
 
-None. design.md §27 statuses to be updated to "answered" with these Dn references.
+| # | Question | Notes |
+|---|---|---|
+| Name | The author likes "Marrowby & Teale" and suggests it replace all references to "Destiny" | Scope asked in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
