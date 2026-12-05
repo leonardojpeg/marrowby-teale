@@ -1,0 +1,20 @@
+{
+  "name": "blazer-front",
+  "sourceId": "drawn-prop-blazer-front",
+  "description": "Turns a Modular Characters navy shirt into Gavin's navy blazer over the company T-shirt: a deep V showing a white crew-neck T-shirt (#eeeeee) with the old catalogue logo (an orange disc, Kenney's #e67e22, carrying a white open-book mark), lapels in the navy shade (#2a3c4f) edged in the navy light (#455a70), and two dark buttons. Clipped to the shirt part's silhouette; same size and origin as the shirt part, so it is placed at the shirt's centre. Flat fills, no outline.",
+  "size": [153, 174],
+  "origin": [76, 87],
+  "shapes": [
+    {"type": "polygon", "points": [[38, 0], [115, 0], [86, 112], [67, 112]], "fill": "#eeeeee"},
+    {"type": "chord", "box": [44, -22, 109, 22], "start": 0, "end": 180, "fill": "#dcdcdc"},
+    {"type": "ellipse", "box": [64, 30, 89, 55], "fill": "#e67e22"},
+    {"type": "polygon", "points": [[69, 37], [76, 40], [76, 50], [69, 47]], "fill": "#ffffff"},
+    {"type": "polygon", "points": [[84, 37], [77, 40], [77, 50], [84, 47]], "fill": "#ffffff"},
+    {"type": "polygon", "points": [[28, 0], [40, 0], [70, 112], [64, 122], [44, 66], [34, 58], [42, 46]], "fill": "#2a3c4f"},
+    {"type": "polygon", "points": [[125, 0], [113, 0], [83, 112], [89, 122], [109, 66], [119, 58], [111, 46]], "fill": "#2a3c4f"},
+    {"type": "polygon", "points": [[38, 0], [42, 0], [70, 108], [68, 112]], "fill": "#455a70"},
+    {"type": "polygon", "points": [[115, 0], [111, 0], [83, 108], [85, 112]], "fill": "#455a70"},
+    {"type": "ellipse", "box": [71, 130, 82, 141], "fill": "#2a3c4f"},
+    {"type": "ellipse", "box": [71, 152, 82, 163], "fill": "#2a3c4f"}
+  ]
+}

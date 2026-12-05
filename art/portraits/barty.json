@@ -1,0 +1,73 @@
+{
+  "character": "barty",
+  "description": "Barty Nwosu (docs/story.md, Characters): late forties, broad build, close-cropped greying beard, high-visibility vest over a checked shirt, a phone on a belt clip, the biscuit tin in hand. Skin Tint 8; the broad build is the pack's shirt and sleeves set wider and 14% larger than Ruth's; the checked shirt is the pack's red shirt and sleeves with a drawn check; the cropped hair and beard are drawn, clipped to the head part so they follow its outline. The phone sits low on the right, where the frame ends, as the nearest a head-and-shoulders crop gets to his belt. Built on the same layout as Ruth's approved portrait (D221). Layers are listed back to front; centres and anchors are canvas pixels.",
+  "canvas": [320, 320],
+  "layers": [
+    {"id": "sleeve-r", "part": "kenney-modular-characters:PNG/Shirts/Red/redArm_long.png", "center": [252, 298], "rotate": -34, "scale": 1.14},
+    {"prop": "check-pattern", "at": [252, 298], "rotate": -34, "clipTo": "sleeve-r"},
+    {"id": "sleeve-l", "part": "kenney-modular-characters:PNG/Shirts/Red/redArm_long.png", "center": [68, 298], "rotate": 34, "flip": true, "scale": 1.14},
+    {"prop": "check-pattern", "at": [68, 298], "rotate": 34, "clipTo": "sleeve-l"},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 8/tint8_neck.png", "center": [160, 214], "scale": 1.2},
+    {"id": "shirt", "part": "kenney-modular-characters:PNG/Shirts/Red/redShirt1.png", "center": [160, 292], "scale": 1.14},
+    {"prop": "check-pattern", "at": [160, 292], "clipTo": "shirt"},
+    {"prop": "hivis-vest", "at": [160, 292], "scale": 1.14, "clipTo": "shirt"},
+    {"prop": "shirt-collar", "at": [160, 214]},
+    {"prop": "belt-phone", "at": [238, 300]},
+    {"id": "head", "part": "kenney-modular-characters:PNG/Skin/Tint 8/tint8_head.png", "center": [160, 120]},
+    {"prop": "crop-hair", "at": [160, 120], "clipTo": "head"},
+    {"prop": "beard", "at": [160, 120], "clipTo": "head"},
+    {"slot": "face"},
+    {"prop": "biscuit-tin", "at": [96, 282]},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 8/tint8_hand.png", "center": [58, 300], "rotate": 25, "scale": 0.8},
+    {"slot": "front"}
+  ],
+  "expressions": {
+    "neutral": {
+      "output": "src/main/resources/static/images/portraits/barty-neutral.png",
+      "note": "Neutral, after story.md: patient. Level brows, steady eyes, straight mouth.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 8/tint8Nose1.png", "center": [160, 141], "scale": 1.1},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [131, 122]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [189, 122]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/blackBrow2.png", "center": [129, 103], "rotate": 6},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/blackBrow2.png", "center": [191, 103], "flip": true, "rotate": -6},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_straight.png", "center": [160, 166]}
+        ]
+      }
+    },
+    "pleased": {
+      "output": "src/main/resources/static/images/portraits/barty-pleased.png",
+      "note": "Pleased, after story.md: a slow, wide grin. The pack's open smile drawn wide, smiling eyes, brows lifted.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 8/tint8Nose1.png", "center": [160, 141], "scale": 1.1},
+          {"prop": "smile-eye", "at": [131, 122]},
+          {"prop": "smile-eye", "at": [189, 122]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/blackBrow1.png", "center": [129, 99]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/blackBrow1.png", "center": [191, 99], "flip": true},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_happy.png", "center": [160, 166], "scale": 1.45}
+        ]
+      }
+    },
+    "worried": {
+      "output": "src/main/resources/static/images/portraits/barty-worried.png",
+      "note": "Worried, after story.md: rubbing the bridge of his nose. His right arm comes up and the hand pinches the bridge of the nose, eyes shut, brows drawn up in the middle, mouth turned down.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 8/tint8Nose1.png", "center": [160, 141], "scale": 1.1},
+          {"prop": "closed-eye", "at": [128, 124]},
+          {"prop": "closed-eye", "at": [192, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/blackBrow2.png", "center": [127, 103], "rotate": 18},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/blackBrow2.png", "center": [193, 103], "flip": true, "rotate": -18},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_sad.png", "center": [160, 168]}
+        ],
+        "front": [
+          {"id": "arm-up", "part": "kenney-modular-characters:PNG/Shirts/Red/redArm_long.png", "center": [209, 270], "rotate": 159, "scale": 0.9},
+          {"prop": "check-pattern", "at": [209, 270], "rotate": 159, "clipTo": "arm-up"},
+          {"prop": "pinch-hand", "at": [160, 114], "rotate": 22}
+        ]
+      }
+    }
+  }
+}

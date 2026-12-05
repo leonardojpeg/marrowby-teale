@@ -1,0 +1,12 @@
+{
+  "name": "sweat-drop",
+  "sourceId": "drawn-prop-sweat-drop",
+  "description": "A small sweat drop for worried expressions, in Kenney's light blue (#5dade2) with a white shine. Flat fills, no outline.",
+  "size": [18, 26],
+  "origin": [9, 13],
+  "shapes": [
+    {"type": "polygon", "points": [[9, 1], [15, 13], [3, 13]], "fill": "#5dade2"},
+    {"type": "ellipse", "box": [2.5, 8, 15.5, 25], "fill": "#5dade2"},
+    {"type": "ellipse", "box": [5.5, 14, 9, 19], "fill": "#ffffffcc"}
+  ]
+}

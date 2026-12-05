@@ -1,10 +1,10 @@
 {
   "character": "ruth",
-  "description": "Ruth Adeyemi (docs/story.md, Characters): late fifties, short grey natural hair, reading glasses pushed up on her head, a teal cardigan over a plain shirt, Gerald the duck at the shoulder. Skin Tint 8 and the short rounded greyMan7 hair stand for her short grey natural hair; the cardigan is the pack's pine shirt and sleeves (its teal) with a drawn V opening; small stud earrings, not in story.md, help the short-haired head read as a woman (D189). Layers are listed back to front; centres and anchors are canvas pixels.",
+  "description": "Ruth Adeyemi (docs/story.md, Characters): late fifties, short grey natural hair, reading glasses, a teal cardigan over a plain shirt, Gerald the duck at the shoulder. The author approved the D207 pilot with the glasses low on her nose (D221), so every expression wears them there. Skin Tint 8 and the short rounded greyMan7 hair, with a drawn bumpy edge for the texture of natural hair, stand for her short grey natural hair; the cardigan is the pack's pine shirt and sleeves (its teal) with a drawn V opening; small stud earrings, not in story.md, help the short-haired head read as a woman (D189). Layers are listed back to front; centres and anchors are canvas pixels.",
   "canvas": [320, 320],
   "layers": [
-    {"part": "kenney-modular-characters:PNG/Shirts/Pine/pineArm_long.png", "center": [246, 293], "rotate": -38},
-    {"part": "kenney-modular-characters:PNG/Shirts/Pine/pineArm_long.png", "center": [74, 293], "rotate": 38, "flip": true},
+    {"part": "kenney-modular-characters:PNG/Shirts/Pine/pineArm_long.png", "center": [242, 293], "rotate": -38},
+    {"part": "kenney-modular-characters:PNG/Shirts/Pine/pineArm_long.png", "center": [78, 293], "rotate": 38, "flip": true},
     {"part": "kenney-modular-characters:PNG/Skin/Tint 8/tint8_neck.png", "center": [160, 216]},
     {"id": "shirt", "part": "kenney-modular-characters:PNG/Shirts/Pine/pineShirt1.png", "center": [160, 290]},
     {"prop": "cardigan-front", "at": [160, 290], "clipTo": "shirt"},
@@ -12,25 +12,60 @@
     {"prop": "earring", "at": [84, 146]},
     {"prop": "earring", "at": [236, 146]},
     {"slot": "face"},
+    {"prop": "natural-hair-edge", "at": [160, 82]},
     {"part": "kenney-modular-characters:PNG/Hair/Grey/greyMan7.png", "center": [160, 82]},
     {"slot": "glasses"},
     {"prop": "gerald", "at": [64, 244]}
   ],
   "expressions": {
     "neutral": {
-      "output": "art/portraits/pilot/ruth-neutral.png",
-      "note": "Neutral, after story.md: a level look. Round eyes, flat brows set low, straight mouth; glasses pushed up on her head.",
+      "output": ["src/main/resources/static/images/portraits/ruth-neutral.png", "art/portraits/pilot/ruth-neutral.png"],
+      "note": "Neutral, after story.md: a level look over the glasses. Round eyes, level brows, straight mouth; glasses low on the nose (D221). Also written to the pilot path, which design 8.7 keeps.",
       "slots": {
         "face": [
           {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 8/tint8Nose1.png", "center": [160, 142]},
           {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [131, 124]},
           {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [189, 124]},
-          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow2.png", "center": [129, 106]},
-          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow2.png", "center": [191, 106], "flip": true},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow2.png", "center": [129, 106], "rotate": 6},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow2.png", "center": [191, 106], "flip": true, "rotate": -6},
           {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_straight.png", "center": [160, 164]}
         ],
         "glasses": [
-          {"prop": "reading-glasses", "at": [160, 50]}
+          {"prop": "reading-glasses", "at": [160, 146], "scale": 0.9}
+        ]
+      }
+    },
+    "pleased": {
+      "output": "src/main/resources/static/images/portraits/ruth-pleased.png",
+      "note": "Pleased, after story.md: a small, warm smile. The pack's closed smile, brows lifted and softly arched, eyes a little narrowed by the smile; glasses low on the nose as in neutral.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 8/tint8Nose1.png", "center": [160, 142]},
+          {"prop": "smile-eye", "at": [131, 124]},
+          {"prop": "smile-eye", "at": [189, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow1.png", "center": [129, 101]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow1.png", "center": [191, 101], "flip": true},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_glad.png", "center": [160, 166]}
+        ],
+        "glasses": [
+          {"prop": "reading-glasses", "at": [160, 146], "scale": 0.9}
+        ]
+      }
+    },
+    "worried": {
+      "output": "src/main/resources/static/images/portraits/ruth-worried.png",
+      "note": "Worried, after story.md: glasses down, one eyebrow up. The glasses slide further down the nose, her right brow (viewer's left) rises high and tilts, the other stays level, and the mouth turns down at one side.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 8/tint8Nose1.png", "center": [160, 142]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [131, 122]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlack_large.png", "center": [189, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow1.png", "center": [129, 97], "rotate": -12},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/greyBrow2.png", "center": [191, 109], "flip": true, "rotate": -6},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_sad.png", "center": [160, 172], "rotate": -8}
+        ],
+        "glasses": [
+          {"prop": "reading-glasses", "at": [160, 151], "scale": 0.9}
         ]
       }
     }

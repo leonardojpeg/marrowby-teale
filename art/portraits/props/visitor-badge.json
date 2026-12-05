@@ -1,0 +1,20 @@
+{
+  "name": "visitor-badge",
+  "sourceId": "drawn-prop-visitor-badge",
+  "description": "Sunniva's laminated visitor badge on a lanyard: a red strap (Kenney red #e05848, shade #bf493b) from the collar to a grey clip, and a white card with a red header band, a grey photo square and two grey text lines, sealed in a clear lamination edge (#ecf0f1) with a diagonal shine. The origin is the top centre of the strap V. Flat fills, no outline.",
+  "size": [64, 104],
+  "origin": [32, 0],
+  "shapes": [
+    {"type": "polygon", "points": [[0, 0], [7, 0], [35, 44], [29, 44]], "fill": "#e05848"},
+    {"type": "polygon", "points": [[57, 0], [64, 0], [35, 44], [29, 44]], "fill": "#bf493b"},
+    {"type": "rect", "box": [27, 40, 37, 52], "radius": 2, "fill": "#95a5a6"},
+    {"type": "rect", "box": [6, 48, 58, 104], "radius": 7, "fill": "#ecf0f1"},
+    {"type": "rect", "box": [10, 52, 54, 100], "radius": 3, "fill": "#ffffff"},
+    {"type": "rect", "box": [10, 52, 54, 64], "radius": 3, "fill": "#e05848"},
+    {"type": "rect", "box": [14, 69, 28, 83], "radius": 2, "fill": "#bdc3c7"},
+    {"type": "rect", "box": [31, 71, 50, 75], "radius": 2, "fill": "#95a5a6"},
+    {"type": "rect", "box": [31, 79, 46, 83], "radius": 2, "fill": "#95a5a6"},
+    {"type": "rect", "box": [14, 89, 50, 93], "radius": 2, "fill": "#95a5a6"},
+    {"type": "polygon", "points": [[38, 48], [50, 48], [22, 104], [10, 104]], "fill": "#ffffff66"}
+  ]
+}

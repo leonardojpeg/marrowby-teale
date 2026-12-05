@@ -1,0 +1,20 @@
+{
+  "name": "braid",
+  "sourceId": "drawn-prop-braid",
+  "description": "Sunniva's tight practical braid, brought forward over one shoulder: overlapping plaited segments in the pack's blonde hair colour (#d7bf94) and a darker step of it (#c4a97c), a dark hair tie (#4d4743) and a short tuft. The origin is the top of the braid, which the head part covers. Flat fills, no outline.",
+  "size": [44, 150],
+  "origin": [22, 4],
+  "shapes": [
+    {"type": "rect", "box": [11, 0, 33, 30], "radius": 10, "fill": "#d7bf94"},
+    {"type": "ellipse", "box": [6, 18, 32, 42], "fill": "#c4a97c"},
+    {"type": "ellipse", "box": [12, 30, 38, 54], "fill": "#d7bf94"},
+    {"type": "ellipse", "box": [6, 42, 32, 66], "fill": "#c4a97c"},
+    {"type": "ellipse", "box": [12, 54, 38, 78], "fill": "#d7bf94"},
+    {"type": "ellipse", "box": [7, 66, 31, 88], "fill": "#c4a97c"},
+    {"type": "ellipse", "box": [13, 77, 37, 99], "fill": "#d7bf94"},
+    {"type": "ellipse", "box": [9, 88, 31, 108], "fill": "#c4a97c"},
+    {"type": "ellipse", "box": [14, 98, 34, 116], "fill": "#d7bf94"},
+    {"type": "rect", "box": [14, 112, 32, 120], "radius": 3, "fill": "#4d4743"},
+    {"type": "polygon", "points": [[15, 119], [31, 119], [36, 140], [23, 134], [10, 140]], "fill": "#d7bf94"}
+  ]
+}

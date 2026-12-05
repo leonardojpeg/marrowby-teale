@@ -1,0 +1,14 @@
+{
+  "name": "belt-phone",
+  "sourceId": "drawn-prop-belt-phone",
+  "description": "Barty's on-call phone in a belt-clip holster: the phone's upper half showing, a dark body (#4d4743) with a lit screen (#5dade2) and a speaker slot, sitting in a dark holster (#2c3e50) with a grey clip strap (#95a5a6). Flat fills, no outline.",
+  "size": [40, 60],
+  "origin": [20, 30],
+  "shapes": [
+    {"type": "rect", "box": [6, 0, 34, 40], "radius": 5, "fill": "#4d4743"},
+    {"type": "rect", "box": [9, 7, 31, 36], "radius": 2, "fill": "#5dade2"},
+    {"type": "rect", "box": [15, 2.5, 25, 4.5], "radius": 1, "fill": "#95a5a6"},
+    {"type": "rect", "box": [3, 26, 37, 60], "radius": 5, "fill": "#2c3e50"},
+    {"type": "rect", "box": [3, 34, 37, 41], "fill": "#95a5a6"}
+  ]
+}

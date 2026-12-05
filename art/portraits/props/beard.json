@@ -1,0 +1,12 @@
+{
+  "name": "beard",
+  "sourceId": "drawn-prop-beard",
+  "description": "Barty's close-cropped greying beard and moustache: the pack's black hair colour (#3c3c3c) on the jaw, going to its grey (#989898) at the chin, with a small skin-coloured opening round the mouth so the pack's mouth parts stay readable. Clipped to the head part's silhouette; same size and origin as the head part (173 x 168), so it is placed at the head's centre and follows the jaw exactly. Flat fills, no outline.",
+  "size": [173, 168],
+  "origin": [86, 84],
+  "shapes": [
+    {"type": "polygon", "points": [[0, 118], [14, 104], [26, 106], [34, 116], [50, 116], [62, 112], [86, 110], [110, 112], [122, 116], [138, 116], [146, 106], [158, 104], [173, 118], [173, 168], [0, 168]], "fill": "#3c3c3c"},
+    {"type": "polygon", "points": [[56, 140], [70, 146], [86, 148], [102, 146], [116, 140], [124, 150], [112, 168], [60, 168], [48, 150]], "fill": "#989898"},
+    {"type": "ellipse", "box": [62, 121, 110, 139], "erase": true}
+  ]
+}

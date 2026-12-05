@@ -1,0 +1,10 @@
+{
+  "name": "crop-hair",
+  "sourceId": "drawn-prop-crop-hair",
+  "description": "Barty's close-cropped hair: a cap that hugs the skull, in the pack's black hair colour (#3c3c3c). Clipped to the head part's silhouette; same size and origin as the head part, so it is placed at the head's centre and keeps the head's own outline, which is what makes it read as cropped short. Flat fills, no outline.",
+  "size": [173, 168],
+  "origin": [86, 84],
+  "shapes": [
+    {"type": "polygon", "points": [[0, 0], [173, 0], [173, 70], [160, 70], [152, 44], [134, 30], [110, 24], [86, 23], [62, 24], [38, 30], [20, 44], [12, 70], [0, 70]], "fill": "#3c3c3c"}
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "character": "sunniva",
+  "description": "Sunniva Brekke (docs/story.md, Characters): mid-thirties, blonde hair in a tight practical braid, round glasses, a dark green fleece with a laminated visitor badge on a lanyard, a small padlock pin. Skin Tint 1 and blue eyes; the pack's short blonde blondeMan6 hair, swept to one side, stands for hair pulled back into the drawn braid, which comes forward over her left shoulder. The fleece is the pack's green shirt and sleeves darkened one step (the darken prop), with a drawn stand-up collar and zip. Built on the same layout as Ruth's approved portrait (D221). Layers are listed back to front; centres and anchors are canvas pixels.",
+  "canvas": [320, 320],
+  "layers": [
+    {"id": "sleeve-r", "part": "kenney-modular-characters:PNG/Shirts/Green/greenArm_long.png", "center": [240, 293], "rotate": -38},
+    {"prop": "darken", "at": [240, 293], "clipTo": "sleeve-r"},
+    {"id": "sleeve-l", "part": "kenney-modular-characters:PNG/Shirts/Green/greenArm_long.png", "center": [80, 293], "rotate": 38, "flip": true},
+    {"prop": "darken", "at": [80, 293], "clipTo": "sleeve-l"},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 1/tint1_neck.png", "center": [160, 216]},
+    {"id": "shirt", "part": "kenney-modular-characters:PNG/Shirts/Green/greenShirt1.png", "center": [160, 290]},
+    {"prop": "darken", "at": [160, 290], "clipTo": "shirt"},
+    {"prop": "fleece-front", "at": [160, 290], "clipTo": "shirt"},
+    {"prop": "fleece-collar", "at": [160, 214]},
+    {"prop": "padlock-pin", "at": [114, 262]},
+    {"prop": "visitor-badge", "at": [160, 222]},
+    {"prop": "braid", "at": [222, 150], "rotate": 12},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 1/tint1_head.png", "center": [160, 120]},
+    {"slot": "face"},
+    {"part": "kenney-modular-characters:PNG/Hair/Blonde/blondeMan6.png", "center": [160, 82]},
+    {"prop": "round-glasses", "at": [160, 124]},
+    {"slot": "extra"}
+  ],
+  "expressions": {
+    "neutral": {
+      "output": "src/main/resources/static/images/portraits/sunniva-neutral.png",
+      "note": "Neutral, after story.md: polite smile. The pack's closed smile, level brows, open blue eyes.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 1/tint1Nose1.png", "center": [160, 144]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlue_large.png", "center": [131, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlue_large.png", "center": [189, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown1Brow2.png", "center": [129, 103], "rotate": 4},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown1Brow2.png", "center": [191, 103], "flip": true, "rotate": -4},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_glad.png", "center": [160, 167]}
+        ]
+      }
+    },
+    "pleased": {
+      "output": "src/main/resources/static/images/portraits/sunniva-pleased.png",
+      "note": "Pleased, after story.md: genuinely delighted, eyes crinkled. Eyes closed into upward arches, brows lifted and arched, the pack's open smile.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 1/tint1Nose1.png", "center": [160, 144]},
+          {"prop": "crinkle-eye", "at": [131, 126]},
+          {"prop": "crinkle-eye", "at": [189, 126]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown1Brow1.png", "center": [129, 99]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown1Brow1.png", "center": [191, 99], "flip": true},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_happy.png", "center": [160, 167], "scale": 1.2}
+        ]
+      }
+    },
+    "worried": {
+      "output": "src/main/resources/static/images/portraits/sunniva-worried.png",
+      "note": "Worried, after story.md: the same smile, but held a second too long. The neutral's closed smile unchanged, while the eyes shrink to a fixed stare, the brows tilt up in the middle, and a sweat drop shows at her temple.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 1/tint1Nose1.png", "center": [160, 144]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlue_small.png", "center": [131, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBlue_small.png", "center": [189, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown1Brow2.png", "center": [129, 102], "rotate": 16},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown1Brow2.png", "center": [191, 102], "flip": true, "rotate": -16},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_glad.png", "center": [160, 167]}
+        ],
+        "extra": [
+          {"prop": "sweat-drop", "at": [98, 110], "scale": 1.2}
+        ]
+      }
+    }
+  }
+}

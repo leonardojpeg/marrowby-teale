@@ -14,37 +14,191 @@
       "downloaded": "2026-12-05",
       "committedUnder": "art/parts/kenney-modular-characters/",
       "files": [
+        {"path": "PNG/Face/Eyebrows/blackBrow1.png", "sha256": "bf05288fd546e4ccbb9635cd2e2f13681536c996921b251252c5ae034f006234"},
+        {"path": "PNG/Face/Eyebrows/blackBrow2.png", "sha256": "b28ea2e202a8ea0d1a909b316c7cacd1303aa546b095f8ebbb3a64149702cc86"},
+        {"path": "PNG/Face/Eyebrows/brown1Brow1.png", "sha256": "4321ed1a9b8fa6065f6ba2c6b116b35ff5cd646efc501e8ef2725b525fe51a22"},
+        {"path": "PNG/Face/Eyebrows/brown1Brow2.png", "sha256": "8ec2e6ef1d571377ee38a77256aa25d52b6e14669791bd79284b8ca9bd676c30"},
+        {"path": "PNG/Face/Eyebrows/brown2Brow1.png", "sha256": "e0388303c0bb52ba9a52008310bc0edf76c8e84ab07d90fe96e4c7fc4c157dfe"},
+        {"path": "PNG/Face/Eyebrows/brown2Brow2.png", "sha256": "7f23b1cc2386d5164ac3d03d6895c7c363652771f9f3b25ccd25ac1b33feaa98"},
+        {"path": "PNG/Face/Eyebrows/greyBrow1.png", "sha256": "15c93b930619a59729d1cb23de45e45af6fbd4db7622318834b398e88a52e8e5"},
         {"path": "PNG/Face/Eyebrows/greyBrow2.png", "sha256": "cb96f78fabef20908ee8a9d0149390297ad25ec785397822a197e9bad40b3971"},
         {"path": "PNG/Face/Eyes/eyeBlack_large.png", "sha256": "d0378e55dd2a31c81711b3d839230c6c8660698edb62f90be46ede3d0ba81af8"},
+        {"path": "PNG/Face/Eyes/eyeBlue_large.png", "sha256": "b2d537daab713a097e4e21718a4f4bd4388ed6a1d186cd6ed749419b6e482768"},
+        {"path": "PNG/Face/Eyes/eyeBlue_small.png", "sha256": "061343622844b04d999e7a5f1e9356daf44a84491248baa8ac79eb9f7140b33f"},
+        {"path": "PNG/Face/Eyes/eyeBrown_large.png", "sha256": "3286de21c4909b0d46e6326497a16ce9581b5c38b5b58a83188c04d13535d15a"},
+        {"path": "PNG/Face/Mouth/mouth_glad.png", "sha256": "81079ea4cb7441e2a35096b31040ca32cd9dd6fa6b6b59b5603bb37069a6b043"},
+        {"path": "PNG/Face/Mouth/mouth_happy.png", "sha256": "87ed4a520c05ed3d985dd1a4459b5338d54ea4e83f090ba94246ee258dbc868b"},
+        {"path": "PNG/Face/Mouth/mouth_sad.png", "sha256": "02b9f16373db51bb0439dd9af0c51865a93e730ede9e9cfaca6e7ad9811de87e"},
         {"path": "PNG/Face/Mouth/mouth_straight.png", "sha256": "1b7b8f031cd466bc962506874e0dcfcb5d006dc7030d95f09566f25a4bc33131"},
+        {"path": "PNG/Face/Nose/Tint 1/tint1Nose1.png", "sha256": "48e78d4e36925c425ca0673eb6d9508a2bbe50a69b2daa69f39fc715f09b70e3"},
+        {"path": "PNG/Face/Nose/Tint 2/tint2Nose1.png", "sha256": "75acab37ccb252178659e50baa94a0efb5878740acdf5cb5a9fda4c8ca4cfb35"},
         {"path": "PNG/Face/Nose/Tint 8/tint8Nose1.png", "sha256": "87040208ed48f0e769e239e18e609253c1ebbd04567830fa89ca041759263939"},
+        {"path": "PNG/Hair/Blonde/blondeMan6.png", "sha256": "c499e9c1eb1f9ad7da960c0d3fe61b6e7a2a0797fbbeb28769578981fa1accf0"},
+        {"path": "PNG/Hair/Brown 2/brown2Man4.png", "sha256": "fd6d10f359a1c2f3d45564fa98f70b797a68adc8c0835146de920dd8dcecf89a"},
         {"path": "PNG/Hair/Grey/greyMan7.png", "sha256": "036d2adddd8eb908578ea69b479199d8e6cb90224ead615a063bffbc0e394892"},
+        {"path": "PNG/Shirts/Green/greenArm_long.png", "sha256": "b9803c81ab4a6111a7adb5413f3e3d940345335c4651a6c43307e4180c1ac1ce"},
+        {"path": "PNG/Shirts/Green/greenShirt1.png", "sha256": "a83a200beec2ec25f010a6720d3b71417f46cf3f4ecd4ef463d9783c2d3d14e2"},
+        {"path": "PNG/Shirts/Navy/navyArm_long.png", "sha256": "db8b7b9acff7ba25056b689bf6c6cc9786985b93c7ca34ed8a539be26241767c"},
+        {"path": "PNG/Shirts/Navy/navyShirt1.png", "sha256": "f4266024390b4221f7dcbdc40afe560d398760a8576dd9509215d0c88e4679bf"},
         {"path": "PNG/Shirts/Pine/pineArm_long.png", "sha256": "70ab6bb33798f3090ec2c7705452104fb944821e7d7f59b33962ef3ed959afb9"},
         {"path": "PNG/Shirts/Pine/pineShirt1.png", "sha256": "47bf549aec8b15353d37de5fea36d47e5ae281fb05afe3cce9789c460cb0b7cc"},
+        {"path": "PNG/Shirts/Red/redArm_long.png", "sha256": "f5fc1ea68ff904353523d564f11e2967b3bd4a8644e31984779165bbf77b389e"},
+        {"path": "PNG/Shirts/Red/redShirt1.png", "sha256": "2e7bea26654c574b13bc142f8367f3a9f729268cddb36e0145db31187717b838"},
+        {"path": "PNG/Skin/Tint 1/tint1_head.png", "sha256": "fc41cf92dc501690fab33b6667624936196be20f89e1bae168d4abbf9657c804"},
+        {"path": "PNG/Skin/Tint 1/tint1_neck.png", "sha256": "59dfb0fb9b15524e92551e019b2a7ae3ba6fb9f22f3fb0dd99adcc1fcb894a74"},
+        {"path": "PNG/Skin/Tint 2/tint2_hand.png", "sha256": "0eeed566b3077e9f9656e47d7092bb9f745f6896b5db24414e27005e027e6f29"},
+        {"path": "PNG/Skin/Tint 2/tint2_head.png", "sha256": "c4caf83e757bff9f5c923e9959ab1ecf4ebe0186cba84f2b5bcc52081cfa6831"},
+        {"path": "PNG/Skin/Tint 2/tint2_neck.png", "sha256": "2fa7fd53a939b3afa8031895e2c39e7ae6f0948e7d122c8e5523138defff7646"},
+        {"path": "PNG/Skin/Tint 8/tint8_hand.png", "sha256": "06977f444ccfba315f327a2e700237067275b102dda81537f402ae96f3b13742"},
         {"path": "PNG/Skin/Tint 8/tint8_head.png", "sha256": "fb3976f51c7409519be8a7cd6cc39c7634b666c5c71cb99f924e62e9bde873d1"},
         {"path": "PNG/Skin/Tint 8/tint8_neck.png", "sha256": "3b7e53ece2275d4a1e21a65192a21599f574f800a02148fdd8912476e31920ba"},
         {"path": "license.txt", "sha256": "5cc7ef76b27299ef5f66cca4f06aa83165af1415e4f88e0d4a5d397f444e627b", "committedAs": "art/licenses/kenney-modular-characters.txt"}
       ]
+    },
+    "drawn-prop-badge-lanyard": {
+      "kind": "drawn",
+      "name": "Lanyard with three badges (Gavin)",
+      "sourceFile": "art/portraits/props/badge-lanyard.json"
+    },
+    "drawn-prop-beard": {
+      "kind": "drawn",
+      "name": "Close-cropped greying beard (Barty)",
+      "sourceFile": "art/portraits/props/beard.json"
+    },
+    "drawn-prop-belt-phone": {
+      "kind": "drawn",
+      "name": "Phone in a belt-clip holster (Barty)",
+      "sourceFile": "art/portraits/props/belt-phone.json"
+    },
+    "drawn-prop-biscuit-tin": {
+      "kind": "drawn",
+      "name": "Tin of outage biscuits (Barty)",
+      "sourceFile": "art/portraits/props/biscuit-tin.json"
+    },
+    "drawn-prop-blazer-front": {
+      "kind": "drawn",
+      "name": "Navy blazer front with the company T-shirt and catalogue logo (Gavin)",
+      "sourceFile": "art/portraits/props/blazer-front.json"
+    },
+    "drawn-prop-braid": {
+      "kind": "drawn",
+      "name": "Tight blonde braid (Sunniva)",
+      "sourceFile": "art/portraits/props/braid.json"
     },
     "drawn-prop-cardigan-front": {
       "kind": "drawn",
       "name": "Teal cardigan front (V opening, plain shirt, placket, buttons)",
       "sourceFile": "art/portraits/props/cardigan-front.json"
     },
+    "drawn-prop-check-pattern": {
+      "kind": "drawn",
+      "name": "Shirt check pattern (Barty)",
+      "sourceFile": "art/portraits/props/check-pattern.json"
+    },
+    "drawn-prop-closed-eye": {
+      "kind": "drawn",
+      "name": "Shut eye",
+      "sourceFile": "art/portraits/props/closed-eye.json"
+    },
+    "drawn-prop-crinkle-eye": {
+      "kind": "drawn",
+      "name": "Crinkled, closed smiling eye",
+      "sourceFile": "art/portraits/props/crinkle-eye.json"
+    },
+    "drawn-prop-crop-hair": {
+      "kind": "drawn",
+      "name": "Close-cropped hair (Barty)",
+      "sourceFile": "art/portraits/props/crop-hair.json"
+    },
+    "drawn-prop-darken": {
+      "kind": "drawn",
+      "name": "Darker step of a part's colours (Sunniva's dark green fleece)",
+      "sourceFile": "art/portraits/props/darken.json"
+    },
     "drawn-prop-earring": {
       "kind": "drawn",
       "name": "Stud earring",
       "sourceFile": "art/portraits/props/earring.json"
+    },
+    "drawn-prop-fist": {
+      "kind": "drawn",
+      "name": "Raised fist (Gavin)",
+      "sourceFile": "art/portraits/props/fist.json"
+    },
+    "drawn-prop-fleece-collar": {
+      "kind": "drawn",
+      "name": "Zip fleece stand-up collar (Sunniva)",
+      "sourceFile": "art/portraits/props/fleece-collar.json"
+    },
+    "drawn-prop-fleece-front": {
+      "kind": "drawn",
+      "name": "Zip fleece front (Sunniva)",
+      "sourceFile": "art/portraits/props/fleece-front.json"
     },
     "drawn-prop-gerald": {
       "kind": "drawn",
       "name": "Gerald, Ruth's rubber duck",
       "sourceFile": "art/portraits/props/gerald.json"
     },
+    "drawn-prop-hair-product": {
+      "kind": "drawn",
+      "name": "Comb lines and shine of hair product (Gavin)",
+      "sourceFile": "art/portraits/props/hair-product.json"
+    },
+    "drawn-prop-hivis-vest": {
+      "kind": "drawn",
+      "name": "High-visibility vest (Barty)",
+      "sourceFile": "art/portraits/props/hivis-vest.json"
+    },
+    "drawn-prop-natural-hair-edge": {
+      "kind": "drawn",
+      "name": "Natural hair texture edge (Ruth)",
+      "sourceFile": "art/portraits/props/natural-hair-edge.json"
+    },
+    "drawn-prop-padlock-pin": {
+      "kind": "drawn",
+      "name": "Padlock pin (Sunniva)",
+      "sourceFile": "art/portraits/props/padlock-pin.json"
+    },
+    "drawn-prop-pinch-hand": {
+      "kind": "drawn",
+      "name": "Hand pinching the bridge of the nose (Barty)",
+      "sourceFile": "art/portraits/props/pinch-hand.json"
+    },
     "drawn-prop-reading-glasses": {
       "kind": "drawn",
-      "name": "Reading glasses",
+      "name": "Reading glasses (Ruth)",
       "sourceFile": "art/portraits/props/reading-glasses.json"
+    },
+    "drawn-prop-round-glasses": {
+      "kind": "drawn",
+      "name": "Round glasses (Sunniva)",
+      "sourceFile": "art/portraits/props/round-glasses.json"
+    },
+    "drawn-prop-shirt-collar": {
+      "kind": "drawn",
+      "name": "Checked shirt collar (Barty)",
+      "sourceFile": "art/portraits/props/shirt-collar.json"
+    },
+    "drawn-prop-smile-eye": {
+      "kind": "drawn",
+      "name": "Smiling eye",
+      "sourceFile": "art/portraits/props/smile-eye.json"
+    },
+    "drawn-prop-sweat-drop": {
+      "kind": "drawn",
+      "name": "Sweat drop",
+      "sourceFile": "art/portraits/props/sweat-drop.json"
+    },
+    "drawn-prop-takeaway-coffee": {
+      "kind": "drawn",
+      "name": "Takeaway coffee (Gavin)",
+      "sourceFile": "art/portraits/props/takeaway-coffee.json"
+    },
+    "drawn-prop-visitor-badge": {
+      "kind": "drawn",
+      "name": "Laminated visitor badge on a lanyard (Sunniva)",
+      "sourceFile": "art/portraits/props/visitor-badge.json"
     }
   }
 }

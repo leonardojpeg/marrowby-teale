@@ -1,0 +1,13 @@
+{
+  "name": "fleece-collar",
+  "sourceId": "drawn-prop-fleece-collar",
+  "description": "The stand-up collar of Sunniva's zip fleece, drawn round the neck in the darkened Kenney green (#4d8c38) with its inner face in the shade (#407a2c), the zip running up the front and a pale grey zip pull (#bdc3c7). The head part covers its top. Flat fills, no outline.",
+  "size": [120, 46],
+  "origin": [60, 23],
+  "shapes": [
+    {"type": "rect", "box": [8, 2, 112, 46], "radius": 14, "fill": "#407a2c"},
+    {"type": "polygon", "points": [[4, 14], [30, 22], [60, 26], [90, 22], [116, 14], [118, 46], [2, 46]], "fill": "#4d8c38"},
+    {"type": "rect", "box": [58, 24, 63, 46], "fill": "#407a2c"},
+    {"type": "rect", "box": [55, 28, 66, 40], "radius": 3, "fill": "#bdc3c7"}
+  ]
+}

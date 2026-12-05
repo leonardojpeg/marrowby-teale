@@ -1,0 +1,11 @@
+{
+  "name": "smile-eye",
+  "sourceId": "drawn-prop-smile-eye",
+  "description": "A smiling eye for pleased expressions: the size and colour of the pack's eyeBlack_large (21 px, face dark #4d4743) with its lower part pushed up into a curved lid, as a smiling cheek does. Flat fills, no outline.",
+  "size": [24, 24],
+  "origin": [12, 12],
+  "shapes": [
+    {"type": "ellipse", "box": [1.5, 1.5, 22.5, 22.5], "fill": "#4d4743"},
+    {"type": "ellipse", "box": [-3, 14, 27, 34], "erase": true}
+  ]
+}

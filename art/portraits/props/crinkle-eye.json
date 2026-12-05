@@ -1,0 +1,10 @@
+{
+  "name": "crinkle-eye",
+  "sourceId": "drawn-prop-crinkle-eye",
+  "description": "A closed, crinkled eye for delighted expressions: an upward arch in the face dark (#4d4743), as thick as the pack's mouth lines, with round ends. Flat fills, no outline.",
+  "size": [32, 20],
+  "origin": [16, 12],
+  "shapes": [
+    {"type": "line", "points": [[4, 15], [8, 9], [13, 6], [19, 6], [24, 9], [28, 15]], "width": 5, "fill": "#4d4743"}
+  ]
+}

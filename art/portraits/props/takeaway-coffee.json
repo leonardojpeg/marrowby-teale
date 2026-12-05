@@ -1,0 +1,17 @@
+{
+  "name": "takeaway-coffee",
+  "sourceId": "drawn-prop-takeaway-coffee",
+  "description": "Gavin's takeaway coffee: a tapered paper cup in pale grey-white (#ecf0f1, shade #bdc3c7) with a card sleeve (#c8964f, light #e6b676) and a white lid with a dark sip slot (#4d4743). Flat fills, no outline.",
+  "size": [52, 76],
+  "origin": [26, 38],
+  "shapes": [
+    {"type": "polygon", "points": [[6, 14], [46, 14], [40, 76], [12, 76]], "fill": "#bdc3c7"},
+    {"type": "polygon", "points": [[6, 14], [40, 14], [35, 76], [12, 76]], "fill": "#ecf0f1"},
+    {"type": "polygon", "points": [[8, 32], [44, 32], [42, 56], [10, 56]], "fill": "#c8964f"},
+    {"type": "polygon", "points": [[8, 32], [38, 32], [36, 56], [10, 56]], "fill": "#e6b676"},
+    {"type": "rect", "box": [2, 8, 50, 18], "radius": 4, "fill": "#ffffff"},
+    {"type": "rect", "box": [8, 2, 44, 11], "radius": 4, "fill": "#ffffff"},
+    {"type": "rect", "box": [28, 4, 38, 7], "radius": 1.5, "fill": "#4d4743"},
+    {"type": "rect", "box": [2, 15, 50, 18], "fill": "#bdc3c7"}
+  ]
+}

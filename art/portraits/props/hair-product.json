@@ -1,0 +1,13 @@
+{
+  "name": "hair-product",
+  "sourceId": "drawn-prop-hair-product",
+  "description": "Gavin's swept-back hair with a little too much product: comb lines in a darker step of the pack's dark brown (#4a423c) sweeping back from the forehead, and one glossy shine (white at 40%) along the top. Clipped to the hair part's silhouette; same size and origin as the 158 x 119 hair parts, so it is placed at the hair's centre. Flat fills, no outline.",
+  "size": [158, 119],
+  "origin": [79, 60],
+  "shapes": [
+    {"type": "line", "points": [[30, 46], [44, 26], [66, 14], [92, 10]], "width": 3.5, "fill": "#4a423c"},
+    {"type": "line", "points": [[54, 42], [68, 27], [90, 19], [116, 17]], "width": 3.5, "fill": "#4a423c"},
+    {"type": "line", "points": [[82, 40], [98, 29], [122, 25], [142, 29]], "width": 3.5, "fill": "#4a423c"},
+    {"type": "line", "points": [[44, 18], [60, 9], [80, 5], [100, 6]], "width": 5, "fill": "#ffffff66"}
+  ]
+}

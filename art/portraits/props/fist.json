@@ -1,0 +1,16 @@
+{
+  "name": "fist",
+  "sourceId": "drawn-prop-fist",
+  "description": "A raised fist seen from the front, for Gavin's fist pump: curled fingers with three grooves and the thumb folded across them, in the Tint 2 skin colour (#f5d29d) with its shade (#e7c38c), and the wrist below. Flat fills, no outline.",
+  "size": [56, 64],
+  "origin": [28, 30],
+  "shapes": [
+    {"type": "rect", "box": [16, 44, 40, 64], "fill": "#e7c38c"},
+    {"type": "rect", "box": [5, 6, 51, 50], "radius": 13, "fill": "#f5d29d"},
+    {"type": "line", "points": [[17, 9], [17, 28]], "width": 3, "fill": "#e7c38c"},
+    {"type": "line", "points": [[28, 8], [28, 28]], "width": 3, "fill": "#e7c38c"},
+    {"type": "line", "points": [[39, 9], [39, 28]], "width": 3, "fill": "#e7c38c"},
+    {"type": "rect", "box": [6, 28, 42, 44], "radius": 8, "fill": "#e7c38c"},
+    {"type": "rect", "box": [6, 31, 42, 45], "radius": 8, "fill": "#f5d29d"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "biscuit-tin",
+  "sourceId": "drawn-prop-biscuit-tin",
+  "description": "Barty's tin of outage biscuits, open and seen from a little above: a round tin in Kenney's blue (#3498db, shade #2a80b9) with a yellow band (#ffcc00), its dark inside (#2c3e50) holding a few round biscuits (#e6b676, shade #c8964f) so it reads as half empty. Flat fills, no outline.",
+  "size": [92, 80],
+  "origin": [46, 40],
+  "shapes": [
+    {"type": "rect", "box": [4, 18, 88, 70], "radius": 4, "fill": "#2a80b9"},
+    {"type": "ellipse", "box": [4, 56, 88, 80], "fill": "#2a80b9"},
+    {"type": "rect", "box": [4, 18, 80, 66], "fill": "#3498db"},
+    {"type": "rect", "box": [4, 42, 88, 52], "fill": "#ffcc00"},
+    {"type": "ellipse", "box": [4, 6, 88, 32], "fill": "#2a80b9"},
+    {"type": "ellipse", "box": [9, 9, 83, 29], "fill": "#2c3e50"},
+    {"type": "ellipse", "box": [18, 10, 46, 24], "fill": "#c8964f"},
+    {"type": "ellipse", "box": [18, 8, 46, 21], "fill": "#e6b676"},
+    {"type": "ellipse", "box": [40, 14, 68, 28], "fill": "#c8964f"},
+    {"type": "ellipse", "box": [40, 12, 68, 25], "fill": "#e6b676"},
+    {"type": "ellipse", "box": [28, 15, 31, 18], "fill": "#c8964f"},
+    {"type": "ellipse", "box": [35, 13, 38, 16], "fill": "#c8964f"},
+    {"type": "ellipse", "box": [51, 18, 54, 21], "fill": "#c8964f"},
+    {"type": "ellipse", "box": [58, 17, 61, 20], "fill": "#c8964f"}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "natural-hair-edge",
+  "sourceId": "drawn-prop-natural-hair-edge",
+  "description": "Small round bumps in the pack's grey hair colour (#989898) along the outer edge of greyMan7, so Ruth's short grey hair has the soft, coiled outline of natural hair instead of a smooth cap (pilot review note). Placed at the hair part's centre, under the hair part; the origin is the part's centre plus a 10 px margin. Flat fills, no outline.",
+  "size": [179, 139],
+  "origin": [90, 70],
+  "shapes": [
+    {"type": "ellipse", "box": [10.1, 98.7, 25.1, 113.7], "fill": "#989898"},
+    {"type": "ellipse", "box": [7.4, 84.3, 22.4, 99.3], "fill": "#989898"},
+    {"type": "ellipse", "box": [7.0, 69.9, 22.0, 84.9], "fill": "#989898"},
+    {"type": "ellipse", "box": [10.4, 56.0, 25.4, 71.0], "fill": "#989898"},
+    {"type": "ellipse", "box": [14.9, 42.6, 29.9, 57.6], "fill": "#989898"},
+    {"type": "ellipse", "box": [22.6, 30.9, 37.6, 45.9], "fill": "#989898"},
+    {"type": "ellipse", "box": [33.2, 20.2, 48.2, 35.2], "fill": "#989898"},
+    {"type": "ellipse", "box": [45.2, 13.6, 60.2, 28.6], "fill": "#989898"},
+    {"type": "ellipse", "box": [58.9, 9.1, 73.9, 24.1], "fill": "#989898"},
+    {"type": "ellipse", "box": [72.8, 7.1, 87.8, 22.1], "fill": "#989898"},
+    {"type": "ellipse", "box": [86.6, 6.2, 101.6, 21.2], "fill": "#989898"},
+    {"type": "ellipse", "box": [100.5, 8.1, 115.5, 23.1], "fill": "#989898"},
+    {"type": "ellipse", "box": [114.6, 11.1, 129.6, 26.1], "fill": "#989898"},
+    {"type": "ellipse", "box": [126.7, 17.3, 141.7, 32.3], "fill": "#989898"},
+    {"type": "ellipse", "box": [138.7, 26.6, 153.7, 41.6], "fill": "#989898"},
+    {"type": "ellipse", "box": [147.3, 37.8, 162.3, 52.8], "fill": "#989898"},
+    {"type": "ellipse", "box": [152.8, 50.9, 167.8, 65.9], "fill": "#989898"},
+    {"type": "ellipse", "box": [156.9, 63.3, 171.9, 78.3], "fill": "#989898"},
+    {"type": "ellipse", "box": [157.8, 77.8, 172.8, 92.8], "fill": "#989898"},
+    {"type": "ellipse", "box": [155.9, 92.3, 170.9, 107.3], "fill": "#989898"}
+  ]
+}

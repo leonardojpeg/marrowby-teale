@@ -1,0 +1,21 @@
+{
+  "name": "hivis-vest",
+  "sourceId": "drawn-prop-hivis-vest",
+  "description": "Barty's high-visibility vest over his checked shirt: two front panels in Kenney's yellow (#ffcc00) with shaded edges (#e7b900), leaving the checked shirt showing down the middle, each crossed by two reflective strips in pale grey (#ecf0f1) with a grey edge (#bdc3c7). Clipped to the shirt part's silhouette; same size and origin as the shirt part, so it is placed at the shirt's centre. Flat fills, no outline.",
+  "size": [153, 174],
+  "origin": [76, 87],
+  "shapes": [
+    {"type": "polygon", "points": [[-10, 0], [44, 0], [62, 60], [62, 174], [-10, 174]], "fill": "#e7b900"},
+    {"type": "polygon", "points": [[-10, 0], [40, 0], [57, 60], [57, 174], [-10, 174]], "fill": "#ffcc00"},
+    {"type": "polygon", "points": [[109, 0], [163, 0], [163, 174], [91, 174], [91, 60]], "fill": "#e7b900"},
+    {"type": "polygon", "points": [[113, 0], [163, 0], [163, 174], [96, 174], [96, 60]], "fill": "#ffcc00"},
+    {"type": "rect", "box": [-10, 92, 62, 104], "fill": "#bdc3c7"},
+    {"type": "rect", "box": [-10, 92, 62, 101], "fill": "#ecf0f1"},
+    {"type": "rect", "box": [91, 92, 163, 104], "fill": "#bdc3c7"},
+    {"type": "rect", "box": [91, 92, 163, 101], "fill": "#ecf0f1"},
+    {"type": "rect", "box": [-10, 126, 62, 138], "fill": "#bdc3c7"},
+    {"type": "rect", "box": [-10, 126, 62, 135], "fill": "#ecf0f1"},
+    {"type": "rect", "box": [91, 126, 163, 138], "fill": "#bdc3c7"},
+    {"type": "rect", "box": [91, 126, 163, 135], "fill": "#ecf0f1"}
+  ]
+}

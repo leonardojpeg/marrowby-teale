@@ -1,0 +1,24 @@
+{
+  "name": "badge-lanyard",
+  "sourceId": "drawn-prop-badge-lanyard",
+  "description": "Gavin's lanyard with three badges: a blue strap (Kenney blue #3498db, shade #2a80b9) from the collar to a grey clip, holding three staggered white cards whose header bands are Kenney blue, yellow (#ffcc00) and green (#63b448), each with a grey photo square and text line. The origin is the top centre of the strap V. Flat fills, no outline.",
+  "size": [80, 100],
+  "origin": [40, 0],
+  "shapes": [
+    {"type": "polygon", "points": [[6, 0], [13, 0], [43, 40], [37, 40]], "fill": "#3498db"},
+    {"type": "polygon", "points": [[67, 0], [74, 0], [43, 40], [37, 40]], "fill": "#2a80b9"},
+    {"type": "rect", "box": [35, 36, 45, 48], "radius": 2, "fill": "#95a5a6"},
+    {"type": "rect", "box": [12, 44, 46, 88], "radius": 4, "fill": "#bdc3c7"},
+    {"type": "rect", "box": [13, 45, 45, 87], "radius": 3, "fill": "#ffffff"},
+    {"type": "rect", "box": [13, 45, 45, 54], "radius": 3, "fill": "#3498db"},
+    {"type": "rect", "box": [24, 50, 58, 94], "radius": 4, "fill": "#bdc3c7"},
+    {"type": "rect", "box": [25, 51, 57, 93], "radius": 3, "fill": "#ffffff"},
+    {"type": "rect", "box": [25, 51, 57, 60], "radius": 3, "fill": "#ffcc00"},
+    {"type": "rect", "box": [36, 56, 70, 100], "radius": 4, "fill": "#bdc3c7"},
+    {"type": "rect", "box": [37, 57, 69, 99], "radius": 3, "fill": "#ffffff"},
+    {"type": "rect", "box": [37, 57, 69, 66], "radius": 3, "fill": "#63b448"},
+    {"type": "rect", "box": [41, 70, 52, 81], "radius": 2, "fill": "#bdc3c7"},
+    {"type": "rect", "box": [55, 72, 66, 76], "radius": 2, "fill": "#95a5a6"},
+    {"type": "rect", "box": [41, 86, 65, 90], "radius": 2, "fill": "#95a5a6"}
+  ]
+}

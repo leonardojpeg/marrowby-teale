@@ -5,6 +5,7 @@
         "kenney-modular-characters",
         "drawn-prop-cardigan-front",
         "drawn-prop-earring",
+        "drawn-prop-natural-hair-edge",
         "drawn-prop-reading-glasses",
         "drawn-prop-gerald"
       ],
@@ -12,7 +13,205 @@
       "tool": "art/tools/assemble_portraits.py",
       "python": "3.14.4",
       "pillow": "13.0.0",
-      "sha256": "abc0f0884a7ae18b07e7e289a750dfa8c0090ca31d1f03d366ba5c1b2445f8f7"
+      "sha256": "9af167b33355c5cef7d65f1daeef2214180718e756d2883e104d735913c16f97"
+    },
+    "src/main/resources/static/images/portraits/barty-neutral.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-check-pattern",
+        "drawn-prop-hivis-vest",
+        "drawn-prop-shirt-collar",
+        "drawn-prop-belt-phone",
+        "drawn-prop-crop-hair",
+        "drawn-prop-beard",
+        "drawn-prop-biscuit-tin"
+      ],
+      "recipe": "art/portraits/barty.json#neutral",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "962f41f54e99687c6986d18173059eb325e311f87ccefdc947ab08109552fc32"
+    },
+    "src/main/resources/static/images/portraits/barty-pleased.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-check-pattern",
+        "drawn-prop-hivis-vest",
+        "drawn-prop-shirt-collar",
+        "drawn-prop-belt-phone",
+        "drawn-prop-crop-hair",
+        "drawn-prop-beard",
+        "drawn-prop-smile-eye",
+        "drawn-prop-biscuit-tin"
+      ],
+      "recipe": "art/portraits/barty.json#pleased",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "ed49f5f4a74d28a56bdf2acea1b1a842a41c016c12f5c0b108435f5236f665c7"
+    },
+    "src/main/resources/static/images/portraits/barty-worried.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-check-pattern",
+        "drawn-prop-hivis-vest",
+        "drawn-prop-shirt-collar",
+        "drawn-prop-belt-phone",
+        "drawn-prop-crop-hair",
+        "drawn-prop-beard",
+        "drawn-prop-closed-eye",
+        "drawn-prop-biscuit-tin",
+        "drawn-prop-pinch-hand"
+      ],
+      "recipe": "art/portraits/barty.json#worried",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "96f2530df66e62cf8968367684699cb6eff7ce5d74cbb5b0f4dad7794083f06d"
+    },
+    "src/main/resources/static/images/portraits/gavin-neutral.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-blazer-front",
+        "drawn-prop-badge-lanyard",
+        "drawn-prop-hair-product",
+        "drawn-prop-takeaway-coffee"
+      ],
+      "recipe": "art/portraits/gavin.json#neutral",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "b9755ff1e53120e298df2e4d8dc7144edb3af537aee2bd7caf9ce0c7499d5699"
+    },
+    "src/main/resources/static/images/portraits/gavin-pleased.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-blazer-front",
+        "drawn-prop-badge-lanyard",
+        "drawn-prop-crinkle-eye",
+        "drawn-prop-hair-product",
+        "drawn-prop-takeaway-coffee",
+        "drawn-prop-fist"
+      ],
+      "recipe": "art/portraits/gavin.json#pleased",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "2c7ca98e98c1e273eaa64d462f8f00940b71a70fd2982a6a36dc7f4a6a66152a"
+    },
+    "src/main/resources/static/images/portraits/gavin-worried.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-blazer-front",
+        "drawn-prop-badge-lanyard",
+        "drawn-prop-hair-product",
+        "drawn-prop-takeaway-coffee",
+        "drawn-prop-sweat-drop"
+      ],
+      "recipe": "art/portraits/gavin.json#worried",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "c2d3572faaa18d34aa0ea04ac81bdf4d9e09bb6e9a533623f0686b1200f6ded5"
+    },
+    "src/main/resources/static/images/portraits/ruth-neutral.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-cardigan-front",
+        "drawn-prop-earring",
+        "drawn-prop-natural-hair-edge",
+        "drawn-prop-reading-glasses",
+        "drawn-prop-gerald"
+      ],
+      "recipe": "art/portraits/ruth.json#neutral",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "9af167b33355c5cef7d65f1daeef2214180718e756d2883e104d735913c16f97"
+    },
+    "src/main/resources/static/images/portraits/ruth-pleased.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-cardigan-front",
+        "drawn-prop-earring",
+        "drawn-prop-smile-eye",
+        "drawn-prop-natural-hair-edge",
+        "drawn-prop-reading-glasses",
+        "drawn-prop-gerald"
+      ],
+      "recipe": "art/portraits/ruth.json#pleased",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "00edd17a65ae5eb4b0a3b62cab6b26078ce21351a7932d34a5776b69c352bc36"
+    },
+    "src/main/resources/static/images/portraits/ruth-worried.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-cardigan-front",
+        "drawn-prop-earring",
+        "drawn-prop-natural-hair-edge",
+        "drawn-prop-reading-glasses",
+        "drawn-prop-gerald"
+      ],
+      "recipe": "art/portraits/ruth.json#worried",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "4adaaae02ad4b2d3f41adff52a71f4cb6d5f1ffa6074547367d6da65dfa79913"
+    },
+    "src/main/resources/static/images/portraits/sunniva-neutral.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-darken",
+        "drawn-prop-fleece-front",
+        "drawn-prop-fleece-collar",
+        "drawn-prop-padlock-pin",
+        "drawn-prop-visitor-badge",
+        "drawn-prop-braid",
+        "drawn-prop-round-glasses"
+      ],
+      "recipe": "art/portraits/sunniva.json#neutral",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "d0bc60b831648eeeff6f121066d4a854c9ec4821d1a25618db5ab6f0ee97fec5"
+    },
+    "src/main/resources/static/images/portraits/sunniva-pleased.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-darken",
+        "drawn-prop-fleece-front",
+        "drawn-prop-fleece-collar",
+        "drawn-prop-padlock-pin",
+        "drawn-prop-visitor-badge",
+        "drawn-prop-braid",
+        "drawn-prop-crinkle-eye",
+        "drawn-prop-round-glasses"
+      ],
+      "recipe": "art/portraits/sunniva.json#pleased",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "b5f3b96589147b104de28cca1ecc790e399993453603d187e930e706137aa5d4"
+    },
+    "src/main/resources/static/images/portraits/sunniva-worried.png": {
+      "sources": [
+        "kenney-modular-characters",
+        "drawn-prop-darken",
+        "drawn-prop-fleece-front",
+        "drawn-prop-fleece-collar",
+        "drawn-prop-padlock-pin",
+        "drawn-prop-visitor-badge",
+        "drawn-prop-braid",
+        "drawn-prop-round-glasses",
+        "drawn-prop-sweat-drop"
+      ],
+      "recipe": "art/portraits/sunniva.json#worried",
+      "tool": "art/tools/assemble_portraits.py",
+      "python": "3.14.4",
+      "pillow": "13.0.0",
+      "sha256": "6b2226ef18aa980c38cbb538d43453df13444f3dac3ce0a8a04cd0789ae75877"
     }
   }
 }

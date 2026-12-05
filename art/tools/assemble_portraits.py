@@ -10,6 +10,7 @@ A recipe (art/portraits/<character>.json) lists layers from back to front:
     {"id": "torso", "part": "<source id>:<path inside the pack ZIP>", "center": [x, y], "flip": false, "rotate": 0}
     {"prop": "<name>", "at": [x, y], "scale": 1.0, "rotate": 0, "clipTo": "<id of an earlier part layer>"}
     {"slot": "<name>"}   replaced by the layers the expression lists under "slots" -> "<name>"
+Each expression names its "output" path, or a list of paths that all receive the same image.
 
 Parts are read from art/parts/<source id>/<path>, the committed copies of the files taken from the pack.
 Props are vector shape files in art/portraits/props/<name>.json, drawn at 4x and reduced, flat fills only.
@@ -165,12 +166,13 @@ def main(argv):
     recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
     for name in wanted or list(recipe["expressions"]):
         image, sources = assemble(recipe, name)
-        output = recipe["expressions"][name]["output"]
-        target = ROOT / output
-        target.parent.mkdir(parents=True, exist_ok=True)
-        image.save(target, optimize=True)
-        sha256 = record_output(output, sources, f"art/portraits/{character}.json#{name}")
-        print(f"{output} {image.width}x{image.height} {target.stat().st_size} bytes sha256 {sha256}")
+        outputs = recipe["expressions"][name]["output"]
+        for output in [outputs] if isinstance(outputs, str) else outputs:
+            target = ROOT / output
+            target.parent.mkdir(parents=True, exist_ok=True)
+            image.save(target, optimize=True)
+            sha256 = record_output(output, sources, f"art/portraits/{character}.json#{name}")
+            print(f"{output} {image.width}x{image.height} {target.stat().st_size} bytes sha256 {sha256}")
     return 0
 
 

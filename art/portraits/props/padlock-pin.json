@@ -1,0 +1,14 @@
+{
+  "name": "padlock-pin",
+  "sourceId": "drawn-prop-padlock-pin",
+  "description": "Sunniva's small padlock pin: a grey shackle (#95a5a6) over a body in Kenney's yellow (#ffcc00) with a shade band (#e7b900) and a dark keyhole (#4d4743). Flat fills, no outline.",
+  "size": [22, 26],
+  "origin": [11, 13],
+  "shapes": [
+    {"type": "line", "points": [[6, 12], [6, 7], [8, 3], [11, 2], [14, 3], [16, 7], [16, 12]], "width": 3.5, "fill": "#95a5a6"},
+    {"type": "rect", "box": [2, 11, 20, 25], "radius": 3, "fill": "#e7b900"},
+    {"type": "rect", "box": [2, 11, 20, 22], "radius": 3, "fill": "#ffcc00"},
+    {"type": "ellipse", "box": [8.5, 14, 13.5, 19], "fill": "#4d4743"},
+    {"type": "rect", "box": [10, 17, 12, 22], "fill": "#4d4743"}
+  ]
+}

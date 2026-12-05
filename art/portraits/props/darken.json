@@ -1,0 +1,10 @@
+{
+  "name": "darken",
+  "sourceId": "drawn-prop-darken",
+  "description": "A flat black wash at 22% opacity, clipped to a pack part to give a darker step of that part's own colours while keeping its light and shade bands: Kenney green #63b448, light #77c25e and shade #529c39 become #4d8c38, #5d9749 and #407a2c (Sunniva's dark green fleece). Large enough to cover any rotated shirt or sleeve part; placed at the part's centre.",
+  "size": [260, 260],
+  "origin": [130, 130],
+  "shapes": [
+    {"type": "rect", "box": [0, 0, 260, 260], "fill": "#00000038"}
+  ]
+}

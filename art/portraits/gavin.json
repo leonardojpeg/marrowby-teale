@@ -1,0 +1,71 @@
+{
+  "character": "gavin",
+  "description": "Gavin Thorne-Ellery (docs/story.md, Characters): early forties, swept-back dark hair with a little too much product, a navy blazer over a company T-shirt with the old catalogue logo, a lanyard with three badges, a takeaway coffee in hand. Skin Tint 2 and brown eyes; the pack's dark brown brown2Man4 hair with drawn comb lines and shine for the product; the blazer is the pack's navy shirt and sleeves with a drawn V, lapels and the T-shirt. Built on the same layout as Ruth's approved portrait (D221). Layers are listed back to front; centres and anchors are canvas pixels.",
+  "canvas": [320, 320],
+  "layers": [
+    {"part": "kenney-modular-characters:PNG/Shirts/Navy/navyArm_long.png", "center": [242, 293], "rotate": -38},
+    {"part": "kenney-modular-characters:PNG/Shirts/Navy/navyArm_long.png", "center": [78, 293], "rotate": 38, "flip": true},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 2/tint2_neck.png", "center": [160, 216]},
+    {"id": "shirt", "part": "kenney-modular-characters:PNG/Shirts/Navy/navyShirt1.png", "center": [160, 290]},
+    {"prop": "blazer-front", "at": [160, 290], "clipTo": "shirt"},
+    {"prop": "badge-lanyard", "at": [160, 222]},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 2/tint2_head.png", "center": [160, 120]},
+    {"slot": "face"},
+    {"id": "hair", "part": "kenney-modular-characters:PNG/Hair/Brown 2/brown2Man4.png", "center": [160, 82]},
+    {"prop": "hair-product", "at": [160, 82], "clipTo": "hair"},
+    {"prop": "takeaway-coffee", "at": [252, 266]},
+    {"part": "kenney-modular-characters:PNG/Skin/Tint 2/tint2_hand.png", "center": [256, 294], "rotate": -20, "scale": 0.8},
+    {"slot": "front"}
+  ],
+  "expressions": {
+    "neutral": {
+      "output": "src/main/resources/static/images/portraits/gavin-neutral.png",
+      "note": "Neutral, after story.md: big, hopeful smile. The pack's open smile drawn large, brows raised and arched, eyes wide open.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 2/tint2Nose1.png", "center": [160, 142]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBrown_large.png", "center": [131, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBrown_large.png", "center": [189, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown2Brow1.png", "center": [129, 100]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown2Brow1.png", "center": [191, 100], "flip": true},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_happy.png", "center": [160, 167], "scale": 1.35}
+        ]
+      }
+    },
+    "pleased": {
+      "output": "src/main/resources/static/images/portraits/gavin-pleased.png",
+      "note": "Pleased, after story.md: fist pump. His right fist punches up beside his head, eyes squeezed shut in arches, the widest open smile.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 2/tint2Nose1.png", "center": [160, 142]},
+          {"prop": "crinkle-eye", "at": [131, 126]},
+          {"prop": "crinkle-eye", "at": [189, 126]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown2Brow1.png", "center": [129, 98]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown2Brow1.png", "center": [191, 98], "flip": true},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_happy.png", "center": [160, 168], "scale": 1.6}
+        ],
+        "front": [
+          {"part": "kenney-modular-characters:PNG/Shirts/Navy/navyArm_long.png", "center": [72, 262], "rotate": 128},
+          {"prop": "fist", "at": [60, 156], "rotate": -6}
+        ]
+      }
+    },
+    "worried": {
+      "output": "src/main/resources/static/images/portraits/gavin-worried.png",
+      "note": "Worried, after story.md: smile frozen, eyes darting sideways. The neutral's big smile unchanged, both eyes pushed to the side of their sockets, brows tilted up in the middle, a sweat drop at the temple.",
+      "slots": {
+        "face": [
+          {"part": "kenney-modular-characters:PNG/Face/Nose/Tint 2/tint2Nose1.png", "center": [160, 142]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBrown_large.png", "center": [141, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyes/eyeBrown_large.png", "center": [199, 124]},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown2Brow2.png", "center": [129, 102], "rotate": 16},
+          {"part": "kenney-modular-characters:PNG/Face/Eyebrows/brown2Brow2.png", "center": [191, 102], "flip": true, "rotate": -16},
+          {"part": "kenney-modular-characters:PNG/Face/Mouth/mouth_happy.png", "center": [160, 167], "scale": 1.35}
+        ],
+        "front": [
+          {"prop": "sweat-drop", "at": [96, 112], "scale": 1.2}
+        ]
+      }
+    }
+  }
+}

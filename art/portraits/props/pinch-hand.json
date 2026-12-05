@@ -1,0 +1,15 @@
+{
+  "name": "pinch-hand",
+  "sourceId": "drawn-prop-pinch-hand",
+  "description": "A hand pinching the bridge of the nose, for Barty's worried look: the wrist rising from below, the palm over the nose, and a finger and thumb pressed together at the bridge between the eyes, in the Tint 8 skin colour (#957544) with its shade (#836538) for the knuckle line and the gap between finger and thumb. The origin sits at the fingertips. Flat fills, no outline.",
+  "size": [64, 112],
+  "origin": [32, 8],
+  "shapes": [
+    {"type": "polygon", "points": [[18, 112], [48, 112], [46, 66], [20, 66]], "fill": "#957544"},
+    {"type": "ellipse", "box": [10, 34, 56, 78], "fill": "#957544"},
+    {"type": "line", "points": [[24, 44], [26, 20], [28, 8]], "width": 11, "fill": "#957544"},
+    {"type": "line", "points": [[42, 44], [40, 20], [37, 8]], "width": 11, "fill": "#957544"},
+    {"type": "line", "points": [[33, 14], [33, 40]], "width": 2.5, "fill": "#836538"},
+    {"type": "line", "points": [[18, 48], [33, 54], [48, 48]], "width": 3, "fill": "#836538"}
+  ]
+}

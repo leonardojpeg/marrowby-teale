@@ -1,0 +1,12 @@
+{
+  "name": "fleece-front",
+  "sourceId": "drawn-prop-fleece-front",
+  "description": "Turns a darkened Modular Characters green shirt into Sunniva's zip fleece: a centre zip line in the fleece shade (#407a2c) and two flat seams across the chest. Clipped to the shirt part's silhouette; same size and origin as the shirt part, so it is placed at the shirt's centre. Flat fills, no outline.",
+  "size": [153, 174],
+  "origin": [76, 87],
+  "shapes": [
+    {"type": "rect", "box": [74, 0, 79, 174], "fill": "#407a2c"},
+    {"type": "polygon", "points": [[0, 40], [70, 46], [70, 50], [0, 44]], "fill": "#407a2c"},
+    {"type": "polygon", "points": [[83, 46], [153, 40], [153, 44], [83, 50]], "fill": "#407a2c"}
+  ]
+}
