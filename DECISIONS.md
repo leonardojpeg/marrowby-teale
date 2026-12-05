@@ -359,8 +359,10 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D216 | (Design Q3) **A workplace scenario's reputation changes and Story Points count only the first time a player answers it**; replays still award its XP at the 25% replay rate. |
 
+| D217 | (Design Q22) **No farming by failing on purpose:** in lesson and test-out runs, a correct answer to a challenge the player already answered correctly in an earlier run, and a scenario already answered in an earlier run, earn 25% of their XP (same factor as a replay, not stacked). The first correct answer to a challenge always earns full XP. Scenario Story Points are paid only on the first answer (D216). Review runs are exempt. The level curve stays flattened so v1 still lands at level 12–15 (D179). |
+
 ## Open
 
-Design §27 questions Q1, Q4–Q13, Q15–Q18, Q20–Q34, asked one at a time in chat.
+Design §27 questions Q1, Q4–Q13, Q15–Q18, Q20, Q21, Q23–Q34, asked one at a time in chat.
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
