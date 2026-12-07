@@ -1922,7 +1922,7 @@ The equipped title is a `PlayerProfile` field; the title line shown next to a na
 
 ### 10.8 Story beats and onboarding (Requirements 11 and 29)
 
-Story text, characters, tone and setting (11.2, 11.3, 11.8–11.10) are content in `docs/story.md`, approved by the author (D209) and converted into the seed (§4.8): the company Marrowby & Teale (D186), whose name the site shares as its own learning academy (D230), the player's department Checkout Engineering in the Annex (D187), Ruth Adeyemi, Sunniva Brekke, Barty Nwosu and Gavin Thorne-Ellery (D188, D189), the provider TallyBird (D198). The design gives the content a place to live and decides when it plays.
+Story text, characters, tone and setting (11.2, 11.3, 11.8–11.10) are content in `docs/story.md`, approved by the author (D209) and converted into the seed (§4.8): the company Marrowby & Teale (D186; the site is its own learning academy, D230), the player's department Checkout Engineering in the Annex (D187), Ruth Adeyemi, Sunniva Brekke, Barty Nwosu and Gavin Thorne-Ellery (D188, D189), the provider TallyBird (D198). The design gives the content a place to live and decides when it plays.
 
 **When a beat becomes pending and when it plays.** Each chapter has 3–5 beats (11.1, 11.5, D141: chapters 1 and 2 have 4, chapter 3 has 5), plus the one onboarding intro (D192). `StoryService.pending(player)` returns the beats the player has not seen whose trigger has happened, in play order:
 
