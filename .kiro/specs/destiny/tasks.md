@@ -1,6 +1,6 @@
 # Implementation Plan — Destiny
 
-> Status: **v9, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
+> Status: **v10, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
 
 ## How to read this plan
 
@@ -394,9 +394,9 @@ P1-05 and P1-06 carry the `demo` label; they already run alone, and no task of a
 ### P2-11 Site layout, theme and error pages
 `feature` `area:frontend` `solo` `name` `demo`
 - **Req:** 18.3, 32.2, 32.3, 23.6, 1.5
-- **Design:** §8.2, §8.5, §8.6, §6.7, §16.4 (`PageMeta`)
+- **Design:** §8.2, §8.5, §8.6, §6.7, §16.4 (`PageMeta`), §20 (the navigation's unread-count slot)
 - **Depends on:** P2-03
-- **Files:** `{tpl}/layout.html` (head, navigation, footer fragments, mute toggle slot), `{main}/web/PageMeta.java`, `{tpl}/error/404.html`, `{tpl}/error/500.html`, `{main}/web/ErrorPageController.java`, `{main}/web/PageModelAdvice.java`, `{static}/css/site.css` (light and dark custom properties under `prefers-color-scheme`, focus styles, 4.5:1 contrast), `{test}/web/ErrorPagesIT.java`, `docs/checklists/layout.md`
+- **Files:** `{tpl}/layout.html` (head, navigation, footer fragments, mute toggle slot, and in the logged-in navigation an empty unread-notification badge, `<span data-unread-count hidden>`, which P8-01's `nav.js` fills, §20, so no later task edits `layout.html`), `{main}/web/PageMeta.java`, `{tpl}/error/404.html`, `{tpl}/error/500.html`, `{main}/web/ErrorPageController.java`, `{main}/web/PageModelAdvice.java`, `{static}/css/site.css` (light and dark custom properties under `prefers-color-scheme`, focus styles, 4.5:1 contrast), `{test}/web/ErrorPagesIT.java`, `docs/checklists/layout.md`
 - **Subtasks:**
   - [ ] No inline script or style; page data in `data-*` attributes; no cookie except the session cookie.
   - [ ] `PageMeta` record (`title`, `description`, `canonicalUrl`, `ogImage`, `noindex`; `ogImage` defaults to `/images/og/campus.png`) taken by the head fragment from the model, which renders `<title>`, the meta description, the canonical link, the Open Graph tags and `<meta name="robots" content="noindex">` from it, so every page's tags come from one place (§16.4). Page controllers only fill `PageMeta`; no later task edits the head fragment.
@@ -762,13 +762,13 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 ### P4-17 Profile edits and the player part of `GET /api/me`
 `feature` `area:progression`
 - **Req:** 12.1, 12.3, 10.4, 10.5, 21.5, 30.1, 30.3, 29.2
-- **Design:** §7.4 (AccountController, `PATCH /api/me`), §7.3 (`PATCH /api/me` row), §10.7 (`PlayerDisplayService`), §3.3
-- **Depends on:** P4-09, P2-09
-- **Files:** `{main}/player/ProfileService.java`, `{main}/player/PlayerDisplayService.java`, `{main}/account/AccountController.java` (`PATCH /api/me`), `{main}/account/dto/MeResponse.java` (adds the player fields), `{test}/player/ProfileUpdateIT.java`, `{test}/player/PlayerDisplayServiceTest.java`, `{main}/account/dto/ProfileUpdateRequest.java`, `{test}/account/dto/ProfileUpdateRequestValidationTest.java`
+- **Design:** §7.4 (AccountController, `PATCH /api/me`, `MeResponse`), §7.3 (`PATCH /api/me` row), §10.7 (`PlayerDisplayService`), §20 (the unread count in `GET /api/me`), §3.3
+- **Depends on:** P4-09, P2-09, P4-18 (`NotificationRepository` for the unread count)
+- **Files:** `{main}/player/ProfileService.java`, `{main}/player/PlayerDisplayService.java`, `{main}/account/AccountController.java` (`PATCH /api/me`), `{main}/account/dto/MeResponse.java` (adds the player fields of §7.4, including `unreadNotificationCount` from `NotificationRepository.countByPlayerIdAndReadAtIsNull`, plus `alchemyUnlocked` and `alchemyTutorialDone`, which the onboarding banner and the alchemy tutorial read; Questions for the author, entry 17), `{test}/player/ProfileUpdateIT.java`, `{test}/player/PlayerDisplayServiceTest.java`, `{main}/account/dto/ProfileUpdateRequest.java`, `{test}/account/dto/ProfileUpdateRequestValidationTest.java`
 - **Subtasks:**
   - [ ] Profile lock first, user lock only when the username changes; title must be owned (`409 TITLE_NOT_OWNED`); onboarding only forward; `alchemyTutorialDone` only `true`.
   - [ ] Display "username · Lv 18 · title line" (D173).
-- **Done when:** `./mvnw verify -Dit.test=ProfileUpdateIT` passes (username change with the registration rules and `409`; a title not owned → `409`; onboarding backwards → `400`; `GET /api/me` for a player shows level, title line, XP to next level, streaks, reputation, wallet, today's goal progress, onboarding step), and `PlayerDisplayServiceTest` passes. `ProfileUpdateRequestValidationTest` passes under `./mvnw test`; the task adds no query or path rule (process rule "Request validation tests").
+- **Done when:** `./mvnw verify -Dit.test=ProfileUpdateIT` passes (username change with the registration rules and `409`; a title not owned → `409`; onboarding backwards → `400`; `GET /api/me` for a player shows level, title line, XP to next level, streaks, reputation, wallet, today's goal progress, onboarding step, `alchemyUnlocked`, `alchemyTutorialDone` (`true` after `PATCH /api/me {alchemyTutorialDone: true}`) and `unreadNotificationCount`, which is 2 for a player with two unread and one read notification and 1 after one of them is marked read with `PATCH /api/me/notifications/{id}`), and `PlayerDisplayServiceTest` passes. `ProfileUpdateRequestValidationTest` passes under `./mvnw test`; the task adds no query or path rule (process rule "Request validation tests").
 - [ ] **P4-17-L** (learn) Drill focus: why a sprite change must take the profile lock even though it touches no money.
 
 ### P4-18 Notifications
@@ -834,7 +834,7 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 - **Depends on:** P5-02, P4-08, P5-01, P4-17 (the sprite `PATCH /api/me` of the §24.2 lost-update case)
 - **Files:** `{main}/alchemy/EnhancementAttempt.java`, `EnhancementAttemptRepository.java`, `EnhancementService.java`, `EnhancementController.java`, `dto/QuoteResponse.java`, `dto/EnhancementResult.java`, `{main}/alchemy/AnnouncementRule.java` (pure: which `AnnouncementKind`, if any, an outcome posts, §12.2 step 11), `{main}/leaderboard/Announcement.java`, `AnnouncementKind.java`, `AnnouncementRepository.java`, `{test}/alchemy/AnnouncementRuleTest.java`, `{test}/alchemy/EnhancementIT.java`, `{main}/alchemy/dto/EnhancementRequest.java`, `{test}/alchemy/dto/EnhancementRequestValidationTest.java`
 - **Subtasks:**
-  - [ ] Steps 1–12 of §12.2: rate limit, `ALCHEMY_LOCKED`, item lock, `MAX_LEVEL`, `DUCK_NOT_APPLICABLE`, `INSUFFICIENT_MATERIALS`, `CHANCE_CHANGED`, every placed material spent (Q30), `SecureRandom` roll, apply, record, announcement through `AnnouncementRule`, milestones; the all-time record on the profile.
+  - [ ] Steps 1–7 and 9–12 of §12.2, and step 8's random branch (the presenter branch of step 8 is P5-04's): rate limit, `ALCHEMY_LOCKED`, item lock, `MAX_LEVEL`, `DUCK_NOT_APPLICABLE`, `INSUFFICIENT_MATERIALS`, `CHANCE_CHANGED`, every placed material spent (Q30), `SecureRandom` roll, apply, record, announcement through `AnnouncementRule`, milestones; the all-time record on the profile.
   - [ ] The roll itself is never seeded in a test (D36, §3.3); the announcement branches are covered by the pure `AnnouncementRuleTest`, and the IT checks the wiring against whatever outcome each real roll produced.
 - **Done when:** `./mvnw test -Dtest=AnnouncementRuleTest` passes (a success to `+13` or higher → `REACHED`; a destruction of an item that was at `+13` or higher → `LOST`; a success to `+12`, a failure that keeps the item and a destruction at `+12` → none, 21.8), and `./mvnw verify -Dit.test=EnhancementIT` passes: two parallel enhancements on one item → materials debited once per accepted attempt and no attempt on a destroyed item; an equipped item destroyed leaves its slot empty; an equip racing a destroying enhancement → item stays destroyed and unequipped, equip `404`; a sprite `PATCH` racing an enhancement keeps both writes; `GET /api/me/enhancements` lists newest first; the 61st enhancement attempt by one player within a minute (quick-roll targets with materials granted directly, §6.6) → `429 RATE_LIMITED`, checked before the transaction, with no attempt row added and the wallet and item unchanged; a `+15` item → `409 MAX_LEVEL` and an attempt short of Coffee Beans → `409 INSUFFICIENT_MATERIALS`, each with the wallet, the failstacks and the item unchanged and no attempt row (20.13); over a series of attempts on `+12` and `+13` items (materials set up directly), each recorded attempt adds exactly the announcement `AnnouncementRule` gives for its outcome and the others add none; a player who has not passed a lesson (`alchemyUnlocked = false`) gets `403 ALCHEMY_LOCKED` on `POST /api/me/enhancements` and on the quote, with no attempt row and the wallet, failstacks and item unchanged (Req 20.2); `EnhancementIT` runs with the same `@Primary` seeded `RandomSource` bean as `LessonResultIT` and asserts that `EnhancementService`'s random source is a `SecureRandomSource` (its constructor parameter type, read by reflection), so seeding drops never seeds the roll (D36). `EnhancementRequestValidationTest` passes under `./mvnw test`, and `EnhancementIT` checks one valid and one invalid value at each §7.3 limit of the query and path rules it adds (the quote's `ownedItemId`, `useLuckyCommit` and `useRubberDuck`, `page` and `size` of `GET /api/me/enhancements`, and `{attemptId}`), the invalid one answered `400 VALIDATION_FAILED` (process rule "Request validation tests").
 - [ ] **P5-03-L** (learn) Drill focus: why the outcome is saved before any animation; trace a destruction through every row it changes.
@@ -842,9 +842,9 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 ### P5-04 Presenter switch
 `feature` `area:alchemy` `name`
 - **Req:** 17.7, 13.6
-- **Design:** §12.5, §7.4 (PresenterController), §19.4
+- **Design:** §12.5, §12.2 (step 8, presenter branch), §7.4 (PresenterController), §19.4
 - **Depends on:** P5-03, P2-13
-- **Files:** `{main}/alchemy/PresenterOverride.java`, `{main}/alchemy/PresenterController.java` (both `@Profile("local")` and `@ConditionalOnProperty("destiny.demo.presenter-switch.enabled")`; setting an outcome records an audit entry), `{test}/alchemy/PresenterIT.java`, `{main}/alchemy/dto/PresenterOutcomeRequest.java`, `{test}/alchemy/dto/PresenterOutcomeRequestValidationTest.java`
+- **Files:** `{main}/alchemy/PresenterOverride.java`, `{main}/alchemy/PresenterController.java` (both `@Profile("local")` and `@ConditionalOnProperty("destiny.demo.presenter-switch.enabled")`; setting an outcome records an audit entry), `{main}/alchemy/EnhancementService.java` (injects `Optional<PresenterOverride>`, empty outside `local`; step 8 uses and removes a held outcome with `forced = true` before falling back to the random roll), `{test}/alchemy/PresenterIT.java`, `{main}/alchemy/dto/PresenterOutcomeRequest.java`, `{test}/alchemy/dto/PresenterOutcomeRequestValidationTest.java`
 - **Done when:** `./mvnw verify -Dit.test=PresenterIT` passes: in `local` a set outcome is used once with `forced = true` and removed, and setting it leaves one audit entry with its `AuditAction` and the target player's id; unknown username → `404`; in `test` and `prod` the routes are `404`; P2-10's check refuses `prod` with the switch on. `PresenterOutcomeRequestValidationTest` passes under `./mvnw test`, and `PresenterIT` checks the path rule it adds: a malformed `{username}` (for example `a-b`) answers `404` (§7.3) (process rule "Request validation tests").
 - [ ] **P5-04-L** (learn) Drill focus: the double gate and why `prod` refuses to start with it.
 
@@ -853,8 +853,10 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 - **Req:** 21.1, 21.2, 21.3, 21.4, 21.5, 21.7, 21.8, 13.7, 3.6, 22.2
 - **Design:** §14.1, §14.2, §14.3, §7.4 (LeaderboardController)
 - **Depends on:** P5-03, P4-09, P4-12 (capped answers for the tie-break case)
-- **Files:** `{main}/leaderboard/LeaderboardService.java` (native SQL with window functions), `{main}/leaderboard/LeaderboardController.java`, `{main}/leaderboard/dto/*`, `{test}/leaderboard/LeaderboardIT.java`
-- **Done when:** `./mvnw verify -Dit.test=LeaderboardIT` passes the §24.2 weekly-board cases (admin, disabled and opted-out players not ranked; the opted-out player still gets their own rank; tie-break by the earlier `MAX(lastXpAt)` with capped answers not moving it; zero-XP players absent and `me` `null`), the alchemy board ranks owned non-destroyed items with the earlier `levelReachedAt` winning ties, both boards cap at 50, and announcements show "Someone" for opted-out and promoted players and "Former player" for deleted ones.
+- **Files:** `{main}/leaderboard/LeaderboardService.java` (native SQL with window functions), `{main}/leaderboard/LeaderboardCache.java`, `{main}/leaderboard/LeaderboardController.java`, `{main}/leaderboard/dto/*`, `{test}/leaderboard/LeaderboardIT.java`
+- **Subtasks:**
+  - [ ] Cache each board's ranked list for 10 seconds (§14.1, §14.2) in `LeaderboardCache`, a component that wraps a Caffeine `Cache` (`expireAfterWrite` 10 s, one entry per board and week) with `get(key, loader)` and `invalidateAll()`, the same direct use of Caffeine as P2-06 and P2-07, so `pom.xml` gains no cache starter; the viewer's own rank is computed per request. `LeaderboardIT` calls `invalidateAll()` on the injected bean in `@BeforeEach`, so its cases never read a board cached by an earlier case.
+- **Done when:** `./mvnw verify -Dit.test=LeaderboardIT` passes the §24.2 weekly-board cases (admin, disabled and opted-out players not ranked; the opted-out player still gets their own rank; tie-break by the earlier `MAX(lastXpAt)` with capped answers not moving it; zero-XP players absent and `me` `null`), the alchemy board ranks owned non-destroyed items with the earlier `levelReachedAt` winning ties, a player whose best item is `+0` is absent from the Alchemy board and gets `me: null`, both boards cap at 50, a second read within 10 seconds of a change returns the cached board and a read after the cache is cleared shows the change, and announcements show "Someone" for opted-out and promoted players and "Former player" for deleted ones.
 - [ ] **P5-05-L** (learn) Drill focus: read the window-function query aloud; why boards query live data.
 
 ### P5-06 Weekly close and feed pruning
@@ -1120,10 +1122,10 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 ### P7-10 Admin metrics
 `feature` `area:admin`
 - **Req:** 13.4, 23.5
-- **Design:** §19.3, §7.4 (AdminMetricsController)
-- **Depends on:** P5-03, P6-02, P4-12
+- **Design:** §19.3, §12.5 (forced attempts left out of the attempts metric), §7.4 (AdminMetricsController)
+- **Depends on:** P5-03, P6-02, P4-12 (the data set inserts its forced `EnhancementAttempt` row directly, so P5-04 is not needed)
 - **Files:** `{main}/admin/MetricsService.java`, `{main}/admin/MetricsRepository.java` (native SQL, window functions, Madrid week buckets), `{main}/admin/AdminMetricsController.java`, `{test}/admin/MetricsIT.java`
-- **Done when:** `./mvnw verify -Dit.test=MetricsIT` passes: each of the nine metrics over a fixed-clock data set; the 10 lowest success rates respect `min-scored-attempts`; community pending-per-week counts only weeks waiting for review (§24.2 case); 12 weeks with the current one marked partial.
+- **Done when:** `./mvnw verify -Dit.test=MetricsIT` passes: each of the nine metrics over a fixed-clock data set; a forced `EnhancementAttempt` (`forced = true`) on a day is not counted in that day's enhancement attempts (§12.5); the 10 lowest success rates respect `min-scored-attempts`; community pending-per-week counts only weeks waiting for review (§24.2 case); 12 weeks with the current one marked partial.
 - [ ] **P7-10-L** (learn) Drill focus: read one metrics query aloud; why `COUNT(DISTINCT subject_key)`.
 
 ### Phase 7 parallelism map
@@ -1141,16 +1143,16 @@ Phases 5, 6 and 7 overlap: their packages are disjoint, so a P7 task may run bes
 
 ## Phase 8 — Web pages and the two Phaser scenes
 
-Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only pass, light and dark theme, phone width, the page's own cases) and ticks it against the Compose demo; page-specific CSS goes in `{static}/css/pages/<page>.css`, never in `site.css`.
+Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only pass, light and dark theme, phone width, the page's own cases) and ticks it against the Compose demo; page-specific CSS goes in `{static}/css/pages/<page>.css`, never in `site.css`. The entry module of every logged-in page (`{static}/js/pages/*.js`, player and admin pages alike) imports P8-01's `nav.js` and calls `initNav()` first, so the navigation badge (§20) works on every page without a later edit to `layout.html`.
 
 ### P8-01 Shared front-end modules and vendored libraries
 `feature` `area:frontend` `solo` `Q33` `name` `demo`
 - **Req:** 6.6, 11.7, 11.10, 10.4, 32.1
-- **Design:** §2 (vendored Phaser 3.90.0 and highlight.js 11.12.0), §8.2 (`sound.js`, `code.js`, `inline.js`, `dialog.js`, `format.js`), §8.6
+- **Design:** §2 (vendored Phaser 3.90.0 and highlight.js 11.12.0), §8.2 (`sound.js`, `code.js`, `inline.js`, `dialog.js`, `format.js`), §8.6, §20 (the navigation shows the unread count from `GET /api/me`)
 - **Depends on:** P2-12
 - **Placement:** runs before P8-11, which runs before the alchemy backend (Phase 5 map, slot 0).
-- **Files:** `{static}/vendor/phaser-3.90.0/phaser.min.js` and its licence (copied from `prototypes/enhancement-roll/vendor/phaser/`, SHA-256 `E92DDEF1…EBA7A7` checked), `{static}/vendor/highlightjs-11.12.0/` (ES module build, Java grammar only, licence), `{static}/js/lib/sound.js` (mute key `destiny.muted`; the full sound table of §8.6 keyed by moment: correct `confirmation_004`, wrong `error_004`, level-up `jingles_PIZZI07`, new title band `jingles_SAX07`, each as `/sounds/<name>.ogg`; the files themselves arrive with P8-11), `code.js`, `inline.js`, `dialog.js`, `format.js`, `docs/checklists/shared-modules.md`
-- **Done when:** the shared-modules checklist is ticked on a test page served by the app with the production headers: highlighted Java with line numbers in a monospace font; a string with `` `code` `` and `*em*` rendered through `inline.js` as elements, and `<script>` in it shown as text; a dialog with two speakers, `{username}` replaced, focus trapped, `Esc` closes; the browser console shows no CSP violation.
+- **Files:** `{static}/vendor/phaser-3.90.0/phaser.min.js` and its licence (copied from `prototypes/enhancement-roll/vendor/phaser/`, SHA-256 `E92DDEF1…EBA7A7` checked), `{static}/vendor/highlightjs-11.12.0/` (ES module build, Java grammar only, licence), `{static}/js/lib/sound.js` (mute key `destiny.muted`; the full sound table of §8.6 keyed by moment: correct `confirmation_004`, wrong `error_004`, level-up `jingles_PIZZI07`, new title band `jingles_SAX07`, each as `/sounds/<name>.ogg`; the files themselves arrive with P8-11), `code.js`, `inline.js`, `dialog.js`, `format.js`, `{static}/js/lib/nav.js` (`initNav()`: reads `GET /api/me` once per page load through the API client and, when `unreadNotificationCount` is above 0, writes it into P2-11's `data-unread-count` badge as text and shows it; otherwise the badge stays hidden, which is also the case for admins, whose `MeResponse` has no count, §7.4, §20), `docs/checklists/shared-modules.md`
+- **Done when:** the shared-modules checklist is ticked on a test page served by the app with the production headers: the navigation badge shows the count `GET /api/me` returns when it is above 0 and stays hidden when it is 0 or absent (the end-to-end count is checked in P8-04); highlighted Java with line numbers in a monospace font; a string with `` `code` `` and `*em*` rendered through `inline.js` as elements, and `<script>` in it shown as text; a dialog with two speakers, `{username}` replaced, focus trapped, `Esc` closes; the browser console shows no CSP violation.
 - [ ] **P8-01-L** (learn) Drill focus: why no content string is parsed as HTML; why Phaser loads as a classic script.
 
 ### P8-02 Landing, privacy and terms pages
@@ -1176,20 +1178,23 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 
 ### P8-04 Player panel and the roadmap list view
 `feature` `area:frontend` `Q5` `demo`
-- **Req:** 12.1, 12.2, 5.2, 5.7, 25.4, 30.3, 31.2, 11.1, 11.7, 10.4, 32.3
-- **Design:** §8.1 (`/play`), §8.3 (HTML list fallback), §10.8 (when beats play), §7.4 (roadmap, `GET /api/me`, notifications), §3.4
-- **Depends on:** P4-10, P4-15, P4-17, P4-18, P8-01, P8-11 (the panel shows the desk, and the roll port comes before the inventory UI, §13.6)
-- **Files:** `{main}/web/PlayPageController.java` (`/play` only), `{tpl}/play/panel.html`, `{static}/js/pages/panel.js`, `{static}/js/lib/roadmap-list.js`, `{static}/js/lib/story-player.js`, `docs/checklists/panel.md`. The panel shows each equipped desk item as text (slot, item name, `+n` level and glow tier as a text label) with no item image; §8.1 does not ask for images there, and the item images (P9-10) appear only on `/play/desk`, `/play/shop` and `/play/alchemy`, so this task does not wait for the art. This follows the proposed answer of Questions for the author, entry 14: the glow tier is a styled text badge whose colour steps up at `+7`, `+10`, `+13` and `+15`; if the author picks the alternative, this task also depends on P9-10 and shows the item images.
-- **Done when:** `docs/checklists/panel.md` is ticked against the demo: the HTML list shows every lesson by chapter with its state as text and icon, usable by keyboard and a screen reader; level, title line, XP bar, both streaks, reputation, mastery, rewards, the desk as text (slot, item, `+n`, glow tier), wallet, today's goal and unread notifications shown; "Continue" opens the unfinished run or the next lesson; the Review node shows "come back tomorrow" after today's review (Q5) and unavailable with an empty pool; pending `AFTER_LESSON` and `CHAPTER_END` beats play over the page, each line with its speaker's portrait in the expression the line asks for (`pleased`, `worried` or `neutral`) and each character's signature items from `docs/story.md` visible (author's look, closing P9-13 and P9-14); notifications can be marked read. `./mvnw verify` stays green.
+- **Req:** 12.1, 12.2, 5.2, 5.7, 25.1, 25.4, 30.3, 31.2, 11.1, 11.7, 10.4, 32.3
+- **Design:** §8.1 (`/play`), §8.3 (HTML list fallback), §10.8 (when beats play, including `CHAPTER_START` on Start), §9.8 (review start), §7.4 (roadmap, `GET /api/me`, story beats, review sessions, notifications), §20 (unread count in the navigation), §3.4
+- **Depends on:** P4-10, P4-14, P4-15, P4-17, P4-18, P8-01, P8-06a (Start and the Review entry open the run page), P8-11 (the panel shows the desk, and the roll port comes before the inventory UI, §13.6)
+- **Files:** `{main}/web/PlayPageController.java` (`/play` only), `{tpl}/play/panel.html`, `{static}/js/pages/panel.js`, `{static}/js/lib/roadmap-list.js`, `{static}/js/lib/story-player.js`, `{static}/js/lib/lesson-start.js`, `docs/checklists/panel.md`.
+- **Subtasks:**
+  - [ ] `lesson-start.js` exports `startLesson(lesson)` and `startReview()`, the only code that starts play, reused by the onboarding page (P8-05) and the campus lesson panel (P8-09). `startLesson` first plays, through `story-player.js`, any pending `CHAPTER_START` beat of the lesson's chapter (`GET /api/me/story-beats?status=pending`, matched on `trigger` and `chapterId`) and marks it seen with `PUT /api/me/story-beats/{id}/seen` when the player closes it (§10.8), then starts or resumes the run with `POST /api/me/runs` and opens `/play/runs/{runId}`. `startReview` calls `POST /api/me/review-sessions` (`201` new, `200` resumed, §9.8) and opens the run page; `409 REVIEW_DONE_TODAY` and `409 REVIEW_POOL_EMPTY` are shown as text next to the Review entry.
+  - [ ] Each lesson row's "Start" (or "Continue" for an unfinished run) and the Review entry of the list view call these functions. The panel shows each equipped desk item as text (slot, item name, `+n` level and glow tier as a text label) with no item image; §8.1 does not ask for images there, and the item images (P9-10) appear only on `/play/desk`, `/play/shop` and `/play/alchemy`, so this task does not wait for the art. This follows the proposed answer of Questions for the author, entry 14: the glow tier is a styled text badge whose colour steps up at `+7`, `+10`, `+13` and `+15`; if the author picks the alternative, this task also depends on P9-10 and shows the item images.
+- **Done when:** `docs/checklists/panel.md` is ticked against the demo: the HTML list shows every lesson by chapter with its state as text and icon, usable by keyboard and a screen reader; level, title line, XP bar, both streaks, reputation, mastery, rewards, the desk as text (slot, item, `+n`, glow tier), wallet, today's goal and unread notifications shown; the navigation shows the unread count, and it drops by one after a notification is marked read and the page is reloaded; "Continue" opens the unfinished run or the next lesson; opening lesson 2.1 for the first time (after a test-out of chapter 1) plays C2-B1 before the run starts, with its recap lines, and a second Start of a chapter 2 lesson does not play it again; an available Review entry starts a review on the run page, and a reload of `/play` followed by the Review entry resumes the same review run; the Review entry shows "come back tomorrow" after today's review (Q5) and unavailable with an empty pool; pending `AFTER_LESSON` and `CHAPTER_END` beats play over the page, each line with its speaker's portrait in the expression the line asks for (`pleased`, `worried` or `neutral`) and each character's signature items from `docs/story.md` visible (author's look, closing P9-13 and P9-14); notifications can be marked read. `./mvnw verify` stays green.
 - [ ] **P8-04-L** (learn) Drill focus: how the page shell gets its data without inline scripts.
 
 ### P8-05 Onboarding page
 `feature` `area:frontend` `demo`
-- **Req:** 29.1, 29.2, 30.1, 11.1
-- **Design:** §10.8 (onboarding), §8.1 (`/play/onboarding`)
+- **Req:** 29.1, 29.2, 30.1, 11.1, 20.2
+- **Design:** §10.8 (onboarding; "after passing it, the panel shows the alchemy tutorial"), §8.1 (`/play/onboarding`)
 - **Depends on:** P8-04
-- **Files:** `{main}/web/OnboardingPageController.java` (`/play/onboarding`), `{tpl}/play/onboarding.html`, `{static}/js/pages/onboarding.js`, `docs/checklists/onboarding.md`
-- **Done when:** `docs/checklists/onboarding.md` is ticked: a new registration lands on the placement question ("New to Java, or know some?"), then the daily goal, then the intro scene with Gavin, then lesson 1.1 with C1-B1 first; "know some" points to the test-outs; `onboardingStep` advances only forward; a reload resumes at the current step.
+- **Files:** `{main}/web/OnboardingPageController.java` (`/play/onboarding`), `{tpl}/play/onboarding.html`, `{static}/js/pages/onboarding.js` (starts lesson 1.1 through P8-04's `startLesson`, which plays C1-B1 as its `CHAPTER_START` beat; once `alchemyUnlocked` is true and `alchemyTutorialDone` false, shows a banner linking to `/play/alchemy`), `docs/checklists/onboarding.md`
+- **Done when:** `docs/checklists/onboarding.md` is ticked: a new registration lands on the placement question ("New to Java, or know some?"), then the daily goal, then the intro scene with Gavin, then lesson 1.1 with C1-B1 first; "know some" points to the test-outs; `onboardingStep` advances only forward; a reload resumes at the current step; after lesson 1.1 is passed, the onboarding panel shows the banner pointing to the alchemy tutorial at `/play/alchemy` (the tutorial behind the link is checked in P8-12).
 - [ ] **P8-05-L** (learn) Drill focus: why onboarding state lives on the server.
 
 ### P8-06a Lesson run page, part 1: the run shell and the multiple-choice, scenario and predict-output renderers
@@ -1238,12 +1243,12 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-08-L** (learn) Drill focus: the isometric grid formula; why a spike comes before the scene.
 
 ### P8-09 Campus scene: buildings, nodes, states and the fallback
-`feature` `area:frontend` `Q33` `demo`
-- **Req:** 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 25.1, 32.2, 32.3
-- **Design:** §8.3 ("Buildings and their repairs", "Coming soon", "Nodes and walking", "Which lesson stands on which node", fallback and themes)
-- **Depends on:** P8-08, P8-04, P8-06a (the run page a test-out sign opens), P9-08 (the coming-soon `locked.png` renders, the test-out sign and the Review node props this checklist looks at)
-- **Files:** `{static}/js/scenes/campus-scene.js`, `{tpl}/play/panel.html` (canvas with `aria-hidden`, list toggle), `docs/checklists/campus.md`; removes `CampusSpikePageController.java` and `campus-spike.html`
-- **Done when:** the campus checklist items of §24.5 for this task are ticked: every stage of the Annex after passing lessons one by one; a coming-soon building; a building with no stage drawn as an empty plot without switching to the list; a stage capped at the highest listed stage; the Review node at the entrance greyed when unavailable; test-out signs, and a test-out run starts from its sign on the campus and in P8-04's list view and opens on the run page; node colour plus icon per state; resize, pan and zoom on a phone width; WebGL disabled or a missing texture → the list view with an error in the console; both themes.
+`feature` `area:frontend` `Q5` `Q33` `demo`
+- **Req:** 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 25.1, 11.1, 32.2, 32.3
+- **Design:** §8.3 ("Buildings and their repairs", "Coming soon", "Nodes and walking" including the lesson panel, "Which lesson stands on which node", fallback and themes), §10.8 (`CHAPTER_START` on the lesson panel's Start)
+- **Depends on:** P8-08, P8-04 (`lesson-start.js`), P8-06a (the run page a test-out sign opens), P9-08 (the coming-soon `locked.png` renders, the test-out sign and the Review node props this checklist looks at)
+- **Files:** `{static}/js/scenes/campus-scene.js`, `{static}/js/lib/lesson-panel.js` (the HTML lesson panel over the canvas: the lesson's title, mastery and a Start button, or Continue for an unfinished run, calling P8-04's `startLesson`; keyboard-operable, closes with `Esc`), `{tpl}/play/panel.html` (canvas with `aria-hidden`, list toggle, the lesson-panel slot), `docs/checklists/campus.md`; removes `CampusSpikePageController.java` and `campus-spike.html`
+- **Done when:** the campus checklist items of §24.5 for this task are ticked: an available node opens the lesson panel with the lesson's title, mastery and Start (Continue for an unfinished run); Start plays a pending `CHAPTER_START` beat of the chapter first and then opens the run page; an available Review node starts a review on the run page through P8-04's `startReview`, and after today's review it shows "come back tomorrow" (Q5); every stage of the Annex after passing lessons one by one; a coming-soon building; a building with no stage drawn as an empty plot without switching to the list; a stage capped at the highest listed stage; the Review node at the entrance greyed when unavailable; test-out signs, and a test-out run starts from its sign on the campus and in P8-04's list view and opens on the run page; node colour plus icon per state; resize, pan and zoom on a phone width; WebGL disabled or a missing texture → the list view with an error in the console; both themes.
 - [ ] **P8-09-L** (learn) Drill focus: why the server sends the stage uncapped and the scene caps it.
 
 ### P8-10 Campus scene: walking, restoration, building animations and the signpost
@@ -1255,7 +1260,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - **Subtasks:**
   - [ ] Keep the last drawn stage and `restored` flag per building in `localStorage` key `destiny.campus.<buildingKey>` (§8.3), and play the change only when the roadmap's value rises above it.
   - [ ] Place each animation sheet the manifest lists at its offset and play it on loop once the building's drawn stage reaches the sheet's first stage, and on the restored look (§8.3); under `prefers-reduced-motion` the sheet shows its first frame and does not loop (Questions for the author, entry 16).
-- **Done when:** the remaining campus checklist items of §24.5 are ticked: clicking an available node walks the player's sprite along the shortest waypoint route facing the right direction, with each of the eight character atlases checked walking in all four directions, then opens the lesson panel; a rise in stage or `restored` plays the dust puff and cross-fade once (a plain cross-fade with reduced motion), and a reload afterwards does not play it again (the `destiny.campus.<buildingKey>` value); the Annex neon, the Depot conveyors and fan, and the Head Office fountain and revolving door each appear and loop from their first stage on, are absent below it, and stand still on their first frame with reduced motion; every stage of the Depot and of Head Office after passing their lessons one by one (§24.5; P8-09 did the Annex); a test-out of chapter 3 shows the three end beats in order with each building's restoration; a chapter with one regular lesson more than its plot's `nodes` (the extra lesson and its challenge added and published with the demo admin's token through `POST /api/admin/lessons` and the admin challenge route, §24.5) shows the signpost and the console warning, and that lesson starts from the list view.
+- **Done when:** the remaining campus checklist items of §24.5 are ticked: clicking an available node walks the player's sprite along the shortest waypoint route facing the right direction, with each of the eight character atlases checked walking in all four directions, then opens P8-09's lesson panel; a rise in stage or `restored` plays the dust puff and cross-fade once (a plain cross-fade with reduced motion), and a reload afterwards does not play it again (the `destiny.campus.<buildingKey>` value); the Annex neon, the Depot conveyors and fan, and the Head Office fountain and revolving door each appear and loop from their first stage on, are absent below it, and stand still on their first frame with reduced motion; every stage of the Depot and of Head Office after passing their lessons one by one (§24.5; P8-09 did the Annex); a test-out of chapter 3 shows the three end beats in order with each building's restoration; a chapter with one regular lesson more than its plot's `nodes` (the extra lesson and its challenge added and published with the demo admin's token through `POST /api/admin/lessons` and the admin challenge route, §24.5) shows the signpost and the console warning, and that lesson starts from the list view.
 - [ ] **P8-10-L** (learn) Drill focus: breadth-first search on the waypoint graph; how the `destiny.campus.<buildingKey>` value keeps the dust puff from replaying; how a loop's first stage decides when it shows.
 
 ### P8-11 Roll port: the prototype scene on the production stack (the first alchemy task)
@@ -1279,13 +1284,13 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 `feature` `area:alchemy` `area:frontend` `Q29` `Q30` `Q33` `Q34` `demo`
 - **Req:** 28.2, 28.9, 28.11, 20.1, 20.2, 20.3, 20.5, 20.13, 20.16, 10.9
 - **Design:** §13.1, §13.2, §12.3, §10.8 (alchemy tutorial), §8.1 (`/play/alchemy`)
-- **Depends on:** P8-11, P8-21 (the roll is tuned before the rest of the alchemy UI is finished, Req 28.10), P5-03, P4-17, P5-04 (the checklist forces outcomes with the presenter switch), P7-02 (admin grants give the test player the items and Coffee Beans each attempt needs), P2-14
+- **Depends on:** P8-11, P8-21 (the roll is tuned before the rest of the alchemy UI is finished, Req 28.10), P5-03, P5-01 (the tutorial's bean purchase), P4-17, P5-04 (the checklist forces outcomes with the presenter switch), P7-02 (admin grants give the test player the items and Coffee Beans each attempt needs), P2-14
 - **Files:** `{main}/web/AlchemyPageController.java`, `{tpl}/play/alchemy.html`, `{static}/js/pages/alchemy.js` (from the prototype's `main.js`), `{static}/js/lib/alchemy-tutorial.js`, `{static}/js/scenes/alchemy-scene.js` (item art from `/images/items/<code>.png` and materials from `/images/materials/` when the file exists, the code-drawn keyboard and icons of `roll-art.js` otherwise, §13.6), `docs/checklists/roll.md`
 - **Subtasks:**
   - [ ] Item picker from the inventory, quote on every change, exact chance with failstacks and Lucky Commit, cost and failure band; Fuse and Quick roll (`+1`–`+3` only) disabled while waiting; animation only after `201`; `409 CHANCE_CHANGED` re-quotes; network error re-reads the state; reload shows the stored result, and if the newest attempt is under a minute old and its reveal was not seen (tracked in `sessionStorage`), the page offers "Show result", which replays only the reveal (§13.2 step 4); Esc and "Skip animation".
   - [ ] Duck slot disabled at `+1`–`+3` (Q29) and labelled "used up on this attempt, whatever happens" (Q30); the quick roll's failure keeps the prototype's small puff with no darkening (Q34).
-  - [ ] Guided first visit (Coffee Beans, Lucky Commit, Rubber Duck, failstacks), ending with `alchemyTutorialDone`.
-- **Done when:** the roll checklist of §24.5 is ticked in `docs/checklists/roll.md` against the server: every outcome at `+2`, `+5`, `+7`, `+10`, `+13`, `+15` (set with the presenter switch), duck saves at `+6` and `+12`, quick-roll success and failure, reload during the build-up, a reload within a minute of an unseen reveal offering "Show result" (which replays only the reveal), network error, Esc skip, reduced motion, mute with the jingle; the history tab lists attempts; an item with no image under `/images/items/` is drawn by `roll-art.js` (the rendered images are checked on this page by P9-10); the result text is announced at once through the `aria-live` region and listed in the HTML panel (outcome, new level, materials used) in full and in reduced motion; with WebGL disabled the roll plays every phase without the glow, and with no renderer the HTML panel still shows the result (§13.5).
+  - [ ] Guided first visit in `alchemy-tutorial.js`, shown while `GET /api/me` has `alchemyUnlocked` true and `alchemyTutorialDone` false (§10.8): explain Coffee Beans, Lucky Commits, Rubber Ducks and the three failure bands; if the player has no Coffee Bean, have them buy one through `POST /api/me/purchases`; walk them through a `+0 → +1` attempt on the starter keyboard (95%) through the normal quote and `POST /api/me/enhancements`, with the normal roll; then `PATCH /api/me {alchemyTutorialDone: true}`. The steps follow the server state (wallet and the keyboard's level), so a reload resumes at the right step, and a failed roll (5%, the keyboard stays `+0`) leads back to the attempt step, through the purchase step if no bean is left.
+- **Done when:** the roll checklist of §24.5 is ticked in `docs/checklists/roll.md` against the server: every outcome at `+2`, `+5`, `+7`, `+10`, `+13`, `+15` (set with the presenter switch), duck saves at `+6` and `+12`, quick-roll success and failure, reload during the build-up, a reload within a minute of an unseen reveal offering "Show result" (which replays only the reveal), network error, Esc skip, reduced motion, mute with the jingle; the history tab lists attempts; an item with no image under `/images/items/` is drawn by `roll-art.js` (the rendered images are checked on this page by P9-10); the result text is announced at once through the `aria-live` region and listed in the HTML panel (outcome, new level, materials used) in full and in reduced motion; with WebGL disabled the roll plays every phase without the glow, and with no renderer the HTML panel still shows the result (§13.5); the alchemy tutorial: a new player who has just passed lesson 1.1 and has no Coffee Bean follows P8-05's banner to `/play/alchemy` and is guided through the explanation, buying one bean and a `+0 → +1` roll on the starter keyboard; a reload in the middle resumes the tutorial at its step; after it finishes, a reload no longer shows it; a player with beans skips the purchase step.
 - [ ] **P8-12-L** (learn) Drill focus: "outcome first, animation second" and why reload cannot change a roll.
 
 ### P8-13 Shop and desk pages
@@ -1317,11 +1322,11 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 
 ### P8-16 Community pages
 `feature` `area:frontend` `area:community` `demo`
-- **Req:** 34.1, 34.3, 34.4, 34.12, 34.13, 34.14, 34.15, 34.16, 34.17
-- **Design:** §8.1 (`/play/community/**`), §15
+- **Req:** 34.1, 34.3, 34.4, 34.6, 34.7, 34.12, 34.13, 34.14, 34.15, 34.16, 34.17
+- **Design:** §8.1 (`/play/community/**`), §15, §15.2 (`PUT` on pending, changes-requested and published entries)
 - **Depends on:** P6-06, P8-06c, P7-03 ("Former player" needs a deletion), P2-14 (an admin approves the entry the library shows)
 - **Files:** `{main}/web/CommunityPageController.java`, `{tpl}/play/community/library.html`, `solve.html`, `mine.html`, `new.html`, `{static}/js/pages/community-*.js`, `docs/checklists/community.md`
-- **Done when:** `docs/checklists/community.md` is ticked: filters by topic and difficulty; solving with the run renderers and no mentor button; vote after a correct solve with `% liked`; "Former player" shown for a deleted author; my submissions with statuses and reviewer notes; the submission form for the five gradable types with the two confirmations and the CC BY-SA 4.0 notice; a link in a field shows `LINKS_NOT_ALLOWED` on that field; below level 10 the form explains the lock.
+- **Done when:** `docs/checklists/community.md` is ticked: filters by topic and difficulty; solving with the run renderers and no mentor button; vote after a correct solve with `% liked`; "Former player" shown for a deleted author; my submissions with statuses and reviewer notes; the submission form for the five gradable types with the two confirmations and the CC BY-SA 4.0 notice; a link in a field shows `LINKS_NOT_ALLOWED` on that field; below level 10 the form explains the lock; from "My submissions" the author opens a pending, a changes-requested and a published entry in the submission form (loaded with `GET /api/me/community-challenges/{id}`) and saves an edit (`PUT`), the changes-requested one showing the reviewer's note next to the form; after the edit of the published entry the library still shows its live version until an admin approves the revision (the approval done with the demo admin's token); a rejected entry offers no edit and shows that it is final (`409 REJECTED_FINAL` if the edit is forced through the API).
 - [ ] **P8-16-L** (learn) Drill focus: how content written by players is kept from becoming HTML.
 
 ### P8-17 Admin pages: dashboard, users and audit
@@ -1410,9 +1415,9 @@ P8-01 and P8-11 run earlier, in slot 0 of the Phase 5 map, and P8-21 runs beside
 
 | Slot | Runs alone | Can run together |
 |---|---|---|
-| 1 | — | P8-02, P8-03, P8-04, P8-06a, P8-17 |
-| 2 | — | P8-05, P8-06b, P8-08 (once P9-03b, P9-04 and P9-09 are done), P8-12, P8-18a |
-| 3 | — | P8-06c, P8-09, P8-13, P8-14, P8-15, P8-18b, P8-18c |
+| 1 | — | P8-02, P8-03, P8-06a, P8-17 |
+| 2 | — | P8-04 (after P8-06a: Start and the Review entry open the run page), P8-06b, P8-08 (once P9-03b, P9-04 and P9-09 are done), P8-12, P8-18a |
+| 3 | — | P8-05, P8-06c, P8-09, P8-13, P8-14, P8-15, P8-18b, P8-18c |
 | 4 | — | P8-07, P8-10, P8-16, P8-18d, P8-19 |
 | 5 | P8-20 (`solo`: may change `sound.js`) | — |
 | 6 | P8-22 (fixes across every page) | — |
@@ -1421,7 +1426,7 @@ P8-01 and P8-11 run earlier, in slot 0 of the Phase 5 map, and P8-21 runs beside
 
 **Waits on other phases.** A Phase 8 task starts only when its dependencies in other phases are merged, whatever its slot: P8-09 needs P9-08; P8-10 needs P9-06 and P9-07; P8-13 needs P9-10 (which itself follows P8-12, so P8-13 starts after slot 2's P8-12 and the P9-10 render); P8-12 and P8-13 need P8-21 (after A-10 and P8-11, beside any Phase 5 slot), P5-04 and P7-02; P8-14 needs P5-04, P7-02, P7-03 and P9-09; P8-15 and P8-16 need P7-03; P8-17 needs P7-03, and P8-18a and P8-19, which follow P8-17, wait with it; P8-10 needs P7-05 and P7-06; P8-07 and P8-19 wait for the P6-11 merge; every admin-page task and P8-11 need P2-14.
 
-**Shared files.** Each page task writes its own page controller (process rule "One page controller per page task") and otherwise its own templates, scripts and CSS. The exceptions are files that a task extends after an earlier task created them: `panel.html` is shared by P8-04 and P8-09; `campus-scene.js` by P8-08, P8-09 and P8-10; `run.js` by P8-06a, P8-06b and P8-06c; `alchemy-scene.js` by P8-11, P8-12 and P9-11; `content.html` by P8-18a, P8-18b and P8-18c, which merge in that order (P8-18d has its own pages and controller). Each of these sets merges one after another.
+**Shared files.** Each page task writes its own page controller (process rule "One page controller per page task") and otherwise its own templates, scripts and CSS. P8-01's `nav.js` and P8-04's `lesson-start.js` are only imported by later tasks, never edited. The exceptions are files that a task extends after an earlier task created them: `panel.html` is shared by P8-04 and P8-09; `campus-scene.js` by P8-08, P8-09 and P8-10; `run.js` by P8-06a, P8-06b and P8-06c; `alchemy-scene.js` by P8-11, P8-12 and P9-11; `content.html` by P8-18a, P8-18b and P8-18c, which merge in that order (P8-18d has its own pages and controller). Each of these sets merges one after another.
 
 ## Phase 9 — Art and sound pipeline (parallel track)
 
@@ -1839,7 +1844,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | 8 | 8.1 P4-02, P4-13 · 8.2 P4-02, P4-13 · 8.3 P4-02 |
 | 9 | 9.1 P4-02, P4-09, P4-12, P4-14, P6-04, P7-08 · 9.2 P4-02, P4-09 · 9.3 P4-02, P4-09 · 9.4 P1-03, P4-02 |
 | 10 | 10.1 P4-06 · 10.2 P4-06 · 10.3 P4-06, P4-07, P5-01 · 10.4 P4-17, P8-01, P8-04, P8-14 · 10.5 P4-08, P4-17, P8-13 · 10.6 P4-08, P8-13 · 10.7 P4-08 · 10.8 P4-06 · 10.9 P4-08, P5-03, P8-11, P8-12, P8-13, P9-10 · 10.10 P4-06, P4-07, P8-13, P8-22, P9-11 · 10.11 P4-06 · 10.12 P4-07, P9-10 |
-| 11 | 11.1 P3-04, P4-04, P4-13, P4-15, P8-04, P8-05 · 11.2 C-03 · 11.3 C-03 · 11.4 P4-15 · 11.5 P3-04 · 11.6 C-02, P3-04, P4-15 · 11.7 P3-04, P4-15, P8-01, P8-04, P9-04, P9-12, P9-13, P9-14 · 11.8 C-03 · 11.9 C-03 · 11.10 C-03, P4-15, P8-01 |
+| 11 | 11.1 P3-04, P4-04, P4-13, P4-15, P8-04, P8-05, P8-09 · 11.2 C-03 · 11.3 C-03 · 11.4 P4-15 · 11.5 P3-04 · 11.6 C-02, P3-04, P4-15 · 11.7 P3-04, P4-15, P8-01, P8-04, P9-04, P9-12, P9-13, P9-14 · 11.8 C-03 · 11.9 C-03 · 11.10 C-03, P4-15, P8-01 |
 | 12 | 12.1 P4-08, P4-17, P8-04 · 12.2 P4-10, P8-04 · 12.3 P4-17, P8-13, P8-15 · 12.4 P7-03, P8-15 · 12.5 P2-06, P2-09, P8-15 |
 | 13 | 13.1 P7-01, P7-03, P8-17 · 13.2 P7-01, P8-17 · 13.3 P7-02, P8-17 · 13.4 P7-10, P8-17, P10-01a · 13.5 P7-02, P8-17 · 13.6 P1-06, P2-13, P5-04, P6-03, P6-06, P7-01, P7-02, P7-03, P7-05, P7-06, P7-07, P8-17 · 13.7 P5-05, P5-07, P7-01 |
 | 14 | 14.1 P7-05, P7-06, P7-07, P8-18a, P8-18b, P8-18c, P8-18d · 14.2 P5-02, P7-07 · 14.3 P3-02, P7-05, P7-06, P7-07, P8-18a, P8-18b · 14.4 P4-12, P7-06, P8-18b · 14.5 P7-05, P7-06 · 14.6 P7-08, P8-18d · 14.7 P3-01, P4-10, P7-05, P8-18a · 14.8 P7-09, P8-19 · 14.9 P7-01, P8-17 |
@@ -1848,12 +1853,12 @@ The binding order notes of the design are kept: the first migration task proves 
 | 17 | 17.1 P1-05, P6-07, P6-11, P10-12, P10-15, P10-17 · 17.2 P1-02, P1-05, P6-07, P6-11, P10-12 · 17.3 P1-01, P1-02, P1-05, P10-10, P10-12 · 17.4 P2-04, P2-10, P2-14, P3-06, P10-01a, P10-01b, P10-12 · 17.5 P1-03, P2-10 · 17.6 P2-08, P2-09, P2-10 · 17.7 P2-10, P5-04, P10-15 |
 | 18 | 18.1 P1-04, P10-02, P10-03, P10-13 · 18.2 P1-04, P3-02 · 18.3 P2-11 · 18.4 P1-02, P2-03, P10-10 · 18.5 P10-03, P10-04, P10-05, P10-06, P10-07, P10-08, P10-09, P10-17 · 18.6 P1-07, P3-08, P4-01, P4-02, P4-03, P5-02, P10-17 · 18.7 P2-03, P10-02, P10-17 |
 | 19 | 19.1 P4-09, P4-13 · 19.2 P4-05, P4-13 · 19.3 P4-05, P4-13 · 19.4 P4-07, P5-01, P8-13 · 19.5 P5-01, P8-13 · 19.6 P5-01 · 19.7 P4-05, P5-01 · 19.8 P5-01 · 19.9 P1-06, P4-05, P5-01 · 19.10 P2-05 · 19.11 P2-05, P2-06, P4-05 · 19.12 P1-08, P3-09 |
-| 20 | 20.1 P5-03, P8-12 · 20.2 P4-13, P8-12 · 20.3 P5-03, P8-12 · 20.4 P5-02 · 20.5 P5-02, P5-03, P8-12 · 20.6 P5-02, P5-03 · 20.7 P5-02 · 20.8 P5-02 · 20.9 P5-02, P5-03 · 20.10 P5-01, P8-13 · 20.11 P1-03, P5-02, P5-03 · 20.12 P5-03 · 20.13 P5-03, P8-12 · 20.14 P5-03 · 20.15 P5-02 · 20.16 P5-03, P8-12 · 20.17 P1-08, P5-02 |
+| 20 | 20.1 P5-03, P8-12 · 20.2 P4-13, P8-05, P8-12 · 20.3 P5-03, P8-12 · 20.4 P5-02 · 20.5 P5-02, P5-03, P8-12 · 20.6 P5-02, P5-03 · 20.7 P5-02 · 20.8 P5-02 · 20.9 P5-02, P5-03 · 20.10 P5-01, P8-13 · 20.11 P1-03, P5-02, P5-03 · 20.12 P5-03 · 20.13 P5-03, P8-12 · 20.14 P5-03 · 20.15 P5-02 · 20.16 P5-03, P8-12 · 20.17 P1-08, P5-02 |
 | 21 | 21.1 P5-05, P8-14 · 21.2 P4-09, P5-05, P6-04, P8-14 · 21.3 P5-05, P8-14 · 21.4 P5-05, P5-06, P8-14 · 21.5 P4-17, P5-05, P7-03, P8-14, P8-15 · 21.6 P4-07, P5-06 · 21.7 P5-05, P7-08 · 21.8 P5-03, P5-05, P8-14 |
 | 22 | 22.1 P5-07, P8-14 · 22.2 P5-05, P8-14 · 22.3 P8-03, P8-14 · 22.4 P5-07, P7-03, P8-14 |
 | 23 | 23.1 P8-02 · 23.2 P8-02 · 23.3 P7-04, P8-15 · 23.4 P7-03 · 23.5 P1-06, P7-03, P7-10 · 23.6 P2-03, P2-11, P8-02, P10-10 |
 | 24 | 24.1 P4-04, P4-12, P8-06c · 24.2 P4-12, P8-06c · 24.3 P4-04, P4-11, P8-06a · 24.4 P4-11 · 24.5 P3-07, P4-11 · 24.6 P4-11, P8-06a · 24.7 P4-11, P8-07 · 24.8 P2-07, P4-12 · 24.9 P4-04, P4-16, P7-09, P8-07 |
-| 25 | 25.1 P4-04, P4-14, P6-04, P8-09, P9-08 · 25.2 P4-12, P4-14 · 25.3 P4-14 · 25.4 P4-10, P4-14, P8-04 |
+| 25 | 25.1 P4-04, P4-14, P6-04, P8-04, P8-09, P9-08 · 25.2 P4-12, P4-14 · 25.3 P4-14 · 25.4 P4-10, P4-14, P8-04 |
 | 26 | 26.1 P4-13, P8-06a · 26.2 P4-10, P4-11, P9-08 · 26.3 P4-03, P4-13 · 26.4 P4-03, P4-13, P8-10 · 26.5 P4-13 · 26.6 P4-03, P4-11 · 26.7 P4-03, P4-10, P4-13 |
 | 27 | 27.1 P4-09 · 27.2 P4-06, P4-07, P4-09, P7-07 · 27.3 P3-04, P4-03, P4-15 · 27.4 P4-03, P4-09 |
 | 28 | 28.1 P8-11 · 28.2 P8-12, P9-10 · 28.3 P8-11 · 28.4 P8-11 · 28.5 P8-11 · 28.6 P8-11, P9-11 · 28.7 P8-11, P9-11 · 28.8 P8-11 · 28.9 P5-03, P8-12 · 28.10 C-04, P8-11, P8-21 · 28.11 P8-12 · 28.12 C-04, P8-11, P8-21 |
@@ -1862,7 +1867,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | 31 | 31.1 P4-18, P5-06, P6-03, P6-05, P7-02 · 31.2 P4-18, P8-04 · 31.3 P2-08, P4-18 |
 | 32 | 32.1 P1-02, P8-01, P8-06c, P8-11, P8-20 · 32.2 P2-11, P8-09, P8-22 · 32.3 P2-11, P8-04, P8-06a, P8-06b, P8-06c, P8-08, P8-09, P8-22 |
 | 33 | 33.1 P3-03, P3-05, P8-03 · 33.2 P8-03 · 33.3 P8-03 |
-| 34 | 34.1 P6-02, P6-03, P8-16 · 34.2 P6-01, P6-02 · 34.3 P6-02, P8-16 · 34.4 P6-04, P8-16 · 34.5 P6-06, P8-19 · 34.6 P6-03, P6-10, P8-19 · 34.7 P6-02 · 34.8 P6-03 · 34.9 P6-04, P6-05 · 34.10 P6-04, P6-05 · 34.11 P4-07, P6-03 · 34.12 P6-04, P8-16 · 34.13 P6-02, P8-16 · 34.14 P6-06, P8-16, P8-19 · 34.15 P6-04, P6-06, P8-16 · 34.16 P6-01, P6-02, P8-16 · 34.17 P6-01, P8-16 · 34.18 P4-16, P6-04, P7-09, P8-07 |
+| 34 | 34.1 P6-02, P6-03, P8-16 · 34.2 P6-01, P6-02 · 34.3 P6-02, P8-16 · 34.4 P6-04, P8-16 · 34.5 P6-06, P8-19 · 34.6 P6-03, P6-10, P8-16, P8-19 · 34.7 P6-02, P8-16 · 34.8 P6-03 · 34.9 P6-04, P6-05 · 34.10 P6-04, P6-05 · 34.11 P4-07, P6-03 · 34.12 P6-04, P8-16 · 34.13 P6-02, P8-16 · 34.14 P6-06, P8-16, P8-19 · 34.15 P6-04, P6-06, P8-16 · 34.16 P6-01, P6-02, P8-16 · 34.17 P6-01, P8-16 · 34.18 P4-16, P6-04, P7-09, P8-07 |
 
 ### Design sections → tasks
 
@@ -1912,7 +1917,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | §9.5 | P4-12 |
 | §9.6 | P4-12, P8-06a, P8-06c |
 | §9.7 | P4-03, P4-13 |
-| §9.8 | P4-14 |
+| §9.8 | P4-14, P8-04 |
 | §9.9 | P4-16, P6-04 |
 | §10.1 | P4-01, P4-09 |
 | §10.2 | P4-01, P4-09 |
@@ -1921,15 +1926,15 @@ The binding order notes of the design are kept: the first migration task proves 
 | §10.5 | P4-02, P4-09 |
 | §10.6 | P3-04, P4-03, P4-07, P4-09, P4-15, P8-18c |
 | §10.7 | P2-05, P4-06, P4-07, P4-08, P4-17, P8-13 |
-| §10.8 | P4-13, P4-15, P8-04, P8-05, P8-12 |
+| §10.8 | P4-13, P4-15, P8-04, P8-05, P8-09, P8-12 |
 | §11.1 | P4-05, P5-01 |
 | §11.2 | P1-02, P4-05, P4-13, P4-14 |
 | §11.3 | P4-07, P5-01, P8-13 |
 | §12.1 | P1-02, P5-02 |
-| §12.2 | P5-02, P5-03 |
+| §12.2 | P5-02, P5-03, P5-04 |
 | §12.3 | P5-03, P8-12 |
 | §12.4 | P5-03 |
-| §12.5 | P5-04, P10-15 |
+| §12.5 | P5-04, P7-10, P10-15 |
 | §13.1 | P8-12 |
 | §13.2 | P8-12 |
 | §13.3 | P8-11 |
@@ -1942,7 +1947,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | §14.4 | P5-06 |
 | §14.5 | P5-07 |
 | §15.1 | P6-01 |
-| §15.2 | P6-02, P6-10 |
+| §15.2 | P6-02, P6-10, P8-16 |
 | §15.3 | P6-03, P8-19 |
 | §15.4 | P6-04, P6-05, P6-06 |
 | §15.5 | P6-06, P8-19 |
@@ -1961,7 +1966,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | §19.2 | P7-05, P7-06, P7-07, P7-08, P7-09, P8-18a, P8-18b, P8-18c, P8-18d |
 | §19.3 | P7-10 |
 | §19.4 | P2-13, P5-04, P6-06, P7-01, P7-03, P7-05, P7-06, P7-07 |
-| §20 | P4-18 |
+| §20 | P2-11, P4-17, P4-18, P8-01, P8-04 |
 | §21.1 | P1-02 |
 | §21.2 | P1-05, P1-07, P2-14, P10-01a, P10-01b, P10-12, P10-15, P10-17 |
 | §21.3 | P1-03, P2-10, P2-14, P3-06, P4-19, P10-01a, P10-12 |
@@ -2015,3 +2020,4 @@ Each entry is an ambiguity found while planning, with its background and a propo
 14. **Desk items on the player panel and the public profile.** Design §14.5 shows "the equipped desk with enhancement levels and glow tiers" on the profile, §10.7 defines glow tiers as an effect drawn on the desk, Req 10.9 asks for a visual effect that steps up at +7, +10, +13 and +15, and Req 22's user story is "I want others to see my desk". The item images exist only after P9-10, which needs Blender and the MCP add-on (A-05, A-06), and the design gives a drawn fallback only to the alchemy scene (§13.6). *Proposed:* the panel (P8-04) and the public profile (P8-14) show each equipped item as text (slot, item name, `+n`, and the glow tier as a styled text badge whose colour steps up at `+7`, `+10`, `+13` and `+15`), so neither waits for the art; the item images appear on `/play/desk`, `/play/shop` and `/play/alchemy` (P8-12, P8-13, P9-10). *Alternative:* both pages wait for P9-10 and show the item images with their glow; P8-04 and P8-14 then depend on P9-10, and P8-04 moves after P9-10 in the Phase 8 map.
 15. **The challenge format spec is outside version control.** Design §4.8 ("Challenges, from `docs/challenges/chapter-N.md`") says the format is fixed by each file's header and `.agents/tasks/challenges-v1/format.md`. `.gitignore` ignores `.agents/`, so that file (196 lines: the file header, headings, per-type templates and common rules) exists only in the main checkout; agent worktrees, the GitHub Actions run (P1-07) and the public repository (A-14) would not have the converter's documented input format. *Proposed:* P3-03 commits a byte-for-byte copy as `docs/challenges/FORMAT.md`, and the converter's Javadoc and `SeedConverterTest` point at it; the design's wording is updated to that path in its next revision. The alternative is to un-ignore that one file, which would put an agent working folder into the public repository.
 16. **Do the campus building loops move under reduced motion?** Design §8.3 makes the Annex neon, the Depot conveyors and fan, and the Head Office fountain and revolving door looping sprite sheets, and gives reduced motion a rule only for the restoration change (a plain cross-fade); §8.6 and §13.5 remove motion under `prefers-reduced-motion` for the roll. The design says nothing about the loops. *Proposed:* under `prefers-reduced-motion` each loop shows its first frame and does not play, in line with the roll's "the motion goes" (P8-10 does this and checks it). The alternative is to let the loops play in every mode, since the "List view" toggle already hides the canvas.
+17. **Where does the page read the alchemy flags?** Design §10.8 has the first visit to `/play/alchemy` run the tutorial until `alchemyTutorialDone` is set, and the onboarding panel point to it after lesson 1.1 is passed (which sets `alchemyUnlocked`). §7.3 lets `PATCH /api/me` set `alchemyTutorialDone`, but §7.4's `MeResponse` list for players (display name, level, title line, XP progress, streaks, reputation, wallet, daily goal progress, onboarding step, unread notification count) names neither flag, and no other route returns them. *Proposed:* `MeResponse` also carries `alchemyUnlocked` and `alchemyTutorialDone` for players (P4-17), which the onboarding page (P8-05) and the alchemy page (P8-12) read; a design revision would add them to the §7.4 row. The alternative is to infer the tutorial state on the page (for example, "no enhancement attempt yet"), which ignores the flag §10.8 names and would end the tutorial at the roll, before its last screen.
