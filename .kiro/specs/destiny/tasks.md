@@ -720,7 +720,7 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 `feature` `area:learning` `Q11` `Q21` `Q22`
 - **Req:** 5.8, 5.9, 8.1, 8.2, 19.1, 19.2, 19.3, 20.2, 26.1, 26.3, 26.4, 26.5, 26.6, 26.7, 29.1, 11.1
 - **Design:** §9.7, §11.2 (replay rule), §10.3, §10.8 (test-out and beats, alchemy unlock, onboarding step), §9.2 (test-out cooldown counted from the start)
-- **Depends on:** P4-12
+- **Depends on:** P4-12, P4-17 (the onboarding step in `GET /api/me`, which `LessonResultIT` reads)
 - **Files:** `{main}/learning/LessonResultService.java`, `{main}/learning/RunService.java` (`submitAnswer` step 6 calls `LessonResultService`, §9.5), `{test}/learning/TestOutEffectsTest.java`, `{test}/learning/LessonResultIT.java`
 - **Subtasks:**
   - [ ] At the end of the main phase: best score, mastery, `passed`; pass rewards decided from `LessonProgress.passed` under the lock; replay rule and caps; unlock; the first pass of any lesson sets `alchemyUnlocked = true` (§10.8, Req 20.2) and, in order or by test-out, moves `onboardingStep` to `ALCHEMY_TUTORIAL` if it is earlier (`PLACEMENT`, `INTRO_STORY` or `FIRST_LESSON`; the §9.7 row, and §10.8's "after passing it, the panel shows the alchemy tutorial"; Questions for the author, entry 18); milestones (Q21).
@@ -1180,7 +1180,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 `feature` `area:frontend` `Q5` `demo`
 - **Req:** 12.1, 12.2, 5.2, 5.7, 25.1, 25.4, 30.3, 31.2, 11.1, 11.7, 10.4, 32.3, 20.2, 29.1
 - **Design:** §8.1 (`/play`), §8.3 (HTML list fallback), §10.8 (when beats play, including `CHAPTER_START` on Start; "after passing it, the panel shows the alchemy tutorial"), §9.8 (review start), §7.4 (roadmap, `GET /api/me`, story beats, review sessions, notifications), §20 (unread count in the navigation), §3.4
-- **Depends on:** P4-10, P4-14, P4-15, P4-17, P4-18, P8-01, P8-06a (Start and the Review entry open the run page), P8-11 (the panel shows the desk, and the roll port comes before the inventory UI, §13.6)
+- **Depends on:** P4-10, P4-14, P4-15, P4-17, P4-18, P8-01, P8-06a (Start and the Review entry open the run page), P8-06b (lesson 1.1 and the chapter 1 Performance Review contain fill-in-the-blank and spot-the-bug challenges, which the checklist answers on the run page), P8-11 (the panel shows the desk, and the roll port comes before the inventory UI, §13.6)
 - **Files:** `{main}/web/PlayPageController.java` (`/play` only), `{tpl}/play/panel.html`, `{static}/js/pages/panel.js`, `{static}/js/lib/roadmap-list.js`, `{static}/js/lib/story-player.js`, `{static}/js/lib/lesson-start.js`, `docs/checklists/panel.md`.
 - **Subtasks:**
   - [ ] `lesson-start.js` exports `startLesson(lesson)` and `startReview()`, the only code that starts play, reused by the onboarding page (P8-05) and the campus lesson panel (P8-09). `startLesson` first plays, through `story-player.js`, any pending `CHAPTER_START` beat of the lesson's chapter (`GET /api/me/story-beats?status=pending`, matched on `trigger` and `chapterId`) and marks it seen with `PUT /api/me/story-beats/{id}/seen` when the player closes it (§10.8), then starts or resumes the run with `POST /api/me/runs` and opens `/play/runs/{runId}`. `startReview` calls `POST /api/me/review-sessions` (`201` new, `200` resumed, §9.8) and opens the run page; `409 REVIEW_DONE_TODAY` and `409 REVIEW_POOL_EMPTY` are shown as text next to the Review entry.
@@ -1427,7 +1427,7 @@ P8-01 and P8-11 run earlier, in slot 0 of the Phase 5 map, and P8-21 runs beside
 | Slot | Runs alone | Can run together |
 |---|---|---|
 | 1 | — | P8-02, P8-03, P8-06a, P8-17 |
-| 2 | — | P8-04 (after P8-06a: Start and the Review entry open the run page), P8-06b, P8-08 (once P9-03b, P9-04 and P9-09 are done), P8-12a, P8-18a |
+| 2 | — | P8-06b then P8-04 (Start and the Review entry open the run page; the checklist passes lesson 1.1 on it), P8-08 (once P9-03b, P9-04 and P9-09 are done), P8-12a, P8-18a |
 | 3 | — | P8-05, P8-06c (after P8-04: the result screen returns to the panel), P8-09, P8-12b (after P8-04 and P8-12a), P8-13, P8-14, P8-15, P8-18b, P8-18c |
 | 4 | — | P8-07, P8-10, P8-16, P8-18d, P8-19 |
 | 5 | P8-20 (`solo`: may change `sound.js`) | — |
@@ -1630,8 +1630,8 @@ Tasks labelled `blender-mcp` (P9-03b in slot 2; P9-06, P9-07, P9-08 and P9-10 in
 - **Subtasks:**
   - [ ] About 10 players: a new player, mid-chapter-2 players with streaks, a test-out player, two level-15+ players, an opted-out player and a level-10 player who becomes the community author in part 2.
   - [ ] The merge commit message says "run `docker compose down -v` before the next `docker compose up`": a volume seeded by P2-14 already has a user, so the "no users" check would skip the players (P10-01b's Compose check starts that way).
-  - [ ] Runs, attempts, lesson progress, weekly XP, streaks, reputation and seen beats written so they agree with the lessons each player has passed; levels from `LevelCurve` and wallets through `WalletService`, as §21.2 says; every player's `dailyGoal`, `placement` and `onboardingStep` set explicitly (the new player keeps the registration values); enough scored attempts on chapter 1 and 2 challenges that the lowest-success-rate metric is not empty with `min-scored-attempts=3`.
-- **Done when:** `./mvnw verify -Dit.test=DemoSeedIT` passes: seeding into an empty database creates the admin and the players once and is skipped when users exist; every seeded player's level matches `LevelCurve` for their XP; the metrics response lists at least one low-success challenge; the Weekly XP board ranks the seeded players and not the opted-out one.
+  - [ ] Runs, attempts, lesson progress, weekly XP, streaks, reputation and seen beats written so they agree with the lessons each player has passed; levels from `LevelCurve` and wallets through `WalletService`, as §21.2 says; every player's `dailyGoal` and `placement` set explicitly; every player who has passed a lesson has `alchemyUnlocked = true`, `alchemyTutorialDone = true` and `onboardingStep = DONE`, so the 2-minute demo (P10-15) meets neither the tutorial banner nor the tutorial overlay; the new player keeps the registration values (`onboardingStep = PLACEMENT`, both alchemy flags false); enough scored attempts on chapter 1 and 2 challenges that the lowest-success-rate metric is not empty with `min-scored-attempts=3`.
+- **Done when:** `./mvnw verify -Dit.test=DemoSeedIT` passes: seeding into an empty database creates the admin and the players once and is skipped when users exist; every seeded player's level matches `LevelCurve` for their XP; the metrics response lists at least one low-success challenge; the Weekly XP board ranks the seeded players and not the opted-out one; every seeded player with a passed lesson reads `onboardingStep: DONE`, `alchemyUnlocked: true` and `alchemyTutorialDone: true` (read through `PlayerProfileRepository`), and the new player reads `onboardingStep: PLACEMENT` with both flags false.
 - [ ] **P10-01a-L** (learn) Drill focus: why the seeder writes through services; which rows must agree for a seeded player's level, streak and beats to look right.
 
 ### P10-01b Demo data seeder, part 2: items, enhancement history, announcements, the community author and the blog posts
