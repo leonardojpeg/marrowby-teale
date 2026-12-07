@@ -400,10 +400,13 @@ Resolved by the agent from earlier decisions (author may veto any):
 |---|---|
 | D231 | (Plan 1) **Learn sign-off gating:** a task that changes X's code waits for X's learn sign-off (X-L); a task that only calls X may start once X's walkthrough and drills are written; every learn task of a phase is signed off before that phase's last task merges. |
 
+| D232 | (Plan 2, author chose Option B) **The GitHub repository is public from the start** (`leonardojpeg/marrowby-teale`), created together with the GitHub Projects board before building starts. Refines D8. The trademark check (A-13) no longer gates going public; it remains advisable. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Plan | tasks.md "Questions for the author" entries 2, 4–12, 14–22 | Asked one at a time in chat |
+| Plan | tasks.md "Questions for the author" entries 4–12, 14–22 | Asked one at a time in chat |
+| Publish | Confirm creating the public repo and pushing, and what to do with `docs/ironhack-brief.md` (Ironhack's verbatim brief) before the first push | Asked in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
