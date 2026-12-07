@@ -392,10 +392,12 @@ Resolved by the agent from earlier decisions (author may veto any):
 |---|---|
 | D229 | **Brief prerequisite settled by the author with his tutor:** the UML class diagram is submitted as an **attachment in the repository** for the tutor to check; no separate presentation of the idea is needed. |
 
+| D230 | (tasks.md entry 13 / author task A-18, Option A) **The product is renamed from "Destiny" to "Marrowby & Teale"** everywhere it appears: user-visible text, specs, docs, blog posts, prototype, art and credits. The in-story company and the product now share the name: the site is Marrowby & Teale's own learning academy, where the player is the new hire. Machine names use **`marrowby-teale`** (repository, project folder `java-dojo\marrowby-teale`, spec folder, slugs, Bruno folder) and **`marrowbyteale`** where a hyphen is not allowed (Java package `com.marrowbyteale`, `marrowbyteale.*` config keys, `MARROWBYTEALE_*` environment variables, cookie, database user). `DECISIONS.md` keeps its history as written: entries before D230 still say "Destiny". The trademark check (A-13) now covers Marrowby & Teale as the product name. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Name | The author likes "Marrowby & Teale" and suggests it replace all references to "Destiny" | Scope asked in chat |
+| Plan | tasks.md "Questions for the author" entries 1–2, 4–12, 14–22 | Asked one at a time in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
