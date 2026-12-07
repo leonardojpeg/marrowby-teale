@@ -1,11 +1,22 @@
 // Boots Phaser and wires the HTML control panel to the alchemy scene.
 (function () {
-  const MUTE_KEY = 'destiny.sound.muted';
-  const MOTION_KEY = 'destiny.rollPrototype.motion';
+  const MUTE_KEY = 'marrowbyteale.sound.muted';
+  const MOTION_KEY = 'marrowbyteale.rollPrototype.motion';
+  // The keys before the rename to Marrowby & Teale (D230). An old value is read once, when
+  // the new key is absent, and copied to the new key; the old key is left as it was.
+  const OLD_KEYS = { [MUTE_KEY]: 'destiny.sound.muted', [MOTION_KEY]: 'destiny.rollPrototype.motion' };
   const $ = (id) => document.getElementById(id);
 
   const store = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    get(k) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null || !OLD_KEYS[k]) return v;
+        const old = localStorage.getItem(OLD_KEYS[k]);
+        if (old !== null) store.set(k, old);
+        return old;
+      } catch (e) { return null; }
+    },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
   };
 

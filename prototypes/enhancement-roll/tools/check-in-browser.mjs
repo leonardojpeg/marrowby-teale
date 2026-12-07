@@ -114,7 +114,7 @@ if (!results.checks.firstLoad) {
   console.error('WARNING: first (cold) page load did not finish within 45 s; see checks.firstLoadStall.');
 }
 await sleep(500);
-await evaluate('localStorage.removeItem("destiny.sound.muted"); localStorage.removeItem("destiny.rollPrototype.tuning"); localStorage.removeItem("destiny.rollPrototype.motion"); true');
+await evaluate('localStorage.removeItem("marrowbyteale.sound.muted"); localStorage.removeItem("marrowbyteale.rollPrototype.tuning"); localStorage.removeItem("marrowbyteale.rollPrototype.motion"); true');
 const loadT0 = Date.now();
 results.checks.pageLoads = await load();
 results.checks.pageLoadMs = Date.now() - loadT0;
@@ -217,7 +217,7 @@ await shot('skip-after');
 
 // Mute persists across a reload.
 await evaluate('document.getElementById("mute").click(); true');
-const stored = await evaluate('localStorage.getItem("destiny.sound.muted")');
+const stored = await evaluate('localStorage.getItem("marrowbyteale.sound.muted")');
 await load();
 await sleep(400);
 const afterReload = await evaluate('({ muted: window.rollPrototype.muted(), pressed: document.getElementById("mute").getAttribute("aria-pressed") })');

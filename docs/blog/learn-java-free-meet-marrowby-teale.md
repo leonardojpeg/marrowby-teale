@@ -1,19 +1,19 @@
 ---
-slug: learn-java-free-meet-destiny
-title: "Learn Java for Free by Fixing a Broken Checkout: Meet Destiny"
-metaDescription: "Destiny is a free, game-style Java course: 17 lessons and 140 challenges, set at an online shop whose checkout keeps breaking. Java 25, no paid tier."
-tags: [destiny, learn-java, java-25, beginners, announcements]
+slug: learn-java-free-meet-marrowby-teale
+title: "Learn Java for Free by Fixing a Broken Checkout: Meet Marrowby & Teale"
+metaDescription: "Marrowby & Teale is a free, game-style Java course: 17 lessons and 140 challenges, set at an online shop whose checkout keeps breaking. Java 25, no paid tier."
+tags: [marrowby-teale, learn-java, java-25, beginners, announcements]
 publishedAt: null
 status: draft
 ---
 
-Most Java courses start with "Hello, World". Destiny starts with a whiteboard that says **"Days since checkout broke: 0"**, written in permanent marker because nobody at the company saw the point of erasable ink.
+Most Java courses start with "Hello, World". Marrowby & Teale starts with a whiteboard that says **"Days since checkout broke: 0"**, written in permanent marker because nobody at the company saw the point of erasable ink.
 
-Destiny is a free website for learning and practising Java. You work through short lessons and challenges, and the whole course is wrapped in a workplace story: you have just joined an online shop whose checkout falls over about once in every ten payments, and the code you learn to read is the code you fix.
+Marrowby & Teale is a free website for learning and practising Java. You work through short lessons and challenges, and the whole course is wrapped in a workplace story: the site is the in-house academy of an online shop of the same name, which you have just joined. Its checkout falls over about once in every ten payments, and the code you learn to read is the code you fix.
 
 ## The job
 
-The company is **Marrowby & Teale**, a homewares retailer that started as a mail-order catalogue in 1979. The catalogue is gone. The habits are still there. Customers fill a basket with lamps, pans and garden gnomes, press "Pay", and are told *"Something went wrong. We're as surprised as you are."*
+The shop, **Marrowby & Teale**, is a homewares retailer that started as a mail-order catalogue in 1979. The catalogue is gone. The habits are still there. Customers fill a basket with lamps, pans and garden gnomes, press "Pay", and are told *"Something went wrong. We're as surprised as you are."*
 
 You join **Checkout Engineering**, a team that works out of a run-down building across the car park called the Annex. The job advert said "Checkout Lead". The HR system says "Intern". You get the desk and the to-do list of the first and the title of the second, and the company promotes you as it starts to believe you.
 
@@ -54,7 +54,7 @@ No real money is involved anywhere. You cannot buy Story Points, and there is no
 
 ## Free, and private by default
 
-Destiny is free. There are no tracking cookies and no third-party analytics. Every lesson's explanation is also a public page you can read without an account, and the home page has one real challenge you can try before signing up. The rest of the challenges, the story and the desk need a free account.
+Marrowby & Teale is free. There are no tracking cookies and no third-party analytics. Every lesson's explanation is also a public page you can read without an account, and the home page has one real challenge you can try before signing up. The rest of the challenges, the story and the desk need a free account.
 
 To get a feel for it first, start with one of the lesson topics people search for most: [how to compare strings in Java](/blog/java-compare-strings-equals-vs-double-equals), or [why 0.1 + 0.2 is not 0.3](/blog/java-bigdecimal-money-0-1-plus-0-2).
 

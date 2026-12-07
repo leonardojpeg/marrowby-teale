@@ -144,6 +144,6 @@ Fixing every amount to two decimals in the constructor has a pleasant side effec
 
 ## Where this goes next
 
-In Destiny, the Marrowby & Teale checkout used to charge £24.990000000000002 on a bad day, and this is the lesson where you stop it. It sits next to exceptions, because the money and the error handling usually break together: a payment fails, gets caught, gets ignored, and a customer is charged twice.
+In the Marrowby & Teale course, the shop's own checkout used to charge £24.990000000000002 on a bad day, and this is the lesson where you stop it. It sits next to exceptions, because the money and the error handling usually break together: a payment fails, gets caught, gets ignored, and a customer is charged twice.
 
 Read the free lesson notes on [exceptions and money in Java](/learn/exceptions-and-money), or [create a free account](/register) and hunt down `double` rounding bugs in spot-the-bug challenges.

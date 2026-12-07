@@ -1,6 +1,6 @@
 # Enhancement roll prototype
 
-A standalone, hand-testable prototype of Destiny's enhancement roll (Req 28, D95, D201): the
+A standalone, hand-testable prototype of Marrowby & Teale's enhancement roll (Req 28, D95, D201): the
 alchemy box, the Fuse build-up, and the success, failure, destruction and Rubber Duck reveals.
 It exists so the author can judge the feel and give all his feedback in one go (Req 28.10).
 There is no backend, no Spring code and no database. Phaser 3.90 with plain JavaScript, no
@@ -48,7 +48,7 @@ checked whether your everyday profile does the same.
 - **Fuse** plays the full roll. **Quick roll** appears for targets +1 to +3 only (D132).
 
 **Header**: **Sound on/off** mutes every sound and is remembered across reloads
-(`localStorage` key `destiny.sound.muted`).
+(`localStorage` key `marrowbyteale.sound.muted`).
 
 **Panel (right, prototype-only controls)**
 
@@ -77,6 +77,13 @@ checked whether your everyday profile does the same.
   to the next roll and are remembered in this browser. **Copy tuning as JSON** copies the
   current values (and shows them in a text box) so they can be sent back as feedback;
   **Reset tuning to defaults** clears them. Picking a sound in a dropdown plays it.
+
+Settings saved before the rename to Marrowby & Teale (D230) are kept. The `localStorage`
+keys are now `marrowbyteale.sound.muted`, `marrowbyteale.rollPrototype.motion` and
+`marrowbyteale.rollPrototype.tuning`. When one of them is absent, the page reads the old
+key (`destiny.sound.muted`, `destiny.rollPrototype.motion` or
+`destiny.rollPrototype.tuning`) once and copies its value to the new key. **Reset tuning
+to defaults** clears the old tuning key too, so it cannot come back.
 
 Keys: **F** Fuse, **Q** quick roll (only at targets +1 to +3; it does nothing above),
 **Esc** skip.

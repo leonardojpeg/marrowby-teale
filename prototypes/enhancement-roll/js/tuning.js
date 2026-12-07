@@ -1,4 +1,4 @@
-// Destiny enhancement roll prototype: every feel knob in one place.
+// Marrowby & Teale enhancement roll prototype: every feel knob in one place.
 //
 // ROLL_TUNING_DEFAULTS holds the shipped values. The "Tuning" panel on the
 // page shows a control for each entry in ROLL_TUNING_SCHEMA, applies changes
@@ -223,11 +223,21 @@ window.ROLL_SOUND_FILES = [
     ] },
   ];
 
-  const STORE_KEY = 'destiny.rollPrototype.tuning';
+  const STORE_KEY = 'marrowbyteale.rollPrototype.tuning';
+  // The key before the rename to Marrowby & Teale (D230). Its value is read once, when the
+  // new key is absent, and copied to the new key; reset() clears both.
+  const OLD_STORE_KEY = 'destiny.rollPrototype.tuning';
 
   function load() {
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    try {
+      let raw = localStorage.getItem(STORE_KEY);
+      if (raw === null) {
+        raw = localStorage.getItem(OLD_STORE_KEY);
+        if (raw !== null) { try { localStorage.setItem(STORE_KEY, raw); } catch (e) { /* storage full */ } }
+      }
+      saved = JSON.parse(raw || '{}') || {};
+    } catch (e) { saved = {}; }
     const values = Object.assign({}, window.ROLL_TUNING_DEFAULTS);
     for (const k of Object.keys(saved)) {
       if (Object.prototype.hasOwnProperty.call(values, k) && typeof saved[k] === typeof values[k]) values[k] = saved[k];
@@ -250,7 +260,7 @@ window.ROLL_SOUND_FILES = [
     },
     reset() {
       this.values = Object.assign({}, window.ROLL_TUNING_DEFAULTS);
-      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* storage unavailable */ }
+      try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(OLD_STORE_KEY); } catch (e) { /* storage unavailable */ }
     },
     // 0 at +1, 1 at +15, shaped by stakesCurve.
     stakes(target) {

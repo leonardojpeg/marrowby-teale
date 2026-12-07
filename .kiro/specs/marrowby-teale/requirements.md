@@ -1,12 +1,12 @@
-# Requirements Document — Destiny
+# Requirements Document — Marrowby & Teale
 
 > Status: **v1.8, ready for sign-off** (deep-dive rounds 1–5 and consistency pass applied; only Q116, the roll reference clip, is open). Every decision referenced as `Dn` is recorded in `DECISIONS.md` at the repo root. Design and tasks start only after this document is approved.
 
 ## Introduction
 
-Destiny is a gamified web platform for learning and practising Java, in the style of Duolingo and Khan Academy. Players work through a syllabus (chapters, lessons and challenges) on a Duolingo-style roadmap, earning experience points (XP), levels, mastery, an in-game currency and vanity rewards as they progress. Desk items can be enhanced through a risky, BDO / Silkroad Online style alchemy system with its own leaderboard.
+Marrowby & Teale is a gamified web platform for learning and practising Java, in the style of Duolingo and Khan Academy. Players work through a syllabus (chapters, lessons and challenges) on a Duolingo-style roadmap, earning experience points (XP), levels, mastery, an in-game currency and vanity rewards as they progress. Desk items can be enhanced through a risky, BDO / Silkroad Online style alchemy system with its own leaderboard.
 
-The syllabus is wrapped in an original workplace story inspired by *The Phoenix Project*. The player is a new hire brought in to get a struggling department back on track. Most challenges are about code, but some reflect the non-code side of the job: office politics, deadlines and security reviews.
+The syllabus is wrapped in an original workplace story inspired by *The Phoenix Project*. The player is a new hire brought in to get a struggling department back on track. The site and the in-story company share one name: the site is Marrowby & Teale's own learning academy (D230). Most challenges are about code, but some reflect the non-code side of the job: office politics, deadlines and security reviews.
 
 The first syllabus is based on the author's own Java Backend bootcamp study material, written in original wording (drafted by agents, reviewed by the author) with no course text copied (D6, D26, D140). Players can also contribute challenges to a community library (D153).
 
@@ -54,7 +54,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 ### Requirement 1: Public landing page
 
-**User Story:** As a visitor, I want a landing page that explains what Destiny is, so that I can decide whether to sign up.
+**User Story:** As a visitor, I want a landing page that explains what Marrowby & Teale is, so that I can decide whether to sign up.
 
 #### Acceptance Criteria
 
@@ -525,7 +525,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 
 ### Requirement 33: Public concept pages
 
-**User Story:** As the platform owner, I want each lesson's explanation to be findable on search engines, so that people looking up Java topics discover Destiny.
+**User Story:** As the platform owner, I want each lesson's explanation to be findable on search engines, so that people looking up Java topics discover Marrowby & Teale.
 
 #### Acceptance Criteria
 
@@ -554,7 +554,7 @@ The project is the author's Ironhack final project. The constraints in "Project 
 13. A player SHALL have at most 3 submissions pending review at a time (D160).
 14. AFTER solving a community challenge, a player SHALL be able to vote it up or down once; THE challenge SHALL show its "% liked" score. An admin SHALL be able to unpublish a community challenge (D161).
 15. EACH community challenge SHALL show its author's username, or "Former player" if the author's account was deleted (D162).
-16. WHEN submitting, THE author SHALL confirm the challenge is their own work and license it to Destiny under CC BY-SA 4.0 (D163).
+16. WHEN submitting, THE author SHALL confirm the challenge is their own work and license it to Marrowby & Teale under CC BY-SA 4.0 (D163).
 17. Community challenges SHALL contain only plain text and code: no links, no images. All content SHALL be sanitized before display (D164).
 18. Problem reports (Requirement 24) SHALL work on community challenges too.
 

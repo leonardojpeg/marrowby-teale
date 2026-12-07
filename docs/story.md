@@ -1,4 +1,4 @@
-# Destiny: the story
+# Marrowby & Teale: the story
 
 > Status: **draft for the author's review.** Drafted by the agent under D43, then revised with the author's decisions D182, D184 and D186–D200; the author rewrites or approves it (Req 11.3). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
 
@@ -20,6 +20,8 @@ These come from the decisions and apply to every line below and to any line writ
 ## The company
 
 **Marrowby & Teale** is a mid-size online retailer of home, kitchen and garden goods, with about 600 staff (D128, D186). It started in 1979 as a mail-order catalogue and moved online in the early 2000s. The catalogue is gone. The habits are still there.
+
+The website shares the company's name: it is Marrowby & Teale's own learning academy, and the player is its new hire (D230).
 
 Its checkout keeps breaking. The checkout code was written in a hurry, extended in a panic, and patched by whoever was nearest. Customers fill a basket, press "Pay", and get an error page that says *"Something went wrong. We're as surprised as you are."* Nobody remembers who wrote that sentence. Everybody has seen it.
 

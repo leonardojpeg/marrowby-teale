@@ -104,6 +104,6 @@ The classic form above is still everywhere in real code, so it is worth reading 
 
 The rule generalises. For any object, `==` asks "same object?" and `equals()` asks "same value?". Strings are just the first place most people meet it. Lists, dates, money amounts and your own classes all work the same way, and your own classes only answer the second question properly once you override `equals()` (and `hashCode()` with it).
 
-In Destiny, this is the bug behind a discount code that "works for marketing and never for customers". Ruth, the senior engineer who trains you, makes you explain it to Gerald, her rubber duck, before you are allowed to fix it. Gerald has heard this one before.
+In the Marrowby & Teale course, this is the bug behind a discount code that "works for marketing and never for customers". Ruth, the senior engineer who trains you, makes you explain it to Gerald, her rubber duck, before you are allowed to fix it. Gerald has heard this one before.
 
 Read the free lesson notes on [working with text in Java](/learn/working-with-text), or [create a free account](/register) and practise it with spot-the-bug and predict-the-output challenges.

@@ -1,4 +1,4 @@
-# Destiny: v1 syllabus outline
+# Marrowby & Teale: v1 syllabus outline
 
 > Status: **draft for the author's review.** Drafted by the agent under D139, then revised with the author's decisions D177–D185, D191, D193, D198–D200 and D202, the last of which applies the coursework coverage audit in full. The author approves it before any challenge is written (Req 4.7). Challenges themselves are drafted later (D140). The decisions taken during the author's review are recorded in "Decisions taken" at the end.
 
