@@ -394,10 +394,16 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D230 | (tasks.md entry 13 / author task A-18, Option A) **The product is renamed from "Destiny" to "Marrowby & Teale"** everywhere it appears: user-visible text, specs, docs, blog posts, prototype, art and credits. The in-story company and the product now share the name: the site is Marrowby & Teale's own learning academy, where the player is the new hire. Machine names use **`marrowby-teale`** (repository, project folder `java-dojo\marrowby-teale`, spec folder, slugs, Bruno folder) and **`marrowbyteale`** where a hyphen is not allowed (Java package `com.marrowbyteale`, `marrowbyteale.*` config keys, `MARROWBYTEALE_*` environment variables, cookie, database user). `DECISIONS.md` keeps its history as written: entries before D230 still say "Destiny". The trademark check (A-13) now covers Marrowby & Teale as the product name. |
 
+## Build-plan questions (tasks.md "Questions for the author")
+
+| # | Decision |
+|---|---|
+| D231 | (Plan 1) **Learn sign-off gating:** a task that changes X's code waits for X's learn sign-off (X-L); a task that only calls X may start once X's walkthrough and drills are written; every learn task of a phase is signed off before that phase's last task merges. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Plan | tasks.md "Questions for the author" entries 1–2, 4–12, 14–22 | Asked one at a time in chat |
+| Plan | tasks.md "Questions for the author" entries 2, 4–12, 14–22 | Asked one at a time in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
