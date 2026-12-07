@@ -10,7 +10,7 @@ The syllabus is wrapped in an original workplace story inspired by *The Phoenix 
 
 The first syllabus is based on the author's own Java Backend bootcamp study material, written in original wording (drafted by agents, reviewed by the author) with no course text copied (D6, D26, D140). Players can also contribute challenges to a community library (D153).
 
-The project is the author's Ironhack final project. The constraints in "Project constraints" come from the course brief (`docs/ironhack-brief.md`) and are not negotiable.
+The project is the author's Ironhack final project. The constraints in "Project constraints" come from the course brief, which is kept outside this repository because it is the school's text (D233), and are not negotiable.
 
 ## Glossary
 

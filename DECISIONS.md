@@ -402,11 +402,12 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D232 | (Plan 2, author chose Option B) **The GitHub repository is public from the start** (`leonardojpeg/marrowby-teale`), created together with the GitHub Projects board before building starts. Refines D8. The trademark check (A-13) no longer gates going public; it remains advisable. |
 
+| D233 | (Publish, Option A) **Ironhack's verbatim brief is removed from the whole git history before the first push** and kept outside the repository (author's copy: `C:\Users\leonacue\java-dojo\ironhack-final-project-brief.md`). Older entries that cite `docs/ironhack-brief.md` refer to that copy. Rewriting the history gives every commit a new id, so commit ids quoted before D233 (in chat and in this log) no longer resolve; a full backup of the pre-rewrite history is at `C:\Users\leonacue\java-dojo\destiny-before-history-rewrite.bundle`. This answer is also the author's go-ahead to create the public repository and push `main` (D232). |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
 | Plan | tasks.md "Questions for the author" entries 4–12, 14–22 | Asked one at a time in chat |
-| Publish | Confirm creating the public repo and pushing, and what to do with `docs/ironhack-brief.md` (Ironhack's verbatim brief) before the first push | Asked in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
