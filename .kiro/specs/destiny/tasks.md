@@ -1,6 +1,6 @@
 # Implementation Plan — Destiny
 
-> Status: **v8, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
+> Status: **v9, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
 
 ## How to read this plan
 
@@ -21,7 +21,7 @@
 ## Process rules (apply to every task)
 
 - **Feature-branch workflow.** One branch per task, `feat/<task-id>-<short-slug>` (`art/…` for art tasks, `docs/…` for docs tasks), merged to `main` after `./mvnw verify` passes, always with `git merge --no-ff <branch> -m "Merge <branch>: <task title>"`, so every feature branch stays visible as a merge commit once the author pushes `main` (rubric: "feature-branch workflow"). Commits follow Conventional Commits with the task id as scope, for example `feat(P2-05): register players with a session`; at least two commits per working day (rubric). Never push from an agent; publishing is the author's (D8).
-- **One day each.** Every task is sized to finish within a day; the tasks that would not fit (the run page, the admin content pages, the demo seeder) are already split into lettered parts, each with its own done-criterion and learn task.
+- **One day each.** Every task is sized to finish within a day; the tasks that would not fit (the run page, the admin content pages, the demo seeder, the rig pilot) are already split into lettered parts, each with its own done-criterion and learn task.
 - **Comments and no dead code** (rubric: clean code). Each public service method and each rule that is not obvious from the code carries a short comment or Javadoc naming the design section it implements (for example `// §9.5 step 4: run lock, then profile lock`). There is no commented-out code, no unused import, private member or class, and no `TODO` left at merge.
 - **Shared files are written once.** To let agents work in parallel, the files every feature would otherwise touch are written in full by one early task and only read afterwards: `pom.xml` (P1-01), the `application*.yml` files (P1-02), the Flyway migrations V1–V9 (P1-06), the exception and problem-code catalogue (P1-04), the security URL rules and the route catalogues (P2-03), `layout.html`, `PageMeta` and `site.css` (P2-11), the shared JavaScript modules including the full sound table (P2-12, P8-01). A later task that must change one of them is marked `solo` and runs alone.
 - **One page controller per page task.** Each Phase 8 task that adds pages writes its own `@Controller` (`*PageController`, §3.2) holding exactly the §8.1 mappings of its pages, so two page tasks never edit the same controller. P2-03's `PageRouteCatalog` already lists every §8.1 page, and its test checks only the pages whose mapping exists, so a new controller needs no catalogue change.
@@ -92,7 +92,7 @@ Only the author can do these. Each one appears again in full at the point where 
 | A-03 | Answer the open questions Q1–Q13, Q15–Q18, Q20–Q34 — **done**: all answered as proposed (D215–D228) | Phase 0 | — |
 | A-04 | Create the GitHub repository and the Projects board (D8) | Phase 0 | A-02, P1-01, P1-07 |
 | A-05 | Install Blender 4.5 LTS | Phase 9 | P9-02 (the rig pilot) |
-| A-06 | Install the MCP for Blender add-on (D28) | Phase 9 | P9-03, P9-06 to P9-08, P9-10 |
+| A-06 | Install the MCP for Blender add-on (D28) | Phase 9 | P9-03b, P9-06 to P9-08, P9-10 |
 | A-07 | Fetch a Kenney ZIP by hand when a download is refused (D205) | Phase 9 | the art task that raised it |
 | A-08 | Decide on the walk cycle if Mini Characters has none (D206) | Phase 9 | P9-09 |
 | A-09 | Judge the Ruth portrait pilot (D207) — **done**: approved with the glasses low on the nose (D221) | Phase 9 | P9-13, P9-14 |
@@ -312,7 +312,7 @@ P1-05 and P1-06 carry the `demo` label; they already run alone, and no task of a
   - [ ] Claims `iss`, `sub`, `sid`, `iat`, `exp` (15 min), 30 s skew, no role claim; snapshot cache 10 000 entries / 30 s; eviction API used by every revocation.
   - [ ] 30-day absolute cap from `getCreationTime()` (Q7); origin allowlist from `destiny.allowed-origins`.
   - [ ] `JsonContentTypeFilter` on the session chain, before `OriginCheckFilter`: a session-chain `POST` without `Content-Type: application/json` is refused with `415 UNSUPPORTED_MEDIA_TYPE`, written through `ProblemWriter` (§6.7 CSRF; Questions for the author, entry 12). This also covers the bodyless refresh `POST /api/sessions/current/access-tokens`, so every client sends the header there too (P2-06, P2-12, P10-03). A filter is used so that one rule applies to every session-chain `POST`, before the origin check, whatever each handler declares. `OriginCheckFilter` writes its `403 ORIGIN_REJECTED` through `ProblemWriter` as well.
-- **Done when:** `./mvnw verify -Dit.test=TokenAndSessionIT` passes: a refresh `POST` with `Content-Type: text/plain`, or with no `Content-Type`, a valid cookie and a matching `Origin` is refused with `415` and `code: UNSUPPORTED_MEDIA_TYPE` and issues no token, while the same request with `Content-Type: application/json` and no body issues one; a Bearer request reaches a test controller with a non-null `@AuthenticationPrincipal DestinyPrincipal` and the current role as authority; a disabled user's token fails on the next request; an expired Bearer header on `/api/public/**` is ignored; a session-chain call with a missing or foreign `Origin` → `403 ORIGIN_REJECTED`; a session idle 7 days or created 30 days ago (fixed clock) is refused; a `mustChangePassword` user gets `403 PASSWORD_CHANGE_REQUIRED` except on `GET /api/me` and `PUT /api/me/password`; on the page chain, a session whose user was disabled after login gets `302 /login?next=/play/test-shell` on `/play/test-shell` (P2-03's test shell) and its `SPRING_SESSION` row is gone, and an admin demoted to PLAYER after login (snapshot evicted) gets `404` on `/admin/test-shell` with the same session.
+- **Done when:** `./mvnw verify -Dit.test=TokenAndSessionIT` passes: a refresh `POST` with `Content-Type: text/plain`, or with no `Content-Type`, a valid cookie and a matching `Origin` is refused with `415` and `code: UNSUPPORTED_MEDIA_TYPE` and issues no token, while the same request with `Content-Type: application/json` and no body issues one; a Bearer request reaches a test controller with a non-null `@AuthenticationPrincipal DestinyPrincipal` and the current role as authority; a disabled user's token fails on the next request; an expired Bearer header on `/api/public/**` is ignored; a session-chain call with neither `Origin` nor `Referer`, or with a foreign `Origin`, → `403 ORIGIN_REJECTED`, a call with no `Origin` but a `Referer` on an allowed origin is accepted, and each origin of `destiny.allowed-origins` in `local` (`http://localhost:8080`, `http://127.0.0.1:8080`) is accepted (§6.7, §24.3); a session idle 7 days or created 30 days ago (fixed clock) is refused; a `mustChangePassword` user gets `403 PASSWORD_CHANGE_REQUIRED` except on `GET /api/me` and `PUT /api/me/password` (the two exempt routes have no handler yet, so the test asserts they are not refused with `PASSWORD_CHANGE_REQUIRED`; P2-09's `AccountSettingsIT` checks the forced-change admin reaching both); on the page chain, a session whose user was disabled after login gets `302 /login?next=/play/test-shell` on `/play/test-shell` (P2-03's test shell) and its `SPRING_SESSION` row is gone, and an admin demoted to PLAYER after login (snapshot evicted) gets `404` on `/admin/test-shell` with the same session.
 - [ ] **P2-04-L** (learn) Drill focus: why a 15-minute JWT plus a Spring Session login; what `sid` carries and why not the session id; how a demotion applies on the next request without a role claim; the three CSRF layers of the session chain and why a cross-site form cannot pass the `Content-Type` one.
 
 ### P2-05 Registration
@@ -676,7 +676,7 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
   - [ ] The only writer of `totalXp` and `level`; level-ups pay 10 × level and grant the title-band item; streak and its milestone Story Points plus Lucky Commit every time (Q16); daily goal Story Points once per day.
   - [ ] Reputation clamped to ±100, only on the first answer of a scenario (Q3); `band` reads the active `TRUSTED_BY_<DEPARTMENT>` threshold, falling back to `trusted-at`.
   - [ ] Today's `DailyActivity` found with a plain read after the profile lock, inserted if missing.
-- **Done when:** `./mvnw test -Dtest='ReputationServiceTest,StreakServiceTest'` and `./mvnw verify -Dit.test=ProgressionIT` pass: `isStreakMilestone` is true for 3, 7, 14, 30, 60 and 90 and false for 4, 31 and 45 (Q16); 10 newly registered players answering their first challenge in parallel for 50 Madrid days create one `DailyActivity` row each per day with no 1213 or 1062; a level-up pays its Story Points and the band item; a capped answer moves the streak but not `lastXpAt`; with a fixed clock, reaching a 3-day streak pays its Story Points and one Lucky Commit, breaking the streak and reaching 3 days again pays both again, and the 3-day streak badge is granted only once (D225).
+- **Done when:** `./mvnw test -Dtest='ReputationServiceTest,StreakServiceTest'` and `./mvnw verify -Dit.test=ProgressionIT` pass: `isStreakMilestone` is true for 3, 7, 14, 30, 60 and 90 and false for 4, 31 and 45 (Q16); 10 new players with consecutive ids (through `TestAccounts`), each in a test transaction that first locks their `PlayerProfile` and then calls `ProgressionService`, run in parallel for 50 Madrid days (fixed clock) and create one `DailyActivity` row each per day with no 1213 or 1062 (the API-level "first rows of the day" case of §24.2 is P4-12's); a level-up pays its Story Points and the band item; a capped answer moves the streak but not `lastXpAt`; with a fixed clock, reaching a 3-day streak pays its Story Points and one Lucky Commit, breaking the streak and reaching 3 days again pays both again, and the 3-day streak badge is granted only once (D225).
 - [ ] **P4-09-L** (learn) Drill focus: why the profile lock makes "find or insert" safe without an upsert; why reputation changes only once per scenario.
 
 ### P4-10 Roadmap
@@ -700,20 +700,20 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
   - [ ] Profile lock before any read; resume an unexpired run (`200`); mode rules in order; test-out cooldown on `ChapterProgress`; item snapshot, `subjectKey`, random `shuffleSeed`.
   - [ ] Lazy expiry with `noRollbackFor = RunExpiredException.class`; nightly `UPDATE` at `READ_COMMITTED`.
   - [ ] Hint reveal on the current challenge sets `hintRevealed` (forfeits the bonus, 24.7).
-- **Done when:** `./mvnw verify -Dit.test='RunStartIT,RunExpiryIT'` passes the §24.2 run-start and run-expiry cases (two parallel test-out starts → one run, one `201` and one `200`, `lastTestOutStartedAt` written once; two first starts in a new chapter → one `ChapterProgress`; in each of 50 rounds with a fixed clock, each round creates 10 new players with consecutive ids through `TestAccounts` (no `ChapterProgress` row for chapter 2), who start their first run of chapter 2 (a test-out of its Performance Review, so no unlock is needed) in parallel → every start `201`, one `ChapterProgress` row per player, no MySQL error 1213 or 1062 (the "first rows of the day" case of §24.2, §3.3); a locked regular lesson → `403 LESSON_LOCKED`; a `GET` 25 hours after the last answer → `409 RUN_EXPIRED` and the row is `EXPIRED`; the latch case keeps a just-in-time answer). `StartRunRequestValidationTest` and `HintRevealRequestValidationTest` pass under `./mvnw test`, and `RunStartIT` checks one valid and one invalid value at each §7.3 limit of the query and path rules it adds (`{runId}`), the invalid one answered `400 VALIDATION_FAILED` (process rule "Request validation tests").
+- **Done when:** `./mvnw verify -Dit.test='RunStartIT,RunExpiryIT'` passes the §24.2 run-start cases (two parallel test-out starts → one run, one `201` and one `200`, `lastTestOutStartedAt` written once; two first starts in a new chapter → one `ChapterProgress`; in each of 50 rounds with a fixed clock, each round creates 10 new players with consecutive ids through `TestAccounts` (no `ChapterProgress` row for chapter 2), who start their first run of chapter 2 (a test-out of its Performance Review, so no unlock is needed) in parallel → every start `201`, one `ChapterProgress` row per player, no MySQL error 1213 or 1062 (the "first rows of the day" case of §24.2, §3.3); a locked regular lesson → `403 LESSON_LOCKED`) and the §24.2 run-expiry cases that use `GET` and the nightly job (with a fixed clock, a `GET` 25 hours after the run's `lastActivityAt` → `409 RUN_EXPIRED` and the row is `EXPIRED`; `RunExpiryJob` marks only runs older than 24 hours); the answer-route expiry cases and the latch case are P4-12's. `StartRunRequestValidationTest` and `HintRevealRequestValidationTest` pass under `./mvnw test`, and `RunStartIT` checks one valid and one invalid value at each §7.3 limit of the query and path rules it adds (`{runId}`), the invalid one answered `400 VALIDATION_FAILED` (process rule "Request validation tests").
 - [ ] **P4-11-L** (learn) Drill focus: why the start locks the profile; why expiry is lazy plus nightly instead of a timer.
 
 ### P4-12 Answer submission
 `feature` `area:learning` `Q2` `Q3` `Q22` `Q23` `Q24`
 - **Req:** 6.7, 6.9, 6.11, 6.12, 24.1, 24.2, 24.8, 25.2, 14.4, 9.1, 7.6
-- **Design:** §9.5, §9.6, §6.6
+- **Design:** §9.5, §9.6, §6.6, §9.2 (expiry on the answer route), §3.3 (first rows of the day)
 - **Depends on:** P4-11, P3-08, P4-09
-- **Files:** `{main}/learning/RunService.java` (`submitAnswer`), `{main}/learning/AnswerResultBuilder.java`, `{main}/learning/dto/AnswerResult.java`, `{main}/learning/RunController.java` (`POST …/answers`), `{test}/learning/AnswerFlowIT.java`, `{test}/learning/AttemptAnswerMappingTest.java`, `{main}/learning/dto/RunAnswerRequest.java`, `{test}/learning/dto/RunAnswerRequestValidationTest.java`
+- **Files:** `{main}/learning/RunService.java` (`submitAnswer`), `{main}/learning/AnswerResultBuilder.java`, `{main}/learning/dto/AnswerResult.java`, `{main}/learning/RunController.java` (`POST …/answers`), `{test}/learning/AnswerFlowIT.java`, `{test}/learning/RunExpiryIT.java` (P4-11's, extended with the answer cases), `{test}/learning/AttemptAnswerMappingTest.java`, `{main}/learning/dto/RunAnswerRequest.java`, `{test}/learning/dto/RunAnswerRequestValidationTest.java`
 - **Subtasks:**
   - [ ] Rate limit before the transaction; run lock then profile lock; current item and `challengeId` check; `contentVersion` check (`409 CHALLENGE_CHANGED` with the fresh view); first answer sets the item; wrong first answers of official gradable challenges join the review pool in every mode (Q24); correct review answers in either phase leave it; practice phase; integer run score excluding scenarios.
   - [ ] `answer_json` stores resolved option indexes and `challenge_content_version`.
   - [ ] `RunAnswerRequestValidationTest` also runs the §7.3 "Answer shape" row through P3-08's shape check: a shape of another challenge type → `400 ANSWER_SHAPE_MISMATCH`, a predict-output `text` of 2 001 characters and a fill-in-the-blank `text` of 201 → `400 VALIDATION_FAILED`.
-- **Done when:** `./mvnw verify -Dit.test=AnswerFlowIT` passes: a full lesson run through the API (answers, practice, the run's score and `passed` in `AnswerResult.run`, the move to `PRACTICE` or `COMPLETED`; the unlock is checked by P4-13's `LessonResultIT`, because `LessonResultService` sets `LessonProgress.passed`); two parallel answers to one item → one accepted; the §24.2 review-pool removal cases; the 31st answer in a minute → `429`; a replay answer at the Q23 cap is stored with `xpAwarded = 0` and `reducedRateCapReached: true`; and `./mvnw test -Dtest=AttemptAnswerMappingTest` passes. `RunAnswerRequestValidationTest` passes under `./mvnw test`, and `AnswerFlowIT` checks one valid and one invalid value at each §7.3 limit of the query and path rules it adds (`{runId}` of `POST …/answers`), the invalid one answered `400 VALIDATION_FAILED` (process rule "Request validation tests").
+- **Done when:** `./mvnw verify -Dit.test=AnswerFlowIT` passes: a full lesson run through the API (answers, practice, the run's score and `passed` in `AnswerResult.run`, the move to `PRACTICE` or `COMPLETED`; the unlock is checked by P4-13's `LessonResultIT`, because `LessonResultService` sets `LessonProgress.passed`); two parallel answers to one item → one accepted; the §24.2 review-pool removal cases; the 31st answer in a minute → `429`; a replay answer at the Q23 cap is accepted, stored with `xpAwarded = 0` and answered with `reducedRateCapReached: true`, and after the fixed clock moves past Madrid midnight the next replay answer pays reduced-rate XP again (§24.2); and `./mvnw test -Dtest=AttemptAnswerMappingTest` passes. `./mvnw verify -Dit.test=RunExpiryIT` passes the answer cases of §24.2 "Run expiry" and "First rows of the day": with a fixed clock, an answer 25 hours after the run's `lastActivityAt` → `409 RUN_EXPIRED`, the run `EXPIRED` and no `Attempt` recorded; the latch case (an answer held at a latch after it has locked a run 1 second before its expiry commits with `200`, and a `GET` of the same run arriving 2 seconds later returns it as `IN_PROGRESS`, because it re-checks under the lock); and 10 new players with consecutive ids (through `TestAccounts`, no `DailyActivity` rows yet) answer their first challenge in parallel over 50 rounds with the fixed clock moved one Madrid day per round → every answer `200`, one `DailyActivity` row per player and day, no MySQL error 1213 or 1062. `RunAnswerRequestValidationTest` passes under `./mvnw test`, and `AnswerFlowIT` checks one valid and one invalid value at each §7.3 limit of the query and path rules it adds (`{runId}` of `POST …/answers`), the invalid one answered `400 VALIDATION_FAILED` (process rule "Request validation tests").
 - [ ] **P4-12-L** (learn) Drill focus: walk one answer through every lock; why the version check prevents grading against edited content; why first answers alone make the score.
 
 ### P4-13 Lesson results, pass rewards and test-out effects
@@ -725,7 +725,7 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 - **Subtasks:**
   - [ ] At the end of the main phase: best score, mastery, `passed`; pass rewards decided from `LessonProgress.passed` under the lock; replay rule and caps; unlock; the first pass of any lesson sets `alchemyUnlocked = true` (§10.8, Req 20.2); milestones (Q21).
   - [ ] Passed test-out: the §9.7 table (skipped lessons Familiar with no rewards, the Performance Review's own rewards (Q11), beats marked seen except `CHAPTER_END`, `alchemyUnlocked`, onboarding step).
-- **Done when:** `./mvnw test -Dtest=TestOutEffectsTest` passes every row of the §9.7 table and the three sequences listed for it in §24.1 (failed test-out pays per-answer effects only; two 85% test-outs leave the review unpassed; the open `LESSON` run finished after a test-out pays at the replay rate), and `./mvnw verify -Dit.test=LessonResultIT` passes a pass at exactly 80% and a fail at 79.49%, and after the pass `GET /api/me/roadmap` shows the next lesson available; the first pass pays the lesson's pass Story Points and rolls its drops (a `@TestConfiguration` with a `@Primary RandomSource` bean returning P1-03's `SeededRandomSource`, which the test profile allows for drops; the alchemy roll is unaffected because it injects `SecureRandomSource`), both visible in the wallet and in `AnswerResult`, and a second pass of the same lesson pays at the replay rate; a new player's profile has `alchemyUnlocked = false`, still `false` after a failed run of lesson 1.1, and `true` after the first pass (read through `PlayerProfileRepository`, Req 20.2).
+- **Done when:** `./mvnw test -Dtest=TestOutEffectsTest` passes every row of the §9.7 table and the three sequences listed for it in §24.1 (failed test-out pays per-answer effects only; two 85% test-outs leave the review unpassed; the open `LESSON` run finished after a test-out pays at the replay rate), and `./mvnw verify -Dit.test=LessonResultIT` passes a pass at exactly 80% and a fail at 79.49%, and after the pass `GET /api/me/roadmap` shows the next lesson available; the first pass pays the lesson's pass Story Points and rolls its drops (a `@TestConfiguration` with a `@Primary RandomSource` bean returning P1-03's `SeededRandomSource`, which the test profile allows for drops; the alchemy roll is unaffected because it injects `SecureRandomSource`), both visible in the wallet and in `AnswerResult`, and a second pass of the same lesson pays at the replay rate; a replay pass once the day's replay Story Points cap is reached pays no Story Points, and after the fixed clock moves past Madrid midnight the next replay pass pays again (§24.2, replay caps across a Madrid midnight); a new player's profile has `alchemyUnlocked = false`, still `false` after a failed run of lesson 1.1, and `true` after the first pass (read through `PlayerProfileRepository`, Req 20.2).
 - [ ] **P4-13-L** (learn) Drill focus: why pass rewards depend on `LessonProgress.passed` and not the run mode; what a test-out pays and why.
 
 ### P4-14 Review sessions
@@ -810,7 +810,7 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 `feature` `area:economy`
 - **Req:** 19.4, 19.5, 19.6, 19.7, 19.8, 19.9, 20.10, 10.3
 - **Design:** §11.3, §11.1, §3.3, §6.6, §7.4 (ShopController)
-- **Depends on:** P4-07, P4-05
+- **Depends on:** P4-07, P4-05, P4-17 (the `PATCH /api/me` side of the §24.2 lost-update case)
 - **Files:** `{main}/economy/ShopOffer.java`, `OfferKind.java`, `Purchase.java`, repositories, `ShopService.java`, `ShopController.java`, `dto/PurchaseResponse.java`, `{test}/economy/ShopIT.java`, `{main}/economy/dto/PurchaseRequest.java`, `{test}/economy/dto/PurchaseRequestValidationTest.java`
 - **Subtasks:**
   - [ ] Purchase limit of §6.6 (30 per minute per player) checked before the transaction.
@@ -831,7 +831,7 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 `feature` `area:alchemy` `Q29` `Q30`
 - **Req:** 20.1, 20.3, 20.5, 20.6, 20.9, 20.11, 20.12, 20.13, 20.14, 20.16, 21.8, 28.9, 10.9
 - **Design:** §12.2, §12.3, §12.4, §7.4 (EnhancementController), §3.3
-- **Depends on:** P5-02, P4-08, P5-01
+- **Depends on:** P5-02, P4-08, P5-01, P4-17 (the sprite `PATCH /api/me` of the §24.2 lost-update case)
 - **Files:** `{main}/alchemy/EnhancementAttempt.java`, `EnhancementAttemptRepository.java`, `EnhancementService.java`, `EnhancementController.java`, `dto/QuoteResponse.java`, `dto/EnhancementResult.java`, `{main}/alchemy/AnnouncementRule.java` (pure: which `AnnouncementKind`, if any, an outcome posts, §12.2 step 11), `{main}/leaderboard/Announcement.java`, `AnnouncementKind.java`, `AnnouncementRepository.java`, `{test}/alchemy/AnnouncementRuleTest.java`, `{test}/alchemy/EnhancementIT.java`, `{main}/alchemy/dto/EnhancementRequest.java`, `{test}/alchemy/dto/EnhancementRequestValidationTest.java`
 - **Subtasks:**
   - [ ] Steps 1–12 of §12.2: rate limit, `ALCHEMY_LOCKED`, item lock, `MAX_LEVEL`, `DUCK_NOT_APPLICABLE`, `INSUFFICIENT_MATERIALS`, `CHANCE_CHANGED`, every placed material spent (Q30), `SecureRandom` roll, apply, record, announcement through `AnnouncementRule`, milestones; the all-time record on the profile.
@@ -852,7 +852,7 @@ Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot
 `feature` `area:leaderboard` `Q23`
 - **Req:** 21.1, 21.2, 21.3, 21.4, 21.5, 21.7, 21.8, 13.7, 3.6, 22.2
 - **Design:** §14.1, §14.2, §14.3, §7.4 (LeaderboardController)
-- **Depends on:** P5-03, P4-09
+- **Depends on:** P5-03, P4-09, P4-12 (capped answers for the tie-break case)
 - **Files:** `{main}/leaderboard/LeaderboardService.java` (native SQL with window functions), `{main}/leaderboard/LeaderboardController.java`, `{main}/leaderboard/dto/*`, `{test}/leaderboard/LeaderboardIT.java`
 - **Done when:** `./mvnw verify -Dit.test=LeaderboardIT` passes the §24.2 weekly-board cases (admin, disabled and opted-out players not ranked; the opted-out player still gets their own rank; tie-break by the earlier `MAX(lastXpAt)` with capped answers not moving it; zero-XP players absent and `me` `null`), the alchemy board ranks owned non-destroyed items with the earlier `levelReachedAt` winning ties, both boards cap at 50, and announcements show "Someone" for opted-out and promoted players and "Former player" for deleted ones.
 - [ ] **P5-05-L** (learn) Drill focus: read the window-function query aloud; why boards query live data.
@@ -1232,8 +1232,8 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 `feature` `area:frontend` `area:art` `Q33` `demo`
 - **Req:** 5.1, 5.5, 32.3
 - **Design:** §8.3 (last paragraph, "the first campus task is a spike"), §6.7, §8.7
-- **Depends on:** P9-03 (the full layout and the Annex), P9-04, P9-09 (the character atlases), P8-01, P8-11 (puts the prototype's sounds under `{static}/sounds/` with their provenance entries), P2-03
-- **Files:** `{static}/js/scenes/campus-scene.js` (spike version), `{main}/web/CampusSpikePageController.java` (`@Profile("local")`, `/play/campus-spike`, removed in P8-09), `{tpl}/play/campus-spike.html`, `docs/checklists/campus-spike.md`; reads `{static}/maps/campus.json` as P9-03 left it
+- **Depends on:** P9-03b (the full layout and the Annex), P9-04, P9-09 (the character atlases), P8-01, P8-11 (puts the prototype's sounds under `{static}/sounds/` with their provenance entries), P2-03
+- **Files:** `{static}/js/scenes/campus-scene.js` (spike version), `{main}/web/CampusSpikePageController.java` (`@Profile("local")`, `/play/campus-spike`, removed in P8-09), `{tpl}/play/campus-spike.html`, `docs/checklists/campus-spike.md`; reads `{static}/maps/campus.json` as P9-03b left it
 - **Done when:** with the production security headers, the spike page loads `campus.json`, a few ground tiles, the Annex at two stages, one character atlas cycling its four walk directions and one sound (`confirmation_004.ogg`), places them by the grid rule (x = (i − j) × 64, y = (i + j) × 32, origin at 0.5 / 310⁄512, depth i + j), the console shows no CSP violation, and a screenshot shows the rendered Annex and a City Kit tile on the same diamond (checked in `docs/checklists/campus-spike.md`); `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
 - [ ] **P8-08-L** (learn) Drill focus: the isometric grid formula; why a spike comes before the scene.
 
@@ -1246,14 +1246,17 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - **Done when:** the campus checklist items of §24.5 for this task are ticked: every stage of the Annex after passing lessons one by one; a coming-soon building; a building with no stage drawn as an empty plot without switching to the list; a stage capped at the highest listed stage; the Review node at the entrance greyed when unavailable; test-out signs, and a test-out run starts from its sign on the campus and in P8-04's list view and opens on the run page; node colour plus icon per state; resize, pan and zoom on a phone width; WebGL disabled or a missing texture → the list view with an error in the console; both themes.
 - [ ] **P8-09-L** (learn) Drill focus: why the server sends the stage uncapped and the scene caps it.
 
-### P8-10 Campus scene: walking, restoration and the signpost
-`feature` `area:frontend` `Q33` `demo`
+### P8-10 Campus scene: walking, restoration, building animations and the signpost
+`feature` `area:frontend` `Q33` `demo` `name`
 - **Req:** 5.3, 5.4, 26.4
-- **Design:** §8.3 (walking along the waypoint graph, restoration change, "More in the list view" signpost)
-- **Depends on:** P8-09, P9-09, P9-06 and P9-07 (the Depot's and Head Office's stages and `restored.png`, without which chapters 2 and 3 show no restoration), P7-05, P7-06, P2-14 (the signpost case adds a lesson through the admin API as the demo admin)
+- **Design:** §8.3 (walking along the waypoint graph, restoration change and its `localStorage` key, the looping building animations, "More in the list view" signpost)
+- **Depends on:** P8-09, P9-09, P9-06 and P9-07 (the Depot's and Head Office's stages, `restored.png` and animation sheets, without which chapters 2 and 3 show no restoration), P7-05, P7-06, P2-14 (the signpost case adds a lesson through the admin API as the demo admin)
 - **Files:** `{static}/js/scenes/campus-scene.js`, `{static}/js/scenes/campus-walk.js`, `docs/checklists/campus.md`
-- **Done when:** the remaining campus checklist items of §24.5 are ticked: clicking an available node walks the player's sprite along the shortest waypoint route facing the right direction, with each of the eight character atlases checked walking in all four directions, then opens the lesson panel; a rise in stage or `restored` plays the dust puff and cross-fade once (a plain cross-fade with reduced motion); every stage of the Depot and of Head Office after passing their lessons one by one (§24.5; P8-09 did the Annex); a test-out of chapter 3 shows the three end beats in order with each building's restoration; a chapter with one regular lesson more than its plot's `nodes` (the extra lesson and its challenge added and published with the demo admin's token through `POST /api/admin/lessons` and the admin challenge route, §24.5) shows the signpost and the console warning, and that lesson starts from the list view.
-- [ ] **P8-10-L** (learn) Drill focus: breadth-first search on the waypoint graph.
+- **Subtasks:**
+  - [ ] Keep the last drawn stage and `restored` flag per building in `localStorage` key `destiny.campus.<buildingKey>` (§8.3), and play the change only when the roadmap's value rises above it.
+  - [ ] Place each animation sheet the manifest lists at its offset and play it on loop once the building's drawn stage reaches the sheet's first stage, and on the restored look (§8.3); under `prefers-reduced-motion` the sheet shows its first frame and does not loop (Questions for the author, entry 16).
+- **Done when:** the remaining campus checklist items of §24.5 are ticked: clicking an available node walks the player's sprite along the shortest waypoint route facing the right direction, with each of the eight character atlases checked walking in all four directions, then opens the lesson panel; a rise in stage or `restored` plays the dust puff and cross-fade once (a plain cross-fade with reduced motion), and a reload afterwards does not play it again (the `destiny.campus.<buildingKey>` value); the Annex neon, the Depot conveyors and fan, and the Head Office fountain and revolving door each appear and loop from their first stage on, are absent below it, and stand still on their first frame with reduced motion; every stage of the Depot and of Head Office after passing their lessons one by one (§24.5; P8-09 did the Annex); a test-out of chapter 3 shows the three end beats in order with each building's restoration; a chapter with one regular lesson more than its plot's `nodes` (the extra lesson and its challenge added and published with the demo admin's token through `POST /api/admin/lessons` and the admin challenge route, §24.5) shows the signpost and the console warning, and that lesson starts from the list view.
+- [ ] **P8-10-L** (learn) Drill focus: breadth-first search on the waypoint graph; how the `destiny.campus.<buildingKey>` value keeps the dust puff from replaying; how a loop's first stage decides when it shows.
 
 ### P8-11 Roll port: the prototype scene on the production stack (the first alchemy task)
 `feature` `area:alchemy` `area:frontend` `Q33` `Q34` `name` `demo`
@@ -1282,7 +1285,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
   - [ ] Item picker from the inventory, quote on every change, exact chance with failstacks and Lucky Commit, cost and failure band; Fuse and Quick roll (`+1`–`+3` only) disabled while waiting; animation only after `201`; `409 CHANCE_CHANGED` re-quotes; network error re-reads the state; reload shows the stored result, and if the newest attempt is under a minute old and its reveal was not seen (tracked in `sessionStorage`), the page offers "Show result", which replays only the reveal (§13.2 step 4); Esc and "Skip animation".
   - [ ] Duck slot disabled at `+1`–`+3` (Q29) and labelled "used up on this attempt, whatever happens" (Q30); the quick roll's failure keeps the prototype's small puff with no darkening (Q34).
   - [ ] Guided first visit (Coffee Beans, Lucky Commit, Rubber Duck, failstacks), ending with `alchemyTutorialDone`.
-- **Done when:** the roll checklist of §24.5 is ticked in `docs/checklists/roll.md` against the server: every outcome at `+2`, `+5`, `+7`, `+10`, `+13`, `+15` (set with the presenter switch), duck saves at `+6` and `+12`, quick-roll success and failure, reload during the build-up, a reload within a minute of an unseen reveal offering "Show result" (which replays only the reveal), network error, Esc skip, reduced motion, mute with the jingle; the history tab lists attempts; an item with no image under `/images/items/` is drawn by `roll-art.js` (the rendered images are checked on this page by P9-10).
+- **Done when:** the roll checklist of §24.5 is ticked in `docs/checklists/roll.md` against the server: every outcome at `+2`, `+5`, `+7`, `+10`, `+13`, `+15` (set with the presenter switch), duck saves at `+6` and `+12`, quick-roll success and failure, reload during the build-up, a reload within a minute of an unseen reveal offering "Show result" (which replays only the reveal), network error, Esc skip, reduced motion, mute with the jingle; the history tab lists attempts; an item with no image under `/images/items/` is drawn by `roll-art.js` (the rendered images are checked on this page by P9-10); the result text is announced at once through the `aria-live` region and listed in the HTML panel (outcome, new level, materials used) in full and in reduced motion; with WebGL disabled the roll plays every phase without the glow, and with no renderer the HTML panel still shows the result (§13.5).
 - [ ] **P8-12-L** (learn) Drill focus: "outcome first, animation second" and why reload cannot change a roll.
 
 ### P8-13 Shop and desk pages
@@ -1408,7 +1411,7 @@ P8-01 and P8-11 run earlier, in slot 0 of the Phase 5 map, and P8-21 runs beside
 | Slot | Runs alone | Can run together |
 |---|---|---|
 | 1 | — | P8-02, P8-03, P8-04, P8-06a, P8-17 |
-| 2 | — | P8-05, P8-06b, P8-08 (once P9-03, P9-04 and P9-09 are done), P8-12, P8-18a |
+| 2 | — | P8-05, P8-06b, P8-08 (once P9-03b, P9-04 and P9-09 are done), P8-12, P8-18a |
 | 3 | — | P8-06c, P8-09, P8-13, P8-14, P8-15, P8-18b, P8-18c |
 | 4 | — | P8-07, P8-10, P8-16, P8-18d, P8-19 |
 | 5 | P8-20 (`solo`: may change `sound.js`) | — |
@@ -1435,7 +1438,7 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 - **Done when:** `python -m venv <dir>\venv` then `<dir>\venv\Scripts\python -m pip install -r art/tools/requirements.txt` installs Pillow 13.0.0 (the command in the file's own header), `git check-ignore art/vendor/x` prints the path, and in that environment `python art/tools/assemble_portraits.py ruth` regenerates Ruth's three portraits and the pilot with SHA-256 values equal to their `art/outputs.json` entries (`git diff --stat` lists no PNG; the script writes the local Python version into the `python` field of each entry it touches, so a change limited to those fields is reverted with `git checkout art/outputs.json`).
 
 - [ ] **A-05** Install Blender 4.5 LTS (4.5.9, from download.blender.org; Blender is not installed on this machine). `author` · **Blocks:** P9-02.
-- [ ] **A-06** Install the MCP for Blender add-on from its official repository only, telemetry off, listening on localhost only (D28). `author` · **Depends on:** A-05 · **Blocks:** P9-03 (custom repair props), P9-06, P9-07, P9-08, P9-10.
+- [ ] **A-06** Install the MCP for Blender add-on from its official repository only, telemetry off, listening on localhost only (D28). `author` · **Depends on:** A-05 · **Blocks:** P9-03b (custom repair props), P9-06, P9-07, P9-08, P9-10.
 - [ ] **A-07** (when needed) Download by hand any Kenney pack ZIP whose download link refused an agent (D205, design §8.7) and put it in `art/vendor/kenney/<pack>-<version>/`. `author` · **Blocks:** the art task that raised it.
 
 ### P9-02 Rig pilot, part 1: the render rig and its measurements
@@ -1450,27 +1453,37 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 - **Done when:** `blender --background --python art/tools/render.py -- pilot-tile` renders one Roads tile whose diamond matches 128 × 64 px with the tile centre about 310 px from the top (checked with a Pillow script that finds the diamond's corners, its output pasted into `measurements.md`).
 - [ ] **P9-02-L** (learn) Drill focus: why one rig for every render; what the 2:1 camera angles do.
 
-### P9-03 Rig pilot, part 2: the Annex stages and the manifest builder
-`art` `feature` `area:art` `blender-mcp`
-- **Req:** 5.3, 5.1, 5.6
-- **Design:** §8.7 ("Rendering", "Checks", `build_manifest.py`, `art/scenes/campus.json`), §8.3, D199
-- **Depends on:** P9-02, A-06, P3-05
-- **Files:** `art/scenes/campus.json` (the whole campus layout, written here once by hand: all seven plots, `annex`, `depot`, `head-office`, `greenhouse`, `archive`, `gatehouse` and `lab`, each with its `nodes` (at least one per regular lesson of its seeded chapter, at least 6 for a coming-soon plot), `performanceReviewNode` and `testOutSign`; the Review node; the waypoint graph joining every one of those positions; and the Annex's repair collections per stage; later art tasks add only tiles, props and stage collections), `art/models/*.blend` (the Annex repair props), `art/tools/build_manifest.py`, `{static}/images/campus/buildings/annex/stage-0.png` … `stage-6.png`, `restored.png`, `{static}/maps/campus.json`, `art/outputs.json`, `CREDITS.md`
+### P9-03a Rig pilot, part 2: the campus layout and the manifest builder
+`art` `feature` `area:art`
+- **Req:** 5.1, 5.6
+- **Design:** §8.7 ("Repository layout", "Checks", `build_manifest.py`, `art/scenes/campus.json`), §8.3 (plots, nodes, the Review node, animation entries)
+- **Depends on:** P9-02, P3-05 (the seed chapter files give each building's regular-lesson count)
+- **Files:** `art/scenes/campus.json` (the whole campus layout, written here once by hand: all seven plots, `annex`, `depot`, `head-office`, `greenhouse`, `archive`, `gatehouse` and `lab`, each with its `nodes` (at least one per regular lesson of its seeded chapter, at least 6 for a coming-soon plot), `performanceReviewNode` and `testOutSign`; the Review node; the waypoint graph joining every one of those positions; later art tasks add only tiles, props, animation sheets and stage collections), `art/tools/build_manifest.py`, `{static}/maps/campus.json`
 - **Subtasks:**
   - [ ] Write the full layout first, so the manifest lists every plot, node and waypoint from the start (§8.7: "plots, node positions and the waypoint graph are always written").
+  - [ ] `build_manifest.py`: writes plots, nodes and waypoints always; tiles, props, animation sheets (each with its offset and the first stage that shows it, §8.3) and stages only when their rendered file exists, printing the layout entries it skipped; `complete` per building; never clears a `complete` flag and exits with an error naming the building and the missing stage instead.
+- **Done when:** `python art/tools/build_manifest.py` writes `{static}/maps/campus.json` with all seven plots, their nodes, `performanceReviewNode` and `testOutSign`, the `reviewNode` and the `waypoints` graph, no building `complete` (no stage is rendered yet), and prints every skipped tile, prop, animation and stage entry of the layout.
+- [ ] **P9-03a-L** (learn) Drill focus: how a stage render and the manifest stay in step; why `complete` is never cleared; why the layout is written before any render.
+
+### P9-03b Rig pilot, part 3: the Annex stages, restored look and neon
+`art` `area:art` `blender-mcp`
+- **Req:** 5.3, 5.1
+- **Design:** §8.7 ("Rendering", "Checks": the hand check), §8.3 ("Buildings and their repairs", the Annex neon), D199
+- **Depends on:** P9-03a, A-06
+- **Files:** `art/scenes/campus.json` (the Annex's repair collections per stage and its neon sheet entry only), `art/models/*.blend` (the Annex repair props), `{static}/images/campus/buildings/annex/stage-0.png` … `stage-6.png`, `restored.png`, the Annex neon sprite sheet with its atlas JSON under `{static}/images/campus/buildings/annex/`, `{static}/maps/campus.json`, `art/outputs.json`, `CREDITS.md`
+- **Subtasks:**
   - [ ] Render the Annex `stage-0` (run-down) to `stage-6` and `restored.png` from one scene with the "Restoration stages" of `docs/story.md`; each stage adds one repair.
-  - [ ] `build_manifest.py`: writes plots, nodes and waypoints always, tiles, props and stages only when rendered, `complete` per building, never clears a `complete` flag and exits with an error naming the building and the missing stage instead.
-  - [ ] Hand check (recorded in this task's commit message): move one Annex stage away, run the script, expect the error and an unchanged manifest, put the file back.
-- **Done when:** `python art/tools/build_manifest.py` writes `{static}/maps/campus.json` with all seven plots, their nodes, `performanceReviewNode` and `testOutSign`, the `reviewNode` and the `waypoints` graph, and the Annex `complete: true` with `stages: [0,1,2,3,4,5,6]` and `restored: true`; the hand check is recorded; this ends the rig pilot (§8.7). (P9-04 then runs `AssetManifestTest` on these files.)
-- [ ] **P9-03-L** (learn) Drill focus: how a stage render and the manifest stay in step; why `complete` is never cleared.
+  - [ ] Render the Annex neon loop as a sprite sheet with its atlas JSON, and list it in `art/scenes/campus.json` with its offset and first stage 5 (`docs/story.md`, "Restoration stages": lesson 5 passed, "Neon sign flickering").
+  - [ ] Hand check (recorded in this task's commit message, §8.7): with the Annex complete, move one Annex stage away, run `build_manifest.py`, expect the error naming `annex` and that stage and an unchanged manifest, put the file back.
+- **Done when:** `python art/tools/build_manifest.py` writes the Annex `complete: true` with `stages: [0,1,2,3,4,5,6]` and `restored: true`, and lists the neon sheet with its offset and first stage 5; the hand check is recorded; this ends the rig pilot (§8.7). (P9-04 then runs `AssetManifestTest` on these files.)
 
 ### P9-04 Asset and credits checks
 `test` `area:art`
 - **Req:** 5.1, 5.3, 11.7
 - **Design:** §8.7 ("Checks": `AssetManifestTest`, `CreditsTest`), §24.1
-- **Depends on:** P9-03 (the full layout, so the real files pass), P3-05
+- **Depends on:** P9-03b (the full layout and the complete Annex, so the real files pass), P3-05
 - **Files:** `{test}/assets/AssetManifestTest.java`, `{test}/assets/CreditsTest.java`, fixtures under `src/test/resources/assets/`
-- **Done when:** `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes on the real files as they are on `main` at merge time (the P9-03 layout, the Annex, the 12 portraits of 7aa3631 and the P8-11 sounds if merged) and every fixture case listed for them in §24.1 fails or passes as described (a complete building missing a stage fails; a seeded chapter's plot with one node too few fails; a coming-soon plot with 5 nodes fails; a node off the waypoint graph fails; only `ruth-neutral.png` under `static/images/portraits/` fails; an image without an `outputs.json` entry fails).
+- **Done when:** `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes on the real files as they are on `main` at merge time (the P9-03a layout, the P9-03b Annex and its neon sheet, the 12 portraits of 7aa3631 and the P8-11 sounds if merged) and every fixture case listed for them in §24.1 fails or passes as described (a complete building missing a stage fails; a seeded chapter's plot with one node too few fails; a coming-soon plot with 5 nodes fails; a node off the waypoint graph fails; only `ruth-neutral.png` under `static/images/portraits/` fails; an image without an `outputs.json` entry fails).
 - [ ] **P9-04-L** (learn) Drill focus: why art checks are gated per building and per character.
 
 ### P9-05 Ground, roads and campus dressing
@@ -1485,23 +1498,23 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 `art` `area:art` `blender-mcp`
 - **Req:** 5.3
 - **Design:** §8.3, §8.7
-- **Depends on:** P9-03, P9-04, A-06
+- **Depends on:** P9-03b, P9-04, A-06
 - **Files:** `art/scenes/campus.json`, `art/models/*.blend`, `{static}/images/campus/buildings/depot/stage-0.png` … `stage-6.png`, `restored.png`, the conveyor and fan sheets with atlas JSON, `{static}/maps/campus.json`, provenance files
-- **Done when:** the manifest lists the Depot `complete: true` and `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
+- **Done when:** the manifest lists the Depot `complete: true` and each animation sheet with its offset and first stage (`docs/story.md`, "Restoration stages": the first conveyor from stage 3, the server-room fan from stage 4, the second conveyor from stage 5), and `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
 
 ### P9-07 Head Office: stages, restored look and animations
 `art` `area:art` `blender-mcp`
 - **Req:** 5.3
 - **Design:** §8.3, §8.7
-- **Depends on:** P9-03, P9-04, A-06
-- **Files:** `{static}/images/campus/buildings/head-office/stage-0.png` … `stage-5.png`, `restored.png`, the fountain and revolving-door sheets, `art/scenes/campus.json`, `{static}/maps/campus.json`, provenance files
-- **Done when:** the manifest lists Head Office `complete: true` and `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
+- **Depends on:** P9-03b, P9-04, A-06
+- **Files:** `{static}/images/campus/buildings/head-office/stage-0.png` … `stage-5.png`, `restored.png`, the fountain and revolving-door sheets with atlas JSON, `art/scenes/campus.json`, `{static}/maps/campus.json`, provenance files
+- **Done when:** the manifest lists Head Office `complete: true` and each animation sheet with its offset and first stage (`docs/story.md`, "Restoration stages": the fountain from stage 4, the revolving door from stage 5), and `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
 
 ### P9-08 Coming-soon buildings, signs and the Review node
 `art` `area:art` `blender-mcp`
 - **Req:** 5.6, 25.1, 26.2
 - **Design:** §8.3 ("Coming soon"), §8.7 ("Gaps the packs do not fill": the Greenhouse and possibly the Gatehouse in Blender)
-- **Depends on:** P9-03, P9-04, A-06
+- **Depends on:** P9-03b, P9-04, A-06
 - **Files:** `{static}/images/campus/buildings/greenhouse/locked.png`, `archive/locked.png`, `gatehouse/locked.png`, `lab/locked.png`, the test-out sign and Review node props, `art/models/greenhouse.blend` (and `gatehouse.blend` if no kit model fits), provenance files
 - **Done when:** the four `locked.png` renders (desaturated, "Coming soon" sign, traffic cones) and the two props are in the manifest and `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
 
@@ -1531,7 +1544,7 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 `art` `feature` `area:art` `demo`
 - **Req:** 10.10, 28.6, 28.7, 1.5
 - **Design:** §8.7 ("Gaps the packs do not fill"), §16.4, D210
-- **Depends on:** P9-03, P9-04, P4-07, P8-12 (the alchemy page whose scene loads the overlays and the squeak), P8-02, P8-03 (the pages whose `PageMeta` default names the image)
+- **Depends on:** P9-03b, P9-04, P4-07, P8-12 (the alchemy page whose scene loads the overlays and the squeak), P8-02, P8-03 (the pages whose `PageMeta` default names the image)
 - **Files:** `{static}/images/badges/`, `ui/`, `fx/` (crack overlays and shards, drawn), `{static}/images/og/campus.png` (one campus render), `{static}/favicon.ico`, `{static}/sounds/duck-squeak.ogg` (an `other-cc0` source), `{static}/js/scenes/alchemy-scene.js` (loads the `fx/` crack overlays and shards for the destruction and plays `duck-squeak.ogg` on a duck save, keeping the prototype's code-drawn effects when a file is missing), provenance files, `CREDITS.md`
 - **Done when:** every badge in `catalog.json` has an emblem with its rarity frame; on `/play/alchemy` a presenter-forced destruction shows the drawn cracks and shards and a forced duck save plays the squeak (added to `docs/checklists/roll.md`); `GET /images/og/campus.png` answers `200` and the landing, post and concept pages' `og:image` names it; `./mvnw test -Dtest=CreditsTest` passes.
 - [ ] **P9-11-L** (learn) Drill focus: how the scene picks a drawn overlay or the code-drawn fallback; where the Open Graph image is named once.
@@ -1581,14 +1594,14 @@ P9-12, A-09, P9-13 and P9-14 are done (fd12392, D221, 7aa3631).
 | Slot | Runs alone | Can run together |
 |---|---|---|
 | 1 | — | P9-01 |
-| 2 | — | P9-02 then P9-03 (the rig pilot: one rig, one layout, one manifest builder) |
+| 2 | — | P9-02, then P9-03a, then P9-03b (the rig pilot: one rig, one layout, one manifest builder) |
 | 3 | — | P9-04, then P9-09 |
 | 4 | — | P9-06, P9-07, P9-08; P9-05 once P8-08 is merged; P9-10 once P8-12 is merged; P9-11 once P8-12, P8-02 and P8-03 are merged |
 | 5 | — | P9-15 |
 
 Slot 4's tasks build in parallel but merge one at a time under the "Provenance files are append-only" rule, because each adds entries to `art/sources.json`, `art/outputs.json` and `CREDITS.md`, and P9-05 to P9-08 also change `art/scenes/campus.json` and the generated `{static}/maps/campus.json` (re-run `build_manifest.py` after each rebase). P9-11 also merges after P8-12 because both change `alchemy-scene.js`.
 
-Tasks labelled `blender-mcp` (P9-03 in slot 2; P9-06, P9-07, P9-08 and P9-10 in slot 4) take the Blender MCP session one at a time; their headless `blender --background` renders and their tool code still run in parallel (process rule "Single-seat resources"). P9-05, P9-10 and P9-11 (slot 4) also carry `demo`: their done-criteria check pages of the running app, so they take the Compose demo one at a time with any other `demo` task running then.
+Tasks labelled `blender-mcp` (P9-03b in slot 2; P9-06, P9-07, P9-08 and P9-10 in slot 4) take the Blender MCP session one at a time; their headless `blender --background` renders and their tool code still run in parallel (process rule "Single-seat resources"). P9-05, P9-10 and P9-11 (slot 4) also carry `demo`: their done-criteria check pages of the running app, so they take the Compose demo one at a time with any other `demo` task running then.
 
 ## Phase 10 — Demo, quality gates and delivery
 
@@ -1740,7 +1753,7 @@ Tasks labelled `blender-mcp` (P9-03 in slot 2; P9-06, P9-07, P9-08 and P9-10 in 
 `docs` `area:delivery` `name` `demo`
 - **Req:** 17.7, 17.1
 - **Design:** §12.5 (presenter switch), §21.2, §24.4 (reset before a demo)
-- **Depends on:** P10-01b, P8-21
+- **Depends on:** P10-01b, P8-21, P8-22 (every page task, including the landing, campus, run, mentor, alchemy and leaderboard pages the script walks through)
 - **Files:** `docs/presentation/demo-script.md`
 - **Subtasks:**
   - [ ] A 2-minute path (landing and sample → log in as a seeded player → campus → one challenge with the mentor → alchemy with a presenter-forced `+10` success and a forced destruction → leaderboard announcement), the reset command, pre-pulled model, the fallback if the model is slow (the in-character unavailable message), and a checklist to run 30 minutes before.
@@ -1796,20 +1809,21 @@ A-10 roll tuning (any time, on the prototype) ─┐
 P8-11 roll port ───────────────────────────────┴─► P8-21 tuned roll ─► P8-12, P8-13
 A-13 (Phase 0) ─► A-18 rename scope (for (a) or (b)) ─► A-04, P1-01;  A-13 ─► A-14
 P9-08 ─► P8-09;  P9-06, P9-07 ─► P8-10;  P8-12 ─► P9-10 ─► P8-13
-A-05 ─► A-06 ─► P9 (rig pilot P9-02/P9-03 first, with the whole layout; runs beside P2–P8) ─► P9-04 ─► P9-09 ─► P8-08 campus spike
+P8-22 (every page) ─► P10-15 demo script
+A-05 ─► A-06 ─► P9 (rig pilot P9-02/P9-03a/P9-03b first, with the whole layout; runs beside P2–P8) ─► P9-04 ─► P9-09 ─► P8-08 campus spike
 P6-09, P6-10 (branches) ─► P6-11 latency gate ─► merge of all three
 P7-05 ─► P7-06 ─► P6-06 ─► P7-03   (P6 and P7 interleave: P6-06 needs P7-06, P7-03 needs P6-06)
 P9-12, A-09, P9-13, P9-14 done (fd12392, D221, 7aa3631);  A-11 ─► P3-10 ─► P10-01b
 P10-17 ─► A-14 ─► A-16
 ```
 
-The binding order notes of the design are kept: the first migration task proves V9 as the non-root user (P1-06, §4.7); the catalog is written in the economy task with the three `TRUSTED_BY_*` milestones at +2 (P4-07, §4.7); the first art task is the rig pilot, ending with the Annex complete (P9-02, P9-03, §8.7); the first campus task is the spike on the pilot's output (P8-08, §8.3); the roll port is the first alchemy task, before the alchemy backend and the shop and inventory UI (P8-11 before P5-02, P5-03, P8-04, P8-12 and P8-13, §13.6); the roll is tuned with the author's feedback before the rest of the alchemy UI is finished (A-10 and P8-21 before P8-12 and P8-13, Req 28.10); the AI latency criterion holds before the AI features merge (P6-11 gates P6-09 and P6-10, §17.4); Ruth's pilot portrait came before the other 11 (P9-12, A-09, §8.7); the Bruno, security, AI and sound tasks check the library names the design left to them (P10-03, P2-04, P6-07, P8-20); the closing diagram re-check (P10-11, §4.1) and the exposure sweep (P10-10, §6.1) close the build.
+The binding order notes of the design are kept: the first migration task proves V9 as the non-root user (P1-06, §4.7); the catalog is written in the economy task with the three `TRUSTED_BY_*` milestones at +2 (P4-07, §4.7); the first art task is the rig pilot, ending with the Annex complete (P9-02, P9-03a, P9-03b, §8.7); the first campus task is the spike on the pilot's output (P8-08, §8.3); the roll port is the first alchemy task, before the alchemy backend and the shop and inventory UI (P8-11 before P5-02, P5-03, P8-04, P8-12 and P8-13, §13.6); the roll is tuned with the author's feedback before the rest of the alchemy UI is finished (A-10 and P8-21 before P8-12 and P8-13, Req 28.10); the AI latency criterion holds before the AI features merge (P6-11 gates P6-09 and P6-10, §17.4); Ruth's pilot portrait came before the other 11 (P9-12, A-09, §8.7); the Bruno, security, AI and sound tasks check the library names the design left to them (P10-03, P2-04, P6-07, P8-20); the closing diagram re-check (P10-11, §4.1) and the exposure sweep (P10-10, §6.1) close the build.
 
 ## Traceability check
 
 **Method.** A script (kept outside the repository, at `.agents/tasks/destiny-tasks-plan-wf5b11/trace2.py`) reads `requirements.md` and counts the numbered acceptance criteria of Requirements 1–34; reads the `##`/`###` headings of `design.md` and lists its leaf sections; then reads this plan's `Req:` and `Design:` lines (and the `Req:`/`§` references of the C- and A- entries) and maps each criterion and each section to the tasks that cite it. §24.1 (unit-test cases) and §24.2 (integration-test cases) are also mapped to every task whose done-criterion cites them, because most of their cases live in the done-criteria. A citation of a whole `##` section (P8-14 §14, P8-16 and P10-01b §15, P10-17 §24) is not expanded into its leaf rows. The script also reports unknown criterion and section numbers, duplicate task ids, Q tags outside Q1–Q13, Q15–Q18, Q20–Q34, and `feature` tasks without a learn task.
 
-**Result.** 268 of 268 acceptance criteria are mapped to at least one task id; 124 of 124 leaf design sections (§1 to §27, counting each `###` subsection and each `##` section without subsections) are mapped; no unknown criterion or section numbers; no duplicate ids; every open question from Q1–Q13, Q15–Q18 and Q20–Q34 tags at least one task and no other Q is used; every `feature` task has its learn task. The plan has 164 entries: 5 finished prerequisites (C-01 to C-05), 18 author tasks (A-01 to A-18, of which A-03 and A-09 are done and A-07, A-08, A-12 and A-17 are conditional) and 141 agent tasks (P9-12, P9-13 and P9-14 done), 112 of them with a learn task.
+**Result.** 268 of 268 acceptance criteria are mapped to at least one task id; 124 of 124 leaf design sections (§1 to §27, counting each `###` subsection and each `##` section without subsections) are mapped; no unknown criterion or section numbers; no duplicate ids; every open question from Q1–Q13, Q15–Q18 and Q20–Q34 tags at least one task and no other Q is used; every `feature` task has its learn task. The plan has 165 entries: 5 finished prerequisites (C-01 to C-05), 18 author tasks (A-01 to A-18, of which A-03 and A-09 are done and A-07, A-08, A-12 and A-17 are conditional) and 142 agent tasks (P9-12, P9-13 and P9-14 done), 112 of them with a learn task.
 
 ### Requirement criteria → tasks
 
@@ -1819,7 +1833,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | 2 | 2.1 P2-05, P2-12 · 2.2 P2-02, P2-05 · 2.3 P2-02 · 2.4 P2-05 · 2.5 P2-05 · 2.6 P2-01, P2-05 · 2.7 P2-04, P2-06 · 2.8 P2-06 · 2.9 P2-06 · 2.10 P2-05 · 2.11 P2-04, P2-06, P2-09, P7-01 · 2.12 P2-08, P2-12 · 2.13 P2-07, P2-08 · 2.14 P1-05, P2-08, P2-14 · 2.15 P2-05 · 2.16 P2-01, P2-12, P8-15, P9-09 · 2.17 P2-05, P2-12 · 2.18 P2-02 · 2.19 P2-04, P2-06 |
 | 3 | 3.1 P2-01 · 3.2 P2-03, P2-04, P10-02, P10-03 · 3.3 P2-03, P7-01, P10-02, P10-03 · 3.4 P2-03, P4-04, P5-07, P6-02, P10-02 · 3.5 P2-03, P2-05, P2-12, P4-19, P5-07, P8-02, P10-02, P10-03 · 3.6 P2-03, P5-05, P10-02 |
 | 4 | 4.1 P1-06, P3-01 · 4.2 P3-01, P3-02 · 4.3 P3-01, P3-02 · 4.4 P3-01, P3-02, P7-06 · 4.5 P3-03, P3-06 · 4.6 P3-03, P3-05, P3-06, P7-05 · 4.7 C-01 · 4.8 C-02 · 4.9 C-02, P3-03 · 4.10 C-02, P3-02 |
-| 5 | 5.1 P4-10, P8-08, P8-09, P9-02, P9-03, P9-04, P9-05 · 5.2 P8-04, P8-09, P8-22 · 5.3 P4-10, P8-09, P8-10, P9-03, P9-04, P9-06, P9-07 · 5.4 P8-10, P9-09 · 5.5 P8-08, P8-09, P8-22, P9-05 · 5.6 P4-10, P8-09, P9-03, P9-08 · 5.7 P4-03, P4-10, P8-04, P8-09 · 5.8 P4-03, P4-13 · 5.9 P4-03, P4-10, P4-13 · 5.10 P4-11 · 5.11 P4-03, P4-10, P4-11 |
+| 5 | 5.1 P4-10, P8-08, P8-09, P9-02, P9-03a, P9-03b, P9-04, P9-05 · 5.2 P8-04, P8-09, P8-22 · 5.3 P4-10, P8-09, P8-10, P9-03b, P9-04, P9-06, P9-07 · 5.4 P8-10, P9-09 · 5.5 P8-08, P8-09, P8-22, P9-05 · 5.6 P4-10, P8-09, P9-03a, P9-08 · 5.7 P4-03, P4-10, P8-04, P8-09 · 5.8 P4-03, P4-13 · 5.9 P4-03, P4-10, P4-13 · 5.10 P4-11 · 5.11 P4-03, P4-10, P4-11 |
 | 6 | 6.1 P3-01, P3-08 · 6.2 P3-08, P8-06a · 6.3 P3-03, P3-08, P8-06b · 6.4 P3-08, P8-06b · 6.5 P3-03, P3-07, P3-08, P8-06b · 6.6 P8-01, P8-06a · 6.7 P4-12, P8-06c · 6.8 P2-03, P3-07, P6-04, P6-08 · 6.9 P4-12, P8-06c · 6.10 P1-06, P3-02, P4-01, P4-09 · 6.11 P4-12 · 6.12 P4-01, P4-12, P6-09 · 6.13 P3-08 |
 | 7 | 7.1 P4-01 · 7.2 P4-01 · 7.3 P4-01 · 7.4 P4-01 · 7.5 P4-01 · 7.6 P4-09, P4-12, P8-06c · 7.7 P4-07, P4-09 · 7.8 P1-08, P3-09 |
 | 8 | 8.1 P4-02, P4-13 · 8.2 P4-02, P4-13 · 8.3 P4-02 |
@@ -1860,7 +1874,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | §2 | P1-01, P8-01, P9-01, P10-12 |
 | §3.1 | P1-05 |
 | §3.2 | P1-01 |
-| §3.3 | P1-02, P1-03, P1-04, P2-01, P2-04, P2-08, P2-09, P4-08, P4-09, P4-11, P4-17, P5-01, P5-03, P5-06, P6-02, P6-03, P6-05, P6-09, P7-01, P7-03 |
+| §3.3 | P1-02, P1-03, P1-04, P2-01, P2-04, P2-08, P2-09, P4-08, P4-09, P4-11, P4-12, P4-17, P5-01, P5-03, P5-06, P6-02, P6-03, P6-05, P6-09, P7-01, P7-03 |
 | §3.4 | P2-12, P8-04 |
 | §4.1 | P0-01, P10-11, P10-12 |
 | §4.2 | P0-01, P2-01, P3-01, P4-04, P4-06, P5-08, P6-01, P8-18c, P10-11 |
@@ -1886,13 +1900,13 @@ The binding order notes of the design are kept: the first migration task proves 
 | §7.4 | P2-05, P2-06, P2-09, P2-13, P4-08, P4-10, P4-11, P4-15, P4-16, P4-17, P4-18, P4-19, P5-01, P5-03, P5-04, P5-05, P5-07, P5-08, P6-02, P6-03, P6-04, P6-06, P6-09, P6-10, P7-01, P7-02, P7-03, P7-05, P7-06, P7-07, P7-08, P7-09, P7-10, P8-04, P10-13 |
 | §8.1 | P2-12, P8-02, P8-03, P8-04, P8-05, P8-11, P8-12, P8-13, P8-14, P8-15, P8-16, P8-17, P8-18a, P8-18b, P8-18c, P8-18d, P8-19, P10-12 |
 | §8.2 | P2-11, P2-12, P8-01 |
-| §8.3 | P4-10, P8-04, P8-08, P8-09, P8-10, P9-03, P9-05, P9-06, P9-07, P9-08 |
+| §8.3 | P4-10, P8-04, P8-08, P8-09, P8-10, P9-03a, P9-03b, P9-05, P9-06, P9-07, P9-08 |
 | §8.4 | P8-06a, P8-06b, P8-06c, P8-07 |
 | §8.5 | P1-02, P2-03, P2-11 |
 | §8.6 | P2-11, P8-01, P8-06b, P8-06c, P8-13, P8-20, P8-22 |
-| §8.7 | A-07, P8-08, P8-11, P8-15, P9-01, P9-02, P9-03, P9-04, P9-05, P9-06, P9-07, P9-08, P9-09, P9-10, P9-11, P9-12, P9-13, P9-14, P9-15, P10-13 |
+| §8.7 | A-07, P8-08, P8-11, P8-15, P9-01, P9-02, P9-03a, P9-03b, P9-04, P9-05, P9-06, P9-07, P9-08, P9-09, P9-10, P9-11, P9-12, P9-13, P9-14, P9-15, P10-13 |
 | §9.1 | P4-03, P4-10 |
-| §9.2 | P4-11 |
+| §9.2 | P4-11, P4-12 |
 | §9.3 | P3-07, P4-19, P6-04, P6-08 |
 | §9.4 | P3-08 |
 | §9.5 | P4-12 |
@@ -1957,7 +1971,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | §22.4 | P1-08, P3-09 |
 | §23 | P1-04, P6-05, P6-10 |
 | §24.1 | P3-04, P4-01, P4-02, P4-03, P4-05, P4-13, P4-15, P6-01, P6-08, P6-10, P9-04, P10-02 |
-| §24.2 | P1-01, P2-06, P2-08, P2-10, P4-08, P4-11, P4-12, P5-01, P5-05, P6-03, P6-05, P6-07, P6-09, P6-11, P7-01, P7-03, P7-06, P7-10 |
+| §24.2 | P1-01, P2-06, P2-08, P2-10, P4-08, P4-09, P4-11, P4-12, P4-13, P5-01, P5-03, P5-05, P6-03, P6-05, P6-07, P6-09, P6-11, P7-01, P7-03, P7-06, P7-10 |
 | §24.3 | P2-03, P10-02 |
 | §24.4 | P10-03, P10-04, P10-05, P10-06, P10-07, P10-08, P10-09, P10-15 |
 | §24.5 | P8-22 |
@@ -1997,6 +2011,7 @@ Each entry is an ambiguity found while planning, with its background and a propo
 10. **Is this build machine demo-class hardware?** The AI latency criterion of §17.4 must be measured on a 4-core, 16 GB machine with no GPU. *Proposed:* if this machine matches, P6-11 runs here and A-12 is dropped; if it is stronger, A-12 runs the measurement on a matching machine.
 11. **How is "no unused code" checked?** The rubric's clean-code row asks for no unused code, and the design's toolchain (§2) names no static-analysis tool. *Proposed:* P1-01 adds an opt-in Maven profile `unused-check` running PMD with only five unused-code rules (`config/pmd-unused.xml`), kept out of the default build so a PMD problem with Java 25 can never block `./mvnw verify`; P10-17 requires `./mvnw -Punused-check verify` green. The alternative is an IntelliJ "Unused declaration" inspection run by the author before release.
 12. **Status code for a session-chain `POST` without `Content-Type: application/json`.** §6.7 makes that header one of the three CSRF layers of the session chain but gives no status for a refusal, and D228 (Q1) allowed only `202`, `405`, `413` and `503` beyond 18.1's list. *Proposed:* `415 Unsupported Media Type` with the new problem code `UNSUPPORTED_MEDIA_TYPE` (§23 has no row for it), the status Spring MVC itself gives when a route's `consumes` does not match, applying Q1's principle ("allowed where it is the correct code"). P1-04 adds the code to `ProblemCode` and the `ProblemWriter` that filters use; P2-04's `JsonContentTypeFilter` sends it, also for the bodyless refresh route, so `api.js` (P2-12), `SessionFlowIT` (P2-06) and the Bruno renewal request (P10-03) send `Content-Type: application/json` on every session-chain `POST`; the README table (P10-13) lists it. A design revision would add the row to §23. The alternative is `403 ORIGIN_REJECTED`, which stays inside 18.1's list but names the wrong cause.
-13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open" table) records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. Requirements and design both name the product "Destiny", so any rename starts with a revision of both. *Proposed:* decide the scope in author task A-18, which blocks A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys); until A-18 says otherwise, the plan uses "Destiny". Every task that uses the name carries the board label `name`, so a rename touches only those tasks: (a) **user-visible text only** changes P2-02 (the reserved username `destiny`, §6.3), P2-08 (the reset mail text), P2-11 (the site name in the layout and titles), P2-14 (the demo admin `admin@destiny.local`), C-05, A-11, P3-05 and P3-10 (the "meet Destiny" post and its public slug `learn-java-free-meet-destiny`), P7-04 and P8-15 (the export file `destiny-export.json`), P8-02 (the landing page), P8-03 (the blog and RSS titles), P10-12 and P10-13 (the README), P10-14 (the slides), P10-15 (the demo script) and A-04 (the repository name); (b) **also code names** adds P1-01 (the package `com.destiny` and the artifact), P1-02 (the `destiny.*` keys and the `destiny_session` cookie), P1-05 (the `DESTINY_*` variables and Compose), P1-06 (the database user `destiny`), P2-04, P2-05, P2-10, P4-19, P5-04, P6-07 and P8-07 (the `destiny.*` keys and `DESTINY_*` variables they use), P8-01 and P8-11 (the mute key `destiny.muted`), P10-03 to P10-09 (the collection folder `bruno/destiny/`), P1-04 (`DestinyException`) and P10-11 (the scanned package `com.destiny`), and every `{main}` and `{test}` path follows the new package; (c) **no rename** changes nothing. A-13's trademark check then also covers "Marrowby & Teale" as the product's name.
+13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open" table) records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. Requirements and design both name the product "Destiny", so any rename starts with a revision of both. *Proposed:* decide the scope in author task A-18, which blocks A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys); until A-18 says otherwise, the plan uses "Destiny". Every task that uses the name carries the board label `name`, so a rename touches only those tasks: (a) **user-visible text only** changes P2-02 (the reserved username `destiny`, §6.3), P2-08 (the reset mail text), P2-11 (the site name in the layout and titles), P2-14 (the demo admin `admin@destiny.local`), C-05, A-11, P3-05 and P3-10 (the "meet Destiny" post and its public slug `learn-java-free-meet-destiny`), P7-04 and P8-15 (the export file `destiny-export.json`), P8-02 (the landing page), P8-03 (the blog and RSS titles), P10-12 and P10-13 (the README), P10-14 (the slides), P10-15 (the demo script) and A-04 (the repository name); (b) **also code names** adds P1-01 (the package `com.destiny` and the artifact), P1-02 (the `destiny.*` keys and the `destiny_session` cookie), P1-05 (the `DESTINY_*` variables and Compose), P1-06 (the database user `destiny`), P2-04, P2-05, P2-10, P4-19, P5-04, P6-07 and P8-07 (the `destiny.*` keys and `DESTINY_*` variables they use), P8-01 and P8-11 (the mute key `destiny.muted`), P8-10 (the campus key `destiny.campus.*`), P10-03 to P10-09 (the collection folder `bruno/destiny/`), P1-04 (`DestinyException`) and P10-11 (the scanned package `com.destiny`), and every `{main}` and `{test}` path follows the new package; (c) **no rename** changes nothing. A-13's trademark check then also covers "Marrowby & Teale" as the product's name.
 14. **Desk items on the player panel and the public profile.** Design §14.5 shows "the equipped desk with enhancement levels and glow tiers" on the profile, §10.7 defines glow tiers as an effect drawn on the desk, Req 10.9 asks for a visual effect that steps up at +7, +10, +13 and +15, and Req 22's user story is "I want others to see my desk". The item images exist only after P9-10, which needs Blender and the MCP add-on (A-05, A-06), and the design gives a drawn fallback only to the alchemy scene (§13.6). *Proposed:* the panel (P8-04) and the public profile (P8-14) show each equipped item as text (slot, item name, `+n`, and the glow tier as a styled text badge whose colour steps up at `+7`, `+10`, `+13` and `+15`), so neither waits for the art; the item images appear on `/play/desk`, `/play/shop` and `/play/alchemy` (P8-12, P8-13, P9-10). *Alternative:* both pages wait for P9-10 and show the item images with their glow; P8-04 and P8-14 then depend on P9-10, and P8-04 moves after P9-10 in the Phase 8 map.
 15. **The challenge format spec is outside version control.** Design §4.8 ("Challenges, from `docs/challenges/chapter-N.md`") says the format is fixed by each file's header and `.agents/tasks/challenges-v1/format.md`. `.gitignore` ignores `.agents/`, so that file (196 lines: the file header, headings, per-type templates and common rules) exists only in the main checkout; agent worktrees, the GitHub Actions run (P1-07) and the public repository (A-14) would not have the converter's documented input format. *Proposed:* P3-03 commits a byte-for-byte copy as `docs/challenges/FORMAT.md`, and the converter's Javadoc and `SeedConverterTest` point at it; the design's wording is updated to that path in its next revision. The alternative is to un-ignore that one file, which would put an agent working folder into the public repository.
+16. **Do the campus building loops move under reduced motion?** Design §8.3 makes the Annex neon, the Depot conveyors and fan, and the Head Office fountain and revolving door looping sprite sheets, and gives reduced motion a rule only for the restoration change (a plain cross-fade); §8.6 and §13.5 remove motion under `prefers-reduced-motion` for the roll. The design says nothing about the loops. *Proposed:* under `prefers-reduced-motion` each loop shows its first frame and does not play, in line with the roll's "the motion goes" (P8-10 does this and checks it). The alternative is to let the loops play in every mode, since the "List view" toggle already hides the canvas.
