@@ -1,6 +1,6 @@
 # Implementation Plan — Destiny
 
-> Status: **v6, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
+> Status: **v7, draft for the author's review.** Written from `design.md` v1.16 (with the manifest-shape fix of 7bacca9 and the "All answered" note on §27 of 5789551) as its only basis, checked against `requirements.md` v1.8, `DECISIONS.md` D1–D229, the approved content in `docs/`, the approved roll prototype in `prototypes/enhancement-roll/`, the art already on `main` (the Ruth pilot and its tooling, fd12392, approved by D221, and all 12 portraits, 7aa3631) and the Ironhack brief (`docs/ironhack-brief.md`). No application code exists yet. Every task names the requirement criteria (`Req`) and design sections (`Design`) it implements; the traceability check at the end maps all 268 acceptance criteria of Requirements 1–34 and every design section to task ids.
 
 ## How to read this plan
 
@@ -8,7 +8,7 @@
 
 **Path shorthands.** `{main}` = `src/main/java/com/destiny`, `{test}` = `src/test/java/com/destiny`, `{res}` = `src/main/resources`, `{static}` = `src/main/resources/static`, `{tpl}` = `src/main/resources/templates`. All paths are relative to the repository root.
 
-**Build and test commands** (fixed in P1-01). `./mvnw verify` builds and runs everything; unit tests are `*Test` classes run by Surefire in `./mvnw test` (no Spring context, no Docker); integration tests are `*IT` classes run by Failsafe in `./mvnw verify` against Testcontainers MySQL 9.7 (Docker must be running). One test class: `./mvnw test -Dtest=XpCalculatorTest` or `./mvnw verify -Dit.test=RunStartIT -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false`. On Windows use `.\mvnw.cmd` with the same arguments. The local demo is `docker compose up --build`; the API collection runs with `bru run --env local` from `bruno/destiny/` (from P10-03 on). Frontend tasks are checked with the written checklists in `docs/checklists/` (§24.5) plus a Lighthouse scan.
+**Build and test commands** (fixed in P1-01). `./mvnw verify` builds and runs everything; unit tests are `*Test` classes run by Surefire in `./mvnw test` (no Spring context, no Docker); integration tests are `*IT` classes run by Failsafe in `./mvnw verify` against Testcontainers MySQL 9.7 (Docker must be running). One test class: `./mvnw test -Dtest=XpCalculatorTest` or `./mvnw verify -Dit.test=RunStartIT -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false`. On Windows use `.\mvnw.cmd` with the same arguments. The optional real-model test (tag `ollama`) runs only with the profile `-Pollama` (P1-01, P6-11). The local demo is `docker compose up --build`; the API collection runs with `bru run --env local` from `bruno/destiny/` (from P10-03 on). Frontend tasks are checked with the written checklists in `docs/checklists/` (§24.5) plus a Lighthouse scan.
 
 **Done.** A task is done when its "Done when" line holds, `./mvnw verify` is green on its branch, and it is merged to `main`. A feature task counts as done on the board only when its learn task is done too (D203, design §24.6).
 
@@ -29,6 +29,8 @@
 - **Provenance files are append-only.** `art/sources.json`, `art/outputs.json` and `CREDITS.md` gain entries from many art and asset tasks. Those tasks may build in parallel but merge one at a time: each rebases on `main`, re-adds its own entries (JSON keys kept in sorted order, one row per pack in `CREDITS.md`) and re-runs `./mvnw test -Dtest=CreditsTest` (from P9-04 on) before merging. The same rule holds for `art/scenes/campus.json` and the generated `{static}/maps/campus.json` (re-run `build_manifest.py` after the rebase).
 - **Every admin mutation is audited** (§19.4, Req 13.6). Each admin route that changes data (user updates, deletions, grants, renames, content and shop CRUD, community decisions, unpublishing and promotions, report resolutions, blog CRUD, the presenter switch) calls P2-13's `AuditService.record` inside its own transaction, and the task's IT asserts one `audit_entries` row with the right `AuditAction` and target for each mutation the task adds.
 - **Rate limits in ITs.** The per-route limits keep their §6.6 values in the `test` profile, and Spring caches one context for every IT class with the same configuration, so the buckets of P2-06's `LoginThrottle` and P2-07's `RateLimiter` are shared across IT classes; MockMvc sends every request from `127.0.0.1`, and Bucket4j refills by wall-clock time, not `GameClock`. So: `{test}/support/ClientIps.java` (P2-07) gives a MockMvc `RequestPostProcessor` that sets a fresh remote address for each test method (for example `10.<n>.<n>.<n>` from an `AtomicInteger`), and every IT request to a route with a per-IP rule (registration, login, reset request, sample answers) uses it. A test that checks a limit sends all its requests from one address of its own. `{test}/support/TestAccounts.java` (P2-05) creates users and profiles through `RegistrationService` and `UserRepository`, not over HTTP, and logs them in through `LoginService.establishSession` or a token from `AccessTokenService`. Only `RegistrationIT`, `SessionFlowIT` (and their repeat classes, P2-06) and the Bruno collection register and log in over HTTP. Per-player limits (answers, purchases, community writes, mentor) are met by using a fresh player for each test.
+- **Request validation tests** (§24.1, §7.3). A task that adds a request record writes `{test}/<package>/dto/<Record>ValidationTest.java`: a table-driven `@ParameterizedTest` that runs the record through a Jakarta `Validator` (and, for rules checked in the service, through that check) with one valid and one invalid value at each §7.3 limit of the record's row. A task that adds a query- or path-parameter rule of §7.3 (paging, filters, the audit date range, path ids) puts the same table in its controller IT: one valid and one invalid value at each limit, the invalid one answered `400 VALIDATION_FAILED`. Every task that adds a request record or such a rule therefore has "its `*ValidationTest` classes pass under `./mvnw test`" in its done-criterion, and P10-02's `RequestValidationCoverageTest` fails when a request record has no `*ValidationTest`.
+- **Single-seat resources.** Two things exist once per machine, whatever the worktree: the **Compose demo** (§21.2 fixes the project name `destiny`, the published ports `127.0.0.1:8080` and `127.0.0.1:8025`, the named volumes, and the app's in-memory rate-limit buckets) and the **Blender MCP session** (A-06, D28: one interactive Blender instance on one localhost port). Tasks build and run `./mvnw verify` in parallel, but only one task at a time holds each resource. The demo holder runs `docker compose down` (or `docker compose down -v` after a schema fix or a seeder change) and then `docker compose up --build` from its own worktree, runs its checklist or Bruno check, and releases the demo; the board has one "demo in use" item whose assignee is the holder. Only one task at a time models through the MCP session; headless renders through `blender --background` may run in parallel. The tasks that need a resource carry the board label `demo` or `blender-mcp`, and every phase map with such tasks says that, inside one slot, they take the resource one at a time while their code work still runs in parallel.
 - **No secrets in the repository** (17.3), loopback-only binds (§6.1), and no inline scripts or styles (CSP, §6.7) in every task.
 - **Kenney downloads** (D205): only the one pack ZIP a task needs, from that pack's own download link, one at a time; never crawl, never use for training. A refused download is not worked around: the task stops and raises A-07.
 
@@ -64,7 +66,9 @@ Walkthrough and drills live in the same file (Questions for the author, entry 4)
 | `solo` | `#cf222e` red | writes a shared file (build file, configuration, migrations, security rules, shared layout or modules): no other task that touches those files runs at the same time |
 | `blocked` | `#000000` black | waiting on an author task |
 | `Q1` … `Q34` | `#fbca04` yellow | follows the proposed answer of that open question |
-| `name` | `#fbca04` yellow | uses the product name "Destiny" in user-visible text or in a code name; changes if A-18 renames the product (Questions for the author, entry 13) |
+| `demo` | `#c5def5` pale blue | its done-criterion uses the Compose demo, a single-seat resource (process rule "Single-seat resources") |
+| `blender-mcp` | `#953800` brown | models through the Blender MCP session, a single-seat resource (process rule "Single-seat resources") |
+| `name` | `#fb8500` orange | uses the product name "Destiny" in user-visible text or in a code name; changes if A-18 renames the product (Questions for the author, entry 13) |
 | `area:foundation`, `area:security`, `area:content`, `area:learning`, `area:progression`, `area:economy`, `area:alchemy`, `area:leaderboard`, `area:community`, `area:ai`, `area:blog-seo`, `area:admin`, `area:privacy`, `area:frontend`, `area:art`, `area:delivery` | teal shades `#006b75` → `#0bd8b6` | feature area, matching the packages of design §3.2 |
 
 ## Done before this plan
@@ -86,7 +90,7 @@ Only the author can do these. Each one appears again in full at the point where 
 | A-01 | Confirm the instructor's policy on AI-generated code (D203) | Phase 0 | all of Phase 1 |
 | A-02 | Submit the UML class diagram to the tutor as a repository attachment and get his check (D229) | Phase 0 | all of Phase 1 |
 | A-03 | Answer the open questions Q1–Q13, Q15–Q18, Q20–Q34 — **done**: all answered as proposed (D215–D228) | Phase 0 | — |
-| A-04 | Create the GitHub repository and the Projects board (D8) | Phase 0 | P1-01, P1-07 |
+| A-04 | Create the GitHub repository and the Projects board (D8) | Phase 0 | A-02, P1-01, P1-07 |
 | A-05 | Install Blender 4.5 LTS | Phase 9 | P9-02 (the rig pilot) |
 | A-06 | Install the MCP for Blender add-on (D28) | Phase 9 | P9-03, P9-06 to P9-08, P9-10 |
 | A-07 | Fetch a Kenney ZIP by hand when a download is refused (D205) | Phase 9 | the art task that raised it |
@@ -147,11 +151,11 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Subtasks:**
   - [ ] `spring-boot-starter-parent` 4.2.0, Java 25; every starter of §2 (webmvc, thymeleaf, data-jpa, validation, security, security-oauth2-resource-server, session-jdbc, mail, actuator, flyway + `flyway-mysql`, MySQL Connector/J), test starters (webmvc-test, security-test, spring-boot-testcontainers, testcontainers-mysql, `org.testcontainers:testcontainers-ollama`, all with Boot-managed versions), Spring AI BOM 2.1.0 with the Ollama and OpenAI starters, Bucket4j `bucket4j_jdk17-core` 8.23.0, commonmark 0.33.0 with `commonmark-ext-gfm-tables`, OWASP Java HTML Sanitizer 20261110.1, Caffeine (Boot-managed), Awaitility (test scope). SnakeYAML is not declared: it is already on the classpath through `spring-boot-starter`.
   - [ ] Lombok on `maven-compiler-plugin` → `annotationProcessorPaths` with `${lombok.version}` (§2).
-  - [ ] Surefire runs `*Test`, Failsafe runs `*IT` (`./mvnw verify`); Failsafe has `<excludedGroups>ollama</excludedGroups>`, overridden with `-Dgroups=ollama` for the optional real-model test of §24.2 (P6-11).
+  - [ ] Surefire runs `*Test`, Failsafe runs `*IT` (`./mvnw verify`). The `ollama` tag of the optional real-model test of §24.2 (P6-11) is excluded through a property, because a parameter written literally in the POM's `<configuration>` is not overridden by a `-D` user property, and JUnit Platform lets an exclude beat an include on the same tag: `<properties>` holds `<it.excludedGroups>ollama</it.excludedGroups>`, Failsafe's configuration has `<excludedGroups>${it.excludedGroups}</excludedGroups>`, and a profile `<profile><id>ollama</id><properties><it.excludedGroups></it.excludedGroups><groups>ollama</groups></properties></profile>` clears the exclusion and runs only that tag (`-Pollama`).
   - [ ] Maven Wrapper 3.9.16.
   - [ ] A Maven profile `unused-check`, off by default, that runs `maven-pmd-plugin` (3.28.0, or a newer release whose PMD lists Java 25 as supported) `check` with `failOnViolation` and a committed ruleset `config/pmd-unused.xml` holding only `UnusedPrivateField`, `UnusedPrivateMethod`, `UnusedLocalVariable`, `UnusedFormalParameter` and `UnnecessaryImport`; any task can run it, and P10-17 requires it green. It stays out of the default build so a tool problem never blocks `./mvnw verify` (Questions for the author, entry 11).
-- **Done when:** `./mvnw -Punused-check verify` passes, and a scratch unused private field added to `DestinyApplication` makes it fail (the field is removed again); `./mvnw -B verify` succeeds on a clean checkout with the single unit test `DestinyApplicationTest` (a plain test of the main class, no context) plus a placeholder `{test}/support/OllamaTagProbeIT.java` tagged `@Tag("ollama")` that always fails, and the Failsafe report shows that it did not run (the probe is deleted in the same task once checked); `./mvnw dependency:tree` lists every pinned version of §2 and `testcontainers-ollama`.
-- [ ] **P1-01-L** (learn) Drill focus: what the Boot BOM decides and why four libraries are pinned; why Lombok needs `annotationProcessorPaths` in Boot 4; Surefire versus Failsafe.
+- **Done when:** `./mvnw -Punused-check verify` passes, and a scratch unused private field added to `DestinyApplication` makes it fail (the field is removed again); `./mvnw -B verify` succeeds on a clean checkout with the single unit test `DestinyApplicationTest` (a plain test of the main class, no context) plus a placeholder `{test}/support/OllamaTagProbeIT.java` tagged `@Tag("ollama")` that always fails, and the Failsafe report shows that it did not run, while `./mvnw verify -Pollama -Dit.test=OllamaTagProbeIT -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false` runs the probe and fails (the probe is deleted in the same task once both are checked); `./mvnw dependency:tree` lists every pinned version of §2 and `testcontainers-ollama`.
+- [ ] **P1-01-L** (learn) Drill focus: what the Boot BOM decides and why four libraries are pinned; why Lombok needs `annotationProcessorPaths` in Boot 4; Surefire versus Failsafe; why the `ollama` exclusion is a property cleared by a profile and not a `-D` override.
 
 ### P1-02 Configuration files for every profile
 `chore` `area:foundation` `solo` `Q4` `Q7` `Q18` `Q23` `Q26` `Q31` `Q32` `name`
@@ -184,7 +188,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Req:** 18.1, 18.2
 - **Design:** §7.1, §7.2, §6.9, §23, §3.3
 - **Depends on:** P1-01
-- **Files:** `{main}/common/error/ProblemCode.java` (every code of §23 with its status, plus `UNSUPPORTED_MEDIA_TYPE` → `415`, which §23 lacks; Questions for the author, entry 12), `{main}/common/error/DestinyException.java` and one subclass per family (`NotFoundException`, `ConflictException`, `RunExpiredException`, `InvalidResetTokenException`, `RateLimitedException`, `AiUnavailableException`, …), `{main}/common/error/ProblemDetailsAdvice.java`, `{main}/common/error/ProblemWriter.java` (writes an `application/problem+json` body with `code` and `requestId` straight to an `HttpServletResponse`, for refusals that happen in servlet filters before the `DispatcherServlet`, where `ProblemDetailsAdvice` never sees them), `{main}/common/RequestIdFilter.java`, `{main}/common/ContentLengthFilter.java`, `{test}/common/error/ProblemDetailsAdviceTest.java`, `{test}/common/ContentLengthFilterTest.java`
+- **Files:** `{main}/common/error/ProblemCode.java` (every code of §23 with its status, plus `UNSUPPORTED_MEDIA_TYPE` → `415`, which §23 lacks; Questions for the author, entry 12), `{main}/common/error/DestinyException.java` and one subclass per family (`NotFoundException`, `ConflictException`, `RunExpiredException`, `InvalidResetTokenException`, `RateLimitedException`, `AiUnavailableException`, …), `{main}/common/error/ProblemDetailsAdvice.java`, `{main}/common/error/ProblemWriter.java` (writes an `application/problem+json` body with `code` and `requestId` straight to an `HttpServletResponse`, for refusals that happen in servlet filters before the `DispatcherServlet`, where `ProblemDetailsAdvice` never sees them), `{main}/common/RequestIdFilter.java`, `{main}/common/ContentLengthFilter.java`, `{main}/common/CommonFiltersConfig.java` (two `FilterRegistrationBean`s: `RequestIdFilter` at `Ordered.HIGHEST_PRECEDENCE`, `ContentLengthFilter` at `Ordered.HIGHEST_PRECEDENCE + 10`, so both run before Spring Session's `SessionRepositoryFilter.DEFAULT_ORDER` and before Spring Security, and every filter-level refusal already has a request id; neither class is a `@Component`, so it is not registered a second time at the lowest precedence), `{test}/common/error/ProblemDetailsAdviceTest.java`, `{test}/common/ContentLengthFilterTest.java`
 - **Subtasks:**
   - [ ] RFC 9457 body with `code`, `errors[]` for `400`, `retryAfterSeconds` for `429`, `requestId` for `500` (no message, no stack trace).
   - [ ] Bean Validation and JSON parse failures map to `400 VALIDATION_FAILED`; unknown methods to `405`; a thrown `HttpMediaTypeNotSupportedException` to `415 UNSUPPORTED_MEDIA_TYPE` (Questions for the author, entry 12).
@@ -192,10 +196,10 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
   - [ ] `ContentLengthFilter`: 64 KiB, or 1 MiB on `POST`/`PUT` under `/api/admin/**`, also for chunked bodies → `413 PAYLOAD_TOO_LARGE`, written through `ProblemWriter`.
   - [ ] `RequestIdFilter`: MDC and `X-Request-Id`.
 - **Done when:** `./mvnw test -Dtest='ProblemDetailsAdviceTest,ContentLengthFilterTest'` passes (standalone MockMvc): one assertion per §23 code family on status and body shape; a 65 537-byte player body and a 1 048 577-byte admin body give `413`, and the `413` body has `code: PAYLOAD_TOO_LARGE`, a `requestId` and content type `application/problem+json`; a thrown `HttpMediaTypeNotSupportedException` gives a `415` body with `code: UNSUPPORTED_MEDIA_TYPE`; a `500` body has a `requestId` and no exception text.
-- [ ] **P1-04-L** (learn) Drill focus: one error format for every failure; why a filter's refusal needs `ProblemWriter` and cannot rely on `@RestControllerAdvice`; which errors keep a write (`noRollbackFor`); why the size limit is measured in bytes.
+- [ ] **P1-04-L** (learn) Drill focus: one error format for every failure; why a filter's refusal needs `ProblemWriter` and cannot rely on `@RestControllerAdvice`; which errors keep a write (`noRollbackFor`); why the size limit is measured in bytes; why the request-id filter must run before Spring Session and Spring Security.
 
 ### P1-05 Dockerfile and Compose demo stack
-`chore` `area:foundation` `solo` `name`
+`chore` `area:foundation` `solo` `name` `demo`
 - **Req:** 17.1, 17.2, 17.3, 2.14
 - **Design:** §21.2, §6.1, §6.8, §3.1
 - **Depends on:** P1-02
@@ -207,7 +211,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - [ ] **P1-05-L** (learn) Drill focus: why the database password lives in a volume; what each published port exposes and why only loopback; how `configtree` reads a secret.
 
 ### P1-06 Flyway schema V1–V9 and the Testcontainers base
-`feature` `area:foundation` `solo` `Q9` `Q23` `Q28` `name`
+`feature` `area:foundation` `solo` `Q9` `Q23` `Q28` `name` `demo`
 - **Req:** 13.6, 19.9, 23.5, 6.10, 4.1
 - **Design:** §4.5, §4.7, §4.3, §4.4, §4.6
 - **Depends on:** P1-02, P1-05
@@ -252,6 +256,8 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 | 4 | P1-06 (migrations) | — |
 | 5 | — | P1-07, and the first Phase 2 and Phase 9 tasks |
 
+P1-05 and P1-06 carry the `demo` label; they already run alone, and no task of another phase may hold the Compose demo while they do (process rule "Single-seat resources").
+
 ## Phase 2 — Accounts and security
 
 ### P2-01 Account entities and repositories
@@ -285,7 +291,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Req:** 3.2, 3.3, 3.4, 3.5, 3.6, 18.4, 18.7, 23.6, 6.8
 - **Design:** §6.1, §6.2 (four chains), §6.5, §6.7, §8.5, §24.3
 - **Depends on:** P2-01, P1-04
-- **Files:** `{main}/security/SecurityConfig.java` (static, session, API and page chains with the full URL matrix of §6.5, `denyAll` fallback), `{main}/security/ProblemAuthenticationEntryPoint.java` and `{main}/security/ProblemAccessDeniedHandler.java` (both write their `401`/`403` bodies through P1-04's `ProblemWriter`), `{main}/security/PageLoginEntryPoint.java` (page chain: an anonymous request to `/play/**`, `/account/**`, `/leaderboards` or `/admin/**` → `302 /login?next=<path and query>`, §6.5), `{main}/security/PageAccessDeniedHandler.java` (page chain: an authenticated non-admin on `/admin/**` → `response.sendError(404)`, so the error dispatch renders P2-11's `error/404.html`), `{test}/security/TestShellController.java` (test-only `@Controller` mapped at `/play/test-shell` and `/admin/test-shell`, listed in `PageRouteCatalog` as test-only entries; the page shells of Phase 8 do not exist yet, and P10-02 keeps these entries), `{main}/security/SecurityHeaders.java` (CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS in prod, `Cache-Control: no-store` on `/api/**`, §6.7), `{test}/security/RouteCatalog.java` (every API route of §7.4 with its role), `{test}/security/PageRouteCatalog.java` (every page of §8.1 with its access), `{test}/security/AuthorizationMatrixIT.java`, `{test}/security/StaticChainIT.java`
+- **Files:** `{main}/security/SecurityConfig.java` (static, session, API and page chains with the full URL matrix of §6.5, `denyAll` fallback), `{main}/security/ProblemAuthenticationEntryPoint.java` and `{main}/security/ProblemAccessDeniedHandler.java` (both write their `401`/`403` bodies through P1-04's `ProblemWriter`), `{main}/security/PageLoginEntryPoint.java` (page chain: an anonymous request to `/play/**`, `/account/**`, `/leaderboards` or `/admin/**` → `302 /login?next=<path and query>`, §6.5), `{main}/security/PageAccessDeniedHandler.java` (page chain: an authenticated non-admin on `/admin/**` → `response.sendError(404)`, so the error dispatch renders P2-11's `error/404.html`), `{test}/security/TestShellController.java` (test-only `@Controller` mapped at `/play/test-shell` and `/admin/test-shell`, listed in `PageRouteCatalog` as test-only entries; the page shells of Phase 8 do not exist yet, and P10-02 keeps these entries), `{main}/security/SecurityHeaders.java` (CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS in prod, `Cache-Control: no-store` on `/api/**`, §6.7), `{test}/security/RouteCatalog.java` (every API route of §7.4 with its role and a `localOnly` flag, true for the three `/api/admin/presenter/**` routes), `{test}/security/PageRouteCatalog.java` (every page of §8.1 with its access and the same `localOnly` flag, true for `/admin/alchemy/prototype`), `{test}/security/AuthorizationMatrixIT.java`, `{test}/security/StaticChainIT.java`
 - **Subtasks:**
   - [ ] Static chain with `RequestAttributeSecurityContextRepository` and no session access; same headers as pages.
   - [ ] `/health` mapped to the actuator health endpoint, public, `{"status":"UP"}` only.
@@ -314,11 +320,11 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Req:** 2.1, 2.2, 2.4, 2.5, 2.6, 2.10, 2.15, 2.17, 3.5, 19.10, 19.11
 - **Design:** §6.3, §7.3, §7.4 (RegistrationController), §6.2 (login step 4), §6.6, §10.7 (registration defaults)
 - **Depends on:** P2-02, P2-04, P2-07
-- **Files:** `{main}/account/RegistrationController.java`, `{main}/account/RegistrationService.java`, `{main}/account/dto/RegistrationRequest.java`, `{main}/account/dto/SessionResponse.java` (`{accessToken, expiresAt, me}`, §7.4), `{main}/account/dto/MeResponse.java` (created here with the account fields: id, username, email, role, `mustChangePassword`; P2-09 and P4-17 extend it), `{main}/account/LoginService.java` (`establishSession`: `ChangeSessionIdAuthenticationStrategy`, `HttpSessionSecurityContextRepository`, the `destiny.handle` attribute), `{test}/account/RegistrationIT.java`, `{test}/support/TestAccounts.java` (process rule "Rate limits in ITs"; it lives here rather than in P2-07 because it calls `RegistrationService` and `LoginService`, which this task creates)
+- **Files:** `{main}/account/RegistrationController.java`, `{main}/account/RegistrationService.java`, `{main}/account/dto/RegistrationRequest.java`, `{main}/account/dto/SessionResponse.java` (`{accessToken, expiresAt, me}`, §7.4), `{main}/account/dto/MeResponse.java` (created here with the account fields: id, username, email, role, `mustChangePassword`; P2-09 and P4-17 extend it), `{main}/account/LoginService.java` (`establishSession`: `ChangeSessionIdAuthenticationStrategy`, `HttpSessionSecurityContextRepository`, the `destiny.handle` attribute), `{test}/account/RegistrationIT.java`, `{test}/support/TestAccounts.java` (process rule "Rate limits in ITs"; it lives here rather than in P2-07 because it calls `RegistrationService` and `LoginService`, which this task creates. A `MockHttpSession` bypasses `SessionRepositoryFilter` and creates no `SPRING_SESSION` row, so `TestAccounts` creates the session through `FindByIndexNameSessionRepository.createSession()`, sets the security-context attribute and the principal-name index attribute that `LoginService.establishSession` sets, saves it, and sends it as the `destiny_session` cookie holding the Base64 of the session id, as `DefaultCookieSerializer` writes it; the access token is minted for that session id with `AccessTokenService`)
 - **Subtasks:**
   - [ ] Role always `PLAYER` (no role field); profile with 100 Story Points, `dailyGoal = REGULAR`, `onboardingStep = PLACEMENT`, random 16-byte `subjectKey`; age and terms timestamps; the starter keyboard is added by P4-08.
   - [ ] `409 USERNAME_TAKEN` / `EMAIL_TAKEN`, `400` with every invalid field, registration rate limit 10 per IP per hour.
-- **Done when:** `./mvnw verify -Dit.test=RegistrationIT` passes, every case sending from its own `ClientIps` address: `201` with `Location: /api/players/{username}`, a session cookie and an access token; the new profile holds 100 Story Points and no materials (19.10); the password stored only as a BCrypt hash; `409` for a taken email and for a username differing only in case; `400` listing every bad field; `400` without age or terms; a pre-existing session cookie is replaced (session fixation); the 11th registration from one IP in an hour → `429` (all 11 from one address used by no other test); a user made by `TestAccounts` can call `GET /api/me` with its token and with its session.
+- **Done when:** `./mvnw verify -Dit.test=RegistrationIT` passes, every case sending from its own `ClientIps` address: `201` with `Location: /api/players/{username}`, a session cookie and an access token; the new profile holds 100 Story Points and no materials (19.10); the password stored only as a BCrypt hash; `409` for a taken email and for a username differing only in case; `400` listing every bad field; `400` without age or terms; a pre-existing session cookie is replaced (session fixation); the 11th registration from one IP in an hour → `429` (all 11 from one address used by no other test); a user made by `TestAccounts` can call `GET /api/me` with its token and with its session. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P2-05-L** (learn) Drill focus: why the role cannot come from the request; session fixation and `changeSessionId`; why registration reveals a taken email (Q13).
 
 ### P2-06 Login, refresh and logout
@@ -333,19 +339,20 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
   - [ ] `ACCOUNT_DISABLED` only after a correct password; login awards nothing (19.11).
   - [ ] Every session-chain `POST` in `SessionFlowIT`, including the bodyless refresh, sends `Content-Type: application/json` and a matching `Origin` (P2-04's filters).
   - [ ] Every login in `SessionFlowIT` uses a fresh `ClientIps` address and a fresh email, except the throttle cases, which send from one address of their own.
-- **Done when:** `./mvnw test -Dtest=LoginThrottleTest` and `./mvnw verify -Dit.test=SessionFlowIT` pass: wrong password and unknown email give the same `401 INVALID_CREDENTIALS`; the sixth failure within the window → `429` with `Retry-After`; a `SPRING_SESSION` row has the user id as `PRINCIPAL_NAME`; an expired Bearer header plus a valid cookie on refresh → `200`; "log out everywhere" invalidates every session and their tokens; two sessions of one user are valid at once; a login sent with a pre-existing session cookie changes the session id, and the old id is refused afterwards (session fixation, §24.2). `RegistrationIT` and `SessionFlowIT` pass in either order and twice in one JVM run: `./mvnw verify -Dit.test='Registration*IT,SessionFlow*IT' -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false` passes with `-Dfailsafe.runOrder=alphabetical` and again with `-Dfailsafe.runOrder=reversealphabetical` (each order runs every flow twice through the repeat classes).
+- **Done when:** `./mvnw test -Dtest=LoginThrottleTest` and `./mvnw verify -Dit.test=SessionFlowIT` pass: wrong password and unknown email give the same `401 INVALID_CREDENTIALS`; the sixth failure within the window → `429` with `Retry-After`; a `SPRING_SESSION` row has the user id as `PRINCIPAL_NAME`; an expired Bearer header plus a valid cookie on refresh → `200`; "log out everywhere" invalidates every session and their tokens; two sessions of one user are valid at once; a login sent with a pre-existing session cookie changes the session id, and the old id is refused afterwards (session fixation, §24.2). `RegistrationIT` and `SessionFlowIT` pass in either order and twice in one JVM run: `./mvnw verify -Dit.test='Registration*IT,SessionFlow*IT' -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false` passes with `-Dfailsafe.runOrder=alphabetical` and again with `-Dfailsafe.runOrder=reversealphabetical` (each order runs every flow twice through the repeat classes). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P2-06-L** (learn) Drill focus: throttle versus lockout (Q17); why the disabled message comes only after the password; why refresh is on the session chain.
 
 ### P2-07 Rate limiter
 `feature` `area:security`
 - **Req:** 24.8, 2.13
 - **Design:** §6.6
-- **Depends on:** P1-04
-- **Files:** `{main}/security/RateLimiter.java`, `{main}/security/RateLimitRule.java`, `{main}/security/RateLimitProperties.java`, `{main}/security/ClientIp.java`, `{main}/security/ApiRateLimitFilter.java` (registered with a `FilterRegistrationBean` on `/api/*`, so `SecurityConfig.java` is not touched), `{main}/security/ApiRateLimitConfig.java` (the registration bean), `{test}/security/RateLimiterTest.java`, `{test}/security/ApiRateLimitFilterTest.java`, `{test}/support/ClientIps.java` (process rule "Rate limits in ITs"; its companion `TestAccounts` is written by P2-05, which creates the services it calls)
+- **Depends on:** P1-04, P2-03 (the security entry point whose `401` the full-context filter-order test checks)
+- **Files:** `{main}/security/RateLimiter.java`, `{main}/security/RateLimitRule.java`, `{main}/security/RateLimitProperties.java`, `{main}/security/ClientIp.java`, `{main}/security/ApiRateLimitFilter.java` (registered with a `FilterRegistrationBean` on `/api/*`, so `SecurityConfig.java` is not touched), `{main}/security/ApiRateLimitConfig.java` (the registration bean), `{test}/security/RateLimiterTest.java`, `{test}/security/ApiRateLimitFilterTest.java`, `{test}/security/FilterOrderIT.java`, `{test}/support/ClientIps.java` (process rule "Rate limits in ITs"; its companion `TestAccounts` is written by P2-05, which creates the services it calls)
 - **Subtasks:**
   - [ ] Bucket4j buckets in a Caffeine cache keyed `<rule>:<key>`, 1 h idle expiry, 100 000 entries; every rule of the §6.6 table as configuration; `RATE_LIMITED` with `Retry-After` and `retryAfterSeconds`.
-  - [ ] `ApiRateLimitFilter` applies the "All other `/api/**`" rule (client IP, 300 per minute, `destiny.rate-limits.api-default`) to every `/api/**` request that no specific §6.6 rule covers; the covered-route patterns are a constant in `RateLimitProperties`, not configuration, because they follow the §6.6 table rather than an operator's choice, and their own limits are applied by the services that own them (P2-05, P2-06, P2-08, P4-12, P4-16, P4-19, P5-01, P5-03, P6-02, P6-04, P6-09, P7-04). A refusal is written through P1-04's `ProblemWriter`. `ApiRateLimitConfig` registers the filter with `setOrder(SecurityProperties.DEFAULT_FILTER_ORDER - 1)`, so it runs before Spring Security and the ceiling also counts requests that security then refuses. The test profile raises the ceiling (P1-02).
-- **Done when:** `./mvnw test -Dtest='RateLimiterTest,ApiRateLimitFilterTest'` passes: the 31st answer in a minute is refused with the right retry time, buckets of different keys are independent, an evicted key starts full; with the ceiling at 300, the 301st request in a minute from one IP to an uncovered route (for example `GET /api/me/roadmap`) gets `429` with `code: RATE_LIMITED`, `Retry-After` and content type `application/problem+json`, a request from another IP still passes, requests to a covered route (`POST /api/me/runs/{id}/answers`) are not counted against the ceiling, and anonymous requests that a later filter answers with `401` (a stub filter chain standing in for Spring Security) count toward it.
+  - [ ] `ApiRateLimitFilter` applies the "All other `/api/**`" rule (client IP, 300 per minute, `destiny.rate-limits.api-default`) to every `/api/**` request that no specific §6.6 rule covers; the covered-route patterns are a constant in `RateLimitProperties`, not configuration, because they follow the §6.6 table rather than an operator's choice, and their own limits are applied by the services that own them (P2-05, P2-06, P2-08, P4-12, P4-16, P4-19, P5-01, P5-03, P6-02, P6-04, P6-09, P7-04). A refusal is written through P1-04's `ProblemWriter`. `ApiRateLimitConfig` registers the filter with `setOrder(SecurityFilterProperties.DEFAULT_FILTER_ORDER - 1)` (`org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties`, value `-100`; Boot 4.2's `SecurityProperties` has no such constant), so it runs after P1-04's `RequestIdFilter` and before Spring Security, and the ceiling also counts requests that security then refuses. The test profile raises the ceiling (P1-02).
+  - [ ] Check the class name and value against `spring-boot-security-4.2.0.jar` (`javap`) and record what was read in the commit message.
+- **Done when:** `./mvnw test -Dtest='RateLimiterTest,ApiRateLimitFilterTest'` passes: the 31st answer in a minute is refused with the right retry time, buckets of different keys are independent, an evicted key starts full; with the ceiling at 300, the 301st request in a minute from one IP to an uncovered route (for example `GET /api/me/roadmap`) gets `429` with `code: RATE_LIMITED`, `Retry-After` and content type `application/problem+json`, a request from another IP still passes, requests to a covered route (`POST /api/me/runs/{id}/answers`) are not counted against the ceiling, and anonymous requests that a later filter answers with `401` (a stub filter chain standing in for Spring Security) count toward it; and `./mvnw verify -Dit.test=FilterOrderIT` passes through the full context (`@SpringBootTest` with MockMvc built from the context's filters, a `@TestPropertySource` setting `destiny.rate-limits.api-default` to 300): an anonymous `GET /api/me` (`401`) and the 301st uncovered request from one `ClientIps` address (`429`) each carry an `X-Request-Id` header equal to the body's `requestId`, and an oversized player body (`413`) does too.
 - [ ] **P2-07-L** (learn) Drill focus: token buckets; why the cache is bounded; why `getRemoteAddr()` and not `X-Forwarded-For` locally; why the generic ceiling is a servlet filter that skips the routes with their own rule, and why the test profile raises it.
 
 ### P2-08 Password reset
@@ -358,7 +365,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
   - [ ] Request thread: IP limit, validation, normalise, hand to `mailExecutor`, `202` (also on `TaskRejectedException`).
   - [ ] Mail task: per-email limit 3 per hour, lookup, 30-minute token, link `{destiny.public-base-url}/reset-password?token=…`; nothing logged with the email or token.
   - [ ] Reset: policy and hash outside the transaction; `READ_COMMITTED` transaction locking profile then user, `consume`, `noRollbackFor = InvalidResetTokenException`; sets `mustChangePassword = false`, deletes other tokens and every session (a completed reset ends all sessions, Q8).
-- **Done when:** `./mvnw verify -Dit.test=PasswordResetIT` passes every reset case of §24.2, with accounts made by `TestAccounts`, each request from a fresh `ClientIps` address, and the new password checked with `PasswordEncoder.matches` rather than by logging in (process rule "Rate limits in ITs"): registered and unregistered emails answer `202` within 1 s with identical bodies while the stub SMTP server delays its greeting 5 s, and the registered one's email arrives; a never-answering stub frees both mail threads after the lowered timeout; a token works once; an expired one → `400 INVALID_RESET_TOKEN`; a weak password leaves the token usable; a reset for an account disabled after sending uses the token up.
+- **Done when:** `./mvnw verify -Dit.test=PasswordResetIT` passes every reset case of §24.2, with accounts made by `TestAccounts`, each request from a fresh `ClientIps` address, and the new password checked with `PasswordEncoder.matches` rather than by logging in (process rule "Rate limits in ITs"): registered and unregistered emails answer `202` within 1 s with identical bodies while the stub SMTP server delays its greeting 5 s, and the registered one's email arrives; a never-answering stub frees both mail threads after the lowered timeout; a token works once; an expired one → `400 INVALID_RESET_TOKEN`; a weak password leaves the token usable; a reset for an account disabled after sending uses the token up; the rate limits of §6.6 (Req 2.13), each case on addresses of its own: the 11th reset request from one `ClientIps` address within an hour → `429 RATE_LIMITED`, and the 4th request for one registered email within an hour (each from a fresh address) answers `202` while the stub SMTP server receives exactly 3 emails. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P2-08-L** (learn) Drill focus: how the response hides whether an email exists, in body and timing; why consume after the locks; what `noRollbackFor` keeps.
 
 ### P2-09 Account settings: me, email and password
@@ -370,7 +377,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Subtasks:**
   - [ ] BCrypt check and hashing outside the transaction; `READ_COMMITTED` transaction locking profile then user; stale-hash check (`400 CURRENT_PASSWORD_INCORRECT`), disabled check (`401`).
   - [ ] Password change ends every other session (Q8) and clears `mustChangePassword`.
-- **Done when:** `./mvnw verify -Dit.test=AccountSettingsIT` passes: `GET /api/me` as a player → `200` with `Cache-Control: no-store`; wrong current password → `400`; taken email → `409`; after a password change the other session's refresh → `401` and the current one still works; a forced-change admin can change the password and then reach other routes.
+- **Done when:** `./mvnw verify -Dit.test=AccountSettingsIT` passes: `GET /api/me` as a player → `200` with `Cache-Control: no-store`; wrong current password → `400`; taken email → `409`; after a password change the other session's refresh → `401` and the current one still works; a forced-change admin can change the password and then reach other routes. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P2-09-L** (learn) Drill focus: why the hash comparison happens again under the lock; `READ_COMMITTED` and gap locks on accounts without a profile.
 
 ### P2-10 Production safety checks and the first admin
@@ -385,7 +392,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - [ ] **P2-10-L** (learn) Drill focus: why the checks run before the port opens; why the first admin may be called `admin` but a player may not.
 
 ### P2-11 Site layout, theme and error pages
-`feature` `area:frontend` `solo` `name`
+`feature` `area:frontend` `solo` `name` `demo`
 - **Req:** 18.3, 32.2, 32.3, 23.6, 1.5
 - **Design:** §8.2, §8.5, §8.6, §6.7, §16.4 (`PageMeta`)
 - **Depends on:** P2-03
@@ -398,7 +405,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - [ ] **P2-11-L** (learn) Drill focus: why there is no 403 page; how the theme follows the device; why CSP forbids inline scripts and what replaces them.
 
 ### P2-12 Auth pages and the API client
-`feature` `area:frontend` `solo` `Q25`
+`feature` `area:frontend` `solo` `Q25` `demo`
 - **Req:** 2.1, 2.16, 2.17, 2.12, 3.5
 - **Design:** §8.1, §8.2 (`api.js`, `auth.js`), §6.2 ("Page guard", "Stale tokens on public routes"), §3.4
 - **Depends on:** P2-06, P2-08, P2-11
@@ -420,11 +427,11 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Subtasks:**
   - [ ] `record(actor, action, targetType, targetId, details)` joins the caller's transaction; actor username snapshot, players by id only (Q9).
   - [ ] Filters `actorId`, `action`, `from`, `to` (Madrid days, ≤ 366 days).
-- **Done when:** `./mvnw verify -Dit.test=AuditIT` passes: entries listed and filtered; `PUT`, `PATCH`, `DELETE` on an entry → `405`; a direct SQL `UPDATE` fails on the trigger; `from > to` and a 367-day range → `400`.
+- **Done when:** `./mvnw verify -Dit.test=AuditIT` passes: entries listed and filtered; `PUT`, `PATCH`, `DELETE` on an entry → `405`; a direct SQL `UPDATE` fails on the trigger; `from > to` and a 367-day range → `400`. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P2-13-L** (learn) Drill focus: the three layers that make the log uneditable; why entries hold ids and not names.
 
 ### P2-14 Local demo admin (the first part of `DemoDataSeeder`)
-`feature` `area:delivery` `name`
+`feature` `area:delivery` `name` `demo`
 - **Req:** 17.4, 2.14
 - **Design:** §21.2 (`DemoDataSeeder`), §21.3 (order 4), §6.8 ("First admin password")
 - **Depends on:** P2-06, P2-08, P2-10, P1-05
@@ -439,12 +446,14 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 
 | Slot | Runs alone | Can run together |
 |---|---|---|
-| 1 | — | P2-01, P2-02, P2-07 |
+| 1 | — | P2-01, P2-02 |
 | 2 | P2-03 (security config and catalogues) | — |
-| 3 | — | P2-04 (security wiring: the only task changing `SecurityConfig.java` after P2-03, `solo` for the security files and `application.yml`), P2-11 (`solo` for the layout), P2-13 (disjoint files) |
+| 3 | — | P2-04 (security wiring: the only task changing `SecurityConfig.java` after P2-03, `solo` for the security files and `application.yml`), P2-07 (its filter is registered outside `SecurityConfig.java`), P2-11 (`solo` for the layout), P2-13 (disjoint files) |
 | 4 | — | P2-05, P2-10 |
 | 5 | — | P2-06, P2-08 |
 | 6 | — | P2-09, P2-12, P2-14 |
+
+Tasks labelled `demo` in the same slot (P2-12 and P2-14 in slot 6; P2-11 in slot 3) take the Compose demo one at a time; their code work still runs in parallel (process rule "Single-seat resources").
 
 ## Phase 3 — Content and seed
 
@@ -462,11 +471,11 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Req:** 4.2, 4.3, 4.4, 4.10, 6.10, 14.3, 18.2
 - **Design:** §7.3 (admin chapter, lesson, challenge, story beat and blog rows), §4.6, §4.5 (`BUILDING_TAKEN`), §6.9 (unknown properties in admin content DTOs)
 - **Depends on:** P3-01
-- **Files:** `{main}/content/dto/ChapterRequest.java`, `LessonRequest.java`, `ChallengeRequest.java` (Jackson-polymorphic by `type`, one record per type), `StoryBeatRequest.java`, `{main}/blog/dto/BlogPostRequest.java`, `{main}/content/ContentValidator.java`, `{test}/content/ContentValidatorTest.java`, `{test}/content/RequestValidationTest.java`
+- **Files:** `{main}/content/dto/ChapterRequest.java`, `LessonRequest.java`, `ChallengeRequest.java` (Jackson-polymorphic by `type`, one record per type), `StoryBeatRequest.java`, `{main}/blog/dto/BlogPostRequest.java`, `{main}/content/ContentValidator.java`, `{test}/content/ContentValidatorTest.java`, `{test}/content/dto/ChapterRequestValidationTest.java`, `LessonRequestValidationTest.java`, `ChallengeRequestValidationTest.java`, `StoryBeatRequestValidationTest.java`, `{test}/blog/dto/BlogPostRequestValidationTest.java` (process rule "Request validation tests")
 - **Subtasks:**
   - [ ] Field rules always; structural rules on publish and on every save of something published (Q6): at least one gradable non-archived challenge, exactly one scenario, the Performance Review last; scenario difficulty 1 with exactly one `BEST`; a fill-in-the-blank with exactly one `{{blank}}` (Q12); one `INTRO` beat; slug uniqueness; `TRUSTED_BY_<DEPARTMENT>` milestone typing is added by P7-07.
   - [ ] The admin content DTOs reject unknown properties (§6.9: a typo in a field name is a `400`): `@JsonIgnoreProperties(ignoreUnknown = false)` on those records, which overrides Spring Boot's lenient default for them only; check the annotation's effect against the Jackson version Boot 4.2 ships, and record it in the commit message.
-- **Done when:** `./mvnw test -Dtest='ContentValidatorTest,RequestValidationTest'` passes with one valid and one invalid value at every limit of the §7.3 content rows, including a scenario with difficulty 2, a scenario with zero and with two `BEST` options, a fill-in-the-blank with two `{{blank}}` (`400`), an `INTRO` beat with a chapter, a second `INTRO`, a draft chapter on a taken building (accepted), and an unknown field in a `ChallengeRequest` (`400`).
+- **Done when:** `./mvnw test -Dtest='ContentValidatorTest,*RequestValidationTest'` passes with one valid and one invalid value at every limit of the §7.3 content rows, including a scenario with difficulty 2, a scenario with zero and with two `BEST` options, a fill-in-the-blank with two `{{blank}}` (`400`), an `INTRO` beat with a chapter, a second `INTRO`, a draft chapter on a taken building (accepted), and an unknown field in a `ChallengeRequest` (`400`).
 - [ ] **P3-02-L** (learn) Drill focus: field rules versus structural rules and when each runs; Jackson polymorphic requests.
 
 ### P3-03 Seed converter: syllabus and challenges
@@ -474,11 +483,12 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Req:** 4.5, 4.6, 4.9, 6.3, 6.5, 33.1
 - **Design:** §4.8 ("The converter", "Chapters and lessons", "Challenges")
 - **Depends on:** P3-02
-- **Files:** `{test}/seedtool/SeedConverter.java`, `{test}/seedtool/SyllabusParser.java`, `{test}/seedtool/ChallengeParser.java`, `{test}/seedtool/Slugs.java`, `{test}/seedtool/SeedConverterTest.java` (syllabus and challenge rules), fixtures under `src/test/resources/seedtool/`
+- **Files:** `{test}/seedtool/SeedConverter.java`, `{test}/seedtool/SyllabusParser.java`, `{test}/seedtool/ChallengeParser.java`, `{test}/seedtool/Slugs.java`, `{test}/seedtool/SeedConverterTest.java` (syllabus and challenge rules), fixtures under `src/test/resources/seedtool/`, `docs/challenges/FORMAT.md` (new: a byte-for-byte copy of `C:\Users\leonacue\java-dojo\destiny\.agents\tasks\challenges-v1\format.md` from the main checkout; that file is git-ignored, so no worktree, CI run or public clone has it, and the absolute path is the only way to reach it; Questions for the author, entry 15)
 - **Subtasks:**
   - [ ] Chapters, buildings, lessons, slugs, concept text without decision references, `metaDescription` cut at 157 characters plus "…", topic table, cross-checks of counts, type mix, difficulty spread and totals.
-  - [ ] Challenges: the format of `.agents/tasks/challenges-v1/format.md` and each file header; exactly one `___` → `{{blank}}`, a second one refused (one blank per challenge, Q12); buggy line 1-based; first accepted order canonical, alternatives as 0-based indexes; tiers and reputation deltas; `beyond-notes` and `source`.
-- **Done when:** `./mvnw test -Dtest=SeedConverterTest` passes its syllabus and challenge fixtures (a field out of order, a second `___`, a buggy line past the code, a redundant order, a count mismatch), and a dry run over `docs/` converts all 140 challenges of the 20 lessons with no error.
+  - [ ] Copy the format spec first (`Copy-Item` from the absolute path above, then `git diff --no-index` against the source shows no difference); `ChallengeParser`'s Javadoc and `SeedConverterTest` name `docs/challenges/FORMAT.md` as the format they follow.
+  - [ ] Challenges: the format of `docs/challenges/FORMAT.md` (design §4.8 cites it at its git-ignored source path) and each file header; exactly one `___` → `{{blank}}`, a second one refused (one blank per challenge, Q12); buggy line 1-based; first accepted order canonical, alternatives as 0-based indexes; tiers and reputation deltas; `beyond-notes` and `source`.
+- **Done when:** `./mvnw test -Dtest=SeedConverterTest` passes its syllabus and challenge fixtures (a field out of order, a second `___`, a buggy line past the code, a redundant order, a count mismatch), and a dry run over `docs/` converts all 140 challenges of the 20 lessons with no error (the converter reads only `docs/challenges/chapter-*.md`, so `FORMAT.md` beside them is not parsed as a chapter).
 - [ ] **P3-03-L** (learn) Drill focus: why Markdown is converted to committed JSON instead of parsed at startup; how order-the-lines alternatives are stored.
 
 ### P3-04 Seed converter: story beats and the continuity report
@@ -690,7 +700,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
   - [ ] Profile lock before any read; resume an unexpired run (`200`); mode rules in order; test-out cooldown on `ChapterProgress`; item snapshot, `subjectKey`, random `shuffleSeed`.
   - [ ] Lazy expiry with `noRollbackFor = RunExpiredException.class`; nightly `UPDATE` at `READ_COMMITTED`.
   - [ ] Hint reveal on the current challenge sets `hintRevealed` (forfeits the bonus, 24.7).
-- **Done when:** `./mvnw verify -Dit.test='RunStartIT,RunExpiryIT'` passes the §24.2 run-start and run-expiry cases (two parallel test-out starts → one run, one `201` and one `200`, `lastTestOutStartedAt` written once; two first starts in a new chapter → one `ChapterProgress`; a locked regular lesson → `403 LESSON_LOCKED`; a `GET` 25 hours after the last answer → `409 RUN_EXPIRED` and the row is `EXPIRED`; the latch case keeps a just-in-time answer).
+- **Done when:** `./mvnw verify -Dit.test='RunStartIT,RunExpiryIT'` passes the §24.2 run-start and run-expiry cases (two parallel test-out starts → one run, one `201` and one `200`, `lastTestOutStartedAt` written once; two first starts in a new chapter → one `ChapterProgress`; in each of 50 rounds with a fixed clock, 10 players made one after the other by `TestAccounts` (consecutive ids, no `ChapterProgress` row for chapter 2) start their first run of chapter 2 (a test-out of its Performance Review, so no unlock is needed) in parallel → every start `201`, one `ChapterProgress` row per player, no MySQL error 1213 or 1062 (the "first rows of the day" case of §24.2, §3.3); a locked regular lesson → `403 LESSON_LOCKED`; a `GET` 25 hours after the last answer → `409 RUN_EXPIRED` and the row is `EXPIRED`; the latch case keeps a just-in-time answer). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P4-11-L** (learn) Drill focus: why the start locks the profile; why expiry is lazy plus nightly instead of a timer.
 
 ### P4-12 Answer submission
@@ -702,7 +712,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Subtasks:**
   - [ ] Rate limit before the transaction; run lock then profile lock; current item and `challengeId` check; `contentVersion` check (`409 CHALLENGE_CHANGED` with the fresh view); first answer sets the item; wrong first answers of official gradable challenges join the review pool in every mode (Q24); correct review answers in either phase leave it; practice phase; integer run score excluding scenarios.
   - [ ] `answer_json` stores resolved option indexes and `challenge_content_version`.
-- **Done when:** `./mvnw verify -Dit.test=AnswerFlowIT` passes: a full lesson run through the API (answers, practice, the run's score and `passed` in `AnswerResult.run`, the move to `PRACTICE` or `COMPLETED`; the unlock is checked by P4-13's `LessonResultIT`, because `LessonResultService` sets `LessonProgress.passed`); two parallel answers to one item → one accepted; the §24.2 review-pool removal cases; the 31st answer in a minute → `429`; a replay answer at the Q23 cap is stored with `xpAwarded = 0` and `reducedRateCapReached: true`; and `./mvnw test -Dtest=AttemptAnswerMappingTest` passes.
+- **Done when:** `./mvnw verify -Dit.test=AnswerFlowIT` passes: a full lesson run through the API (answers, practice, the run's score and `passed` in `AnswerResult.run`, the move to `PRACTICE` or `COMPLETED`; the unlock is checked by P4-13's `LessonResultIT`, because `LessonResultService` sets `LessonProgress.passed`); two parallel answers to one item → one accepted; the §24.2 review-pool removal cases; the 31st answer in a minute → `429`; a replay answer at the Q23 cap is stored with `xpAwarded = 0` and `reducedRateCapReached: true`; and `./mvnw test -Dtest=AttemptAnswerMappingTest` passes. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P4-12-L** (learn) Drill focus: walk one answer through every lock; why the version check prevents grading against edited content; why first answers alone make the score.
 
 ### P4-13 Lesson results, pass rewards and test-out effects
@@ -745,7 +755,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Design:** §9.9, §6.6, §7.4 (ChallengeReportController)
 - **Depends on:** P4-12
 - **Files:** `{main}/learning/ChallengeReportController.java`, `{main}/learning/ChallengeReportService.java`, `{test}/learning/ChallengeReportIT.java`
-- **Done when:** `./mvnw verify -Dit.test=ChallengeReportIT` passes: `201` without `Location` (Q1) on an available lesson's challenge and on the last challenge of a completed failed test-out; `404` on a locked lesson's challenge, a draft and an unknown id; the 11th report in an hour → `429`. (The community cases are added in P6-04.)
+- **Done when:** `./mvnw verify -Dit.test=ChallengeReportIT` passes: `201` without `Location` (Q1) on an available lesson's challenge and on the last challenge of a completed failed test-out; `404` on a locked lesson's challenge, a draft and an unknown id; the 11th report in an hour → `429`. (The community cases are added in P6-04.) Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P4-16-L** (learn) Drill focus: why the route answers `404` rather than `403` for challenges the player cannot see.
 
 ### P4-17 Profile edits and the player part of `GET /api/me`
@@ -757,7 +767,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Subtasks:**
   - [ ] Profile lock first, user lock only when the username changes; title must be owned (`409 TITLE_NOT_OWNED`); onboarding only forward; `alchemyTutorialDone` only `true`.
   - [ ] Display "username · Lv 18 · title line" (D173).
-- **Done when:** `./mvnw verify -Dit.test=ProfileUpdateIT` passes (username change with the registration rules and `409`; a title not owned → `409`; onboarding backwards → `400`; `GET /api/me` for a player shows level, title line, XP to next level, streaks, reputation, wallet, today's goal progress, onboarding step), and `PlayerDisplayServiceTest` passes.
+- **Done when:** `./mvnw verify -Dit.test=ProfileUpdateIT` passes (username change with the registration rules and `409`; a title not owned → `409`; onboarding backwards → `400`; `GET /api/me` for a player shows level, title line, XP to next level, streaks, reputation, wallet, today's goal progress, onboarding step), and `PlayerDisplayServiceTest` passes. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P4-17-L** (learn) Drill focus: why a sprite change must take the profile lock even though it touches no money.
 
 ### P4-18 Notifications
@@ -766,7 +776,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Design:** §20, §7.4 (NotificationController)
 - **Depends on:** P2-01, P4-06
 - **Files:** `{main}/notification/Notification.java` (mapped onto the V1 table), `NotificationType.java`, `NotificationRepository.java`, `NotificationService.java` (dedupe upsert), `NotificationController.java`, `NotificationPurgeJob.java` (the nightly purge of §20: read notifications older than 90 days), `{main}/reward/MilestoneService.java` (uses the service when there is no response), `{test}/notification/NotificationIT.java`
-- **Done when:** `./mvnw verify -Dit.test=NotificationIT` passes: two notifications with the same `dedupeKey` leave one row with the newer text; `PATCH {read: true}` sets `readAt` with the single-column `UPDATE` of §20; `{read: false}` → `400`; another player's id → `404`; `GET ?unread=true` filters; with a fixed clock the purge deletes a notification read 91 days ago and keeps an unread one of the same age.
+- **Done when:** `./mvnw verify -Dit.test=NotificationIT` passes: two notifications with the same `dedupeKey` leave one row with the newer text; `PATCH {read: true}` sets `readAt` with the single-column `UPDATE` of §20; `{read: false}` → `400`; another player's id → `404`; `GET ?unread=true` filters; with a fixed clock the purge deletes a notification read 91 days ago and keeps an unread one of the same age. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P4-18-L** (learn) Drill focus: why rewards outside a response become notifications; how the dedupe key aggregates royalties.
 
 ### P4-19 Anonymous sample challenge
@@ -775,7 +785,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Design:** §7.4 (SampleChallengeController), §9.3 (sample seed), §6.6, §21.3 (order 3)
 - **Depends on:** P3-08, P3-06, P2-07
 - **Files:** `{main}/learning/SampleChallengeController.java`, `{main}/learning/SampleChallengeCheck.java` (`StartupTask` order 3, not fatal), `{test}/learning/SampleChallengeIT.java`
-- **Done when:** `./mvnw verify -Dit.test=SampleChallengeIT` passes: anonymous `GET /api/public/sample-challenge` returns 1.1-01's view without answer data; a correct and a wrong answer return `{correct, explanation, correctAnswer}` and store nothing; the 21st answer in a minute from one IP → `429` (all 21 from one `ClientIps` address of their own, the other cases each from a fresh one); a misconfigured `destiny.sample-challenge` logs `ERROR` and both routes answer `404`.
+- **Done when:** `./mvnw verify -Dit.test=SampleChallengeIT` passes: anonymous `GET /api/public/sample-challenge` returns 1.1-01's view without answer data; a correct and a wrong answer return `{correct, explanation, correctAnswer}` and store nothing; the 21st answer in a minute from one IP → `429` (all 21 from one `ClientIps` address of their own, the other cases each from a fresh one); a misconfigured `destiny.sample-challenge` logs `ERROR` and both routes answer `404`. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P4-19-L** (learn) Drill focus: why the sample can use a fixed shuffle seed.
 
 ### Phase 4 parallelism map
@@ -804,7 +814,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Subtasks:**
   - [ ] Purchase limit of §6.6 (30 per minute per player) checked before the transaction.
   - [ ] Profile lock, active offer (`404`), `Math.multiplyExact`, `409 INSUFFICIENT_STORY_POINTS`, debit and credit or new `OwnedDeskItem` (`SHOP`) in one transaction; quantity 1–99 for materials, 1 for items; no sell-back, trade or gift route exists.
-- **Done when:** `./mvnw verify -Dit.test=ShopIT` passes: two parallel purchases with funds for one → exactly one `201`; `PATCH /api/me` racing a purchase keeps both writes (§24.2 lost-update case); a destroyed item's kind can be bought again at `+0`; `GET /api/me/purchases/{id}` of another player → `404`; the 31st purchase by one player in a minute → `429 RATE_LIMITED` and the wallet is unchanged by it.
+- **Done when:** `./mvnw verify -Dit.test=ShopIT` passes: two parallel purchases with funds for one → exactly one `201`; `PATCH /api/me` racing a purchase keeps both writes (§24.2 lost-update case); a destroyed item's kind can be bought again at `+0`; `GET /api/me/purchases/{id}` of another player → `404`; the 31st purchase by one player in a minute → `429 RATE_LIMITED` and the wallet is unchanged by it. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P5-01-L** (learn) Drill focus: how the profile lock stops double spending; why there is no sell route.
 
 ### P5-02 Odds and outcome rules
@@ -825,7 +835,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Subtasks:**
   - [ ] Steps 1–12 of §12.2: rate limit, `ALCHEMY_LOCKED`, item lock, `MAX_LEVEL`, `DUCK_NOT_APPLICABLE`, `INSUFFICIENT_MATERIALS`, `CHANCE_CHANGED`, every placed material spent (Q30), `SecureRandom` roll, apply, record, announcement through `AnnouncementRule`, milestones; the all-time record on the profile.
   - [ ] The roll itself is never seeded in a test (D36, §3.3); the announcement branches are covered by the pure `AnnouncementRuleTest`, and the IT checks the wiring against whatever outcome each real roll produced.
-- **Done when:** `./mvnw test -Dtest=AnnouncementRuleTest` passes (a success to `+13` or higher → `REACHED`; a destruction of an item that was at `+13` or higher → `LOST`; a success to `+12`, a failure that keeps the item and a destruction at `+12` → none, 21.8), and `./mvnw verify -Dit.test=EnhancementIT` passes: two parallel enhancements on one item → materials debited once per accepted attempt and no attempt on a destroyed item; an equipped item destroyed leaves its slot empty; an equip racing a destroying enhancement → item stays destroyed and unequipped, equip `404`; a sprite `PATCH` racing an enhancement keeps both writes; `GET /api/me/enhancements` lists newest first; a `+15` item → `409 MAX_LEVEL` and an attempt short of Coffee Beans → `409 INSUFFICIENT_MATERIALS`, each with the wallet, the failstacks and the item unchanged and no attempt row (20.13); over a series of attempts on `+12` and `+13` items (materials set up directly), each recorded attempt adds exactly the announcement `AnnouncementRule` gives for its outcome and the others add none; `EnhancementIT` runs with the same `@Primary` seeded `RandomSource` bean as `LessonResultIT` and asserts that `EnhancementService`'s random source is a `SecureRandomSource` (its constructor parameter type, read by reflection), so seeding drops never seeds the roll (D36).
+- **Done when:** `./mvnw test -Dtest=AnnouncementRuleTest` passes (a success to `+13` or higher → `REACHED`; a destruction of an item that was at `+13` or higher → `LOST`; a success to `+12`, a failure that keeps the item and a destruction at `+12` → none, 21.8), and `./mvnw verify -Dit.test=EnhancementIT` passes: two parallel enhancements on one item → materials debited once per accepted attempt and no attempt on a destroyed item; an equipped item destroyed leaves its slot empty; an equip racing a destroying enhancement → item stays destroyed and unequipped, equip `404`; a sprite `PATCH` racing an enhancement keeps both writes; `GET /api/me/enhancements` lists newest first; the 61st enhancement attempt by one player within a minute (quick-roll targets with materials granted directly, §6.6) → `429 RATE_LIMITED`, checked before the transaction, with no attempt row added and the wallet and item unchanged; a `+15` item → `409 MAX_LEVEL` and an attempt short of Coffee Beans → `409 INSUFFICIENT_MATERIALS`, each with the wallet, the failstacks and the item unchanged and no attempt row (20.13); over a series of attempts on `+12` and `+13` items (materials set up directly), each recorded attempt adds exactly the announcement `AnnouncementRule` gives for its outcome and the others add none; `EnhancementIT` runs with the same `@Primary` seeded `RandomSource` bean as `LessonResultIT` and asserts that `EnhancementService`'s random source is a `SecureRandomSource` (its constructor parameter type, read by reflection), so seeding drops never seeds the roll (D36). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P5-03-L** (learn) Drill focus: why the outcome is saved before any animation; trace a destruction through every row it changes.
 
 ### P5-04 Presenter switch
@@ -834,7 +844,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Design:** §12.5, §7.4 (PresenterController), §19.4
 - **Depends on:** P5-03, P2-13
 - **Files:** `{main}/alchemy/PresenterOverride.java`, `{main}/alchemy/PresenterController.java` (both `@Profile("local")` and `@ConditionalOnProperty("destiny.demo.presenter-switch.enabled")`; setting an outcome records an audit entry), `{test}/alchemy/PresenterIT.java`
-- **Done when:** `./mvnw verify -Dit.test=PresenterIT` passes: in `local` a set outcome is used once with `forced = true` and removed, and setting it leaves one audit entry with its `AuditAction` and the target player's id; unknown username → `404`; in `test` and `prod` the routes are `404`; P2-10's check refuses `prod` with the switch on.
+- **Done when:** `./mvnw verify -Dit.test=PresenterIT` passes: in `local` a set outcome is used once with `forced = true` and removed, and setting it leaves one audit entry with its `AuditAction` and the target player's id; unknown username → `404`; in `test` and `prod` the routes are `404`; P2-10's check refuses `prod` with the switch on. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P5-04-L** (learn) Drill focus: the double gate and why `prod` refuses to start with it.
 
 ### P5-05 Leaderboards and the announcement feed
@@ -870,7 +880,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 - **Design:** §16.1, §16.2, §7.4 (AdminBlogPostController), §4.2 (view E)
 - **Depends on:** P3-02, P2-13
 - **Files:** `{main}/blog/BlogPost.java`, `PostStatus.java`, `BlogPostRepository.java`, `MarkdownRenderer.java` (commonmark + GFM tables + OWASP policy of §16.2), `BlogService.java`, `AdminBlogPostController.java`, `{test}/blog/MarkdownRendererTest.java`, `{test}/blog/AdminBlogIT.java`
-- **Done when:** `./mvnw test -Dtest=MarkdownRendererTest` passes (known XSS payloads stripped; headings, lists, code, tables and relative links kept, links get `rel="nofollow noopener"`) and `./mvnw verify -Dit.test=AdminBlogIT` passes (full CRUD with `201` and `Location`, `409 SLUG_TAKEN`, a 100 000-character body of 3-byte characters accepted, every write audited).
+- **Done when:** `./mvnw test -Dtest=MarkdownRendererTest` passes (known XSS payloads stripped; headings, lists, code, tables and relative links kept, links get `rel="nofollow noopener"`) and `./mvnw verify -Dit.test=AdminBlogIT` passes (full CRUD with `201` and `Location`, `409 SLUG_TAKEN`, a 100 000-character body of 3-byte characters accepted both as raw UTF-8 and with every character sent as a `\uXXXX` escape (about 602 KB, under the 1 MiB admin limit, §24.3), every write audited). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P5-08-L** (learn) Drill focus: render and sanitise on the server, at save for posts and at serve time for concepts; why `th:utext` is safe only for output of `MarkdownRenderer`.
 
 ### Phase 5 parallelism map
@@ -883,7 +893,7 @@ P0-01 is the only agent task of Phase 0. The author's roll tuning, A-10 (listed 
 | 3 | — | P5-04, P5-05, P5-07 |
 | 4 | — | P5-06 |
 
-Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the author's A-10 is in and P8-11 is merged, beside any slot of this phase, because its only code file is `roll-tuning.js`; A-10 needs no task and can be done any time on the prototype, so no slot waits for it.
+Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the author's A-10 is in and P8-11 is merged, beside any slot of this phase, because its only code file is `roll-tuning.js`; A-10 needs no task and can be done any time on the prototype, so no slot waits for it. P8-11 and P8-21 carry the `demo` label: they take the Compose demo one at a time with any other `demo` task running then; their code work still runs in parallel (process rule "Single-seat resources").
 
 ## Phase 6 — Community challenges and AI
 
@@ -904,7 +914,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Files:** `{main}/community/CommunitySubmissionService.java`, `CommunityAuthoringController.java`, `SubmissionContentChangedEvent.java`, `dto/MyCommunityChallenge.java`, `{test}/community/SubmissionIT.java`
 - **Subtasks:**
   - [ ] Level 10 (`403 COMMUNITY_LOCKED`); profile lock, then entry and latest submission, then count pending (≤ 3, `409 TOO_MANY_PENDING`); both confirmations with `licenseAcceptedAt`; `PUT` on a pending submission replaces its content (also a type change) and increments `contentVersion`; `PUT` on an approved entry creates a new revision while the live one stays; shared 10-per-hour bucket; the event after commit.
-- **Done when:** `./mvnw verify -Dit.test=SubmissionIT` passes: 5 parallel `POST`s by a player with 2 pending → one `201`, four `409`; a level-9 player → `403`; a type change on a pending submission points at a new `Challenge` row and the old one is gone; a `POST` and a `PUT` with `type: WORKPLACE_SCENARIO` → `400 VALIDATION_FAILED` naming `type`, and nothing stored (34.2); the 11th create or edit in an hour → `429`; a submission with every field at its maximum length in 3-byte characters is accepted both sent raw and sent `\uXXXX`-escaped, and stays under the 64 KiB body limit (§24.3).
+- **Done when:** `./mvnw verify -Dit.test=SubmissionIT` passes: 5 parallel `POST`s by a player with 2 pending → one `201`, four `409`; a level-9 player → `403`; a type change on a pending submission points at a new `Challenge` row and the old one is gone; a `POST` and a `PUT` with `type: WORKPLACE_SCENARIO` → `400 VALIDATION_FAILED` naming `type`, and nothing stored (34.2); the 11th create or edit in an hour → `429`; a submission with every field at its maximum length in 3-byte characters is accepted both sent raw and sent `\uXXXX`-escaped, and stays under the 64 KiB body limit (§24.3). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P6-02-L** (learn) Drill focus: why the pending count is safe only under the profile lock; what stays live during a re-review.
 
 ### P6-03 Admin review of submissions
@@ -915,7 +925,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Files:** `{main}/community/CommunityReviewService.java`, `{main}/community/AdminCommunityController.java` (queue, detail, decisions), `{test}/community/ReviewDecisionIT.java`
 - **Subtasks:**
   - [ ] `READ_COMMITTED`; scalar author id, author profile lock, submission lock, `contentVersion` check (`409 SUBMISSION_CHANGED`), `NOT_PENDING`; approve (first approval publishes, 200 Story Points once (Q4 a), Contributor milestones), reject with reason, request changes; notification and audit entry each.
-- **Done when:** `./mvnw verify -Dit.test=ReviewDecisionIT` passes the §24.2 review-race cases (approval with the old version → `409` and nothing changed; the new version succeeds) and the 50-round `PUT`-versus-approval run without MySQL 1213; a second approval of a revision pays nothing.
+- **Done when:** `./mvnw verify -Dit.test=ReviewDecisionIT` passes the §24.2 review-race cases (approval with the old version → `409` and nothing changed; the new version succeeds) and the 50-round `PUT`-versus-approval run without MySQL 1213; a second approval of a revision pays nothing. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P6-03-L** (learn) Drill focus: why the decision carries the reviewed version; the lock order across author, submission and entry.
 
 ### P6-04 Library and solving
@@ -928,7 +938,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
   - [ ] Filters by topic and difficulty, `promptPreview`, author display or "Former player", `% liked`, `solvedByMe`.
   - [ ] Profile lock, entry, `CHALLENGE_CHANGED`, grading with the per-player seed, `Attempt` context `COMMUNITY`, first correct solve of someone else's challenge: XP with bonus, 3 Story Points, no drops, streak; own challenge earns nothing; never enters the review pool; royalty eligibility decided at the solve (account at least 7 days old, level 5 or higher, role `PLAYER`, not the author, §15.4).
   - [ ] Community answers take a token from the same per-player answer bucket of §6.6 as run and review answers (30 per minute), checked before the transaction.
-- **Done when:** `./mvnw verify -Dit.test=SolveIT` passes: an answer naming the previous live version → `409` with the new view and nothing recorded; two parallel correct first answers → one solve, XP and 3 Story Points once; solving one's own challenge pays nothing and does not extend the streak; with a fixed clock, a first correct solve by a 6-day-old account and one by a level-4 player are stored `NOT_DUE` and publish no `CommunitySolvedEvent`, while a 7-day-old level-5 solver's is stored `DUE` (34.9); no community solve changes the solver's materials (no drops, 34.12); the 31st answer in a minute by one player, counting run answers and community answers together, → `429 RATE_LIMITED`; and `./mvnw verify -Dit.test=ChallengeReportIT` passes with its community cases (a problem report on the live content → `201`, on a superseded revision → `404`).
+- **Done when:** `./mvnw verify -Dit.test=SolveIT` passes: an answer naming the previous live version → `409` with the new view and nothing recorded; two parallel correct first answers → one solve, XP and 3 Story Points once; solving one's own challenge pays nothing and does not extend the streak; with a fixed clock, a first correct solve by a 6-day-old account and one by a level-4 player are stored `NOT_DUE` and publish no `CommunitySolvedEvent`, while a 7-day-old level-5 solver's is stored `DUE` (34.9); no community solve changes the solver's materials (no drops, 34.12); the 31st answer in a minute by one player, counting run answers and community answers together, → `429 RATE_LIMITED`; and `./mvnw verify -Dit.test=ChallengeReportIT` passes with its community cases (a problem report on the live content → `201`, on a superseded revision → `404`). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P6-04-L** (learn) Drill focus: why the solve transaction never touches the author's row.
 
 ### P6-05 Royalties
@@ -936,7 +946,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Req:** 34.9, 34.10, 31.1
 - **Design:** §15.4 (royalty steps 1–3), §3.3, §23
 - **Depends on:** P6-04
-- **Files:** `{main}/community/RoyaltyListener.java`, `{main}/community/RoyaltyExecutorConfig.java` (2 threads, queue 1 000, prefix `royalty-`), `{main}/community/RoyaltyService.java` (`pay` at `READ_COMMITTED`), `{main}/community/RoyaltyRetryJob.java` (03:45 Madrid and at startup, 2-day window), `{test}/community/RoyaltyIT.java`
+- **Files:** `{main}/community/RoyaltyListener.java`, `{main}/community/RoyaltyExecutorConfig.java` (2 threads, queue 1 000, prefix `royalty-`), `{main}/community/RoyaltyService.java` (`pay` at `READ_COMMITTED`), `{main}/community/RoyaltyRetryJob.java` (03:45 Madrid and at startup; retry window: `solvedDay` from today minus 2 days to today, three game days, §15.4 step 3), `{test}/community/RoyaltyIT.java`
 - **Done when:** `./mvnw verify -Dit.test=RoyaltyIT` passes every royalty case of §24.2 (A and B solving each other's 50 challenges in parallel, 50 royalties each, no 1213; 12 solvers on one day → 10 paid and 2 `CAP_REACHED`; a thrown `pay` leaves `DUE` and the retry pays with the solve day's counter after midnight; the latch double-pay case pays once; two same-day solves → one notification counting 2; `@@transaction_isolation` reads `READ-COMMITTED`; a solve answered while the author's profile is locked returns within 1 s).
 - [ ] **P6-05-L** (learn) Drill focus: why the royalty runs after commit on its own thread; why `pay` re-reads the solve under the lock.
 
@@ -949,7 +959,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Subtasks:**
   - [ ] Vote: profile lock, entry `FOR UPDATE`, `OWN_CHALLENGE` / `NOT_SOLVED` / `ALREADY_VOTED`, insert, atomic counter `UPDATE`.
   - [ ] Unpublish and republish (`NOT_PUBLISHED` for never-approved entries; a no-op for the same value), notification `CHALLENGE_UNPUBLISHED`; promotion copies the live content into an official lesson with `promotedFrom` and renders "Contributed by {username}, CC BY-SA 4.0" from the entry's current author (Q28).
-- **Done when:** `./mvnw verify -Dit.test=VoteAndAdminIT` passes: 20 parallel up-votes → `up_votes = 20`, no 1213; a vote during an approval's entry lock is counted; unpublish racing a revision approval keeps both; a promotion → `201` with `Location: /api/admin/challenges/{newId}` and the attribution line; each unpublish, republish and promotion leaves one audit entry with its `AuditAction` and the entry's id.
+- **Done when:** `./mvnw verify -Dit.test=VoteAndAdminIT` passes: 20 parallel up-votes → `up_votes = 20`, no 1213; a vote during an approval's entry lock is counted; unpublish racing a revision approval keeps both; a promotion → `201` with `Location: /api/admin/challenges/{newId}` and the attribution line; each unpublish, republish and promotion leaves one audit entry with its `AuditAction` and the entry's id. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P6-06-L** (learn) Drill focus: why the vote takes the exclusive entry lock before inserting; how attribution follows a rename or deletion.
 
 ### P6-07 AI provider configuration and chat memory
@@ -981,7 +991,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Files:** `{main}/mentor/MentorService.java`, `{main}/mentor/MentorController.java`, `{main}/mentor/MentorPurgeJob.java` (03:30 Madrid), `{test}/mentor/MentorAccessTest.java`, `{test}/mentor/MentorServiceIT.java`
 - **Subtasks:**
   - [ ] Access table (lesson, replay and review runs and unlocked lessons; `409 MENTOR_NOT_AVAILABLE` in test-outs; `403` on a locked lesson); quota reservation under run, profile and `DailyActivity` locks with refund on failure; `mentorUsed` forfeits the bonus (Q2); model call outside any transaction; `recordExchange` at `READ_COMMITTED`.
-- **Done when:** `./mvnw test -Dtest=MentorAccessTest` and `./mvnw verify -Dit.test=MentorServiceIT` pass (stubbed `ChatModel`): a throwing model refunds the quota and restores `mentorUsed`; the 21st message of the day → `429 MENTOR_DAILY_LIMIT`; the 6th message within a minute → `429 RATE_LIMITED` (the per-minute limit of §6.6, checked before the quota is reserved, so it costs no daily message); a mentor message and an answer on one item in parallel complete without deadlock; 10 players with consecutive ids send their first mentor message on one lesson in parallel, 50 rounds, with no MySQL 1213 or 1062 (the first `MentorConversation` rows of §24.2); the nightly purge deletes messages older than 7 days, then deletes a conversation whose last message was purged (one conversation per transaction, its row locked first, §17.2) and keeps one that still has a newer message; the 2 s timeout against a silent socket → `503 AI_UNAVAILABLE` (Q1) within 5 s with exactly one request. **Merge gate:** this branch merges to `main` only after P6-11 passes on a branch that contains it (§17.4: the latency criterion holds before the AI feature is merged).
+- **Done when:** `./mvnw test -Dtest=MentorAccessTest` and `./mvnw verify -Dit.test=MentorServiceIT` pass (stubbed `ChatModel`): a throwing model refunds the quota and restores `mentorUsed`; the 21st message of the day → `429 MENTOR_DAILY_LIMIT`; the 6th message within a minute → `429 RATE_LIMITED` (the per-minute limit of §6.6, checked before the quota is reserved, so it costs no daily message); a mentor message and an answer on one item in parallel complete without deadlock; 10 players with consecutive ids send their first mentor message on one lesson in parallel, 50 rounds, with no MySQL 1213 or 1062 (the first `MentorConversation` rows of §24.2); the nightly purge deletes messages older than 7 days, then deletes a conversation whose last message was purged (one conversation per transaction, its row locked first, §17.2) and keeps one that still has a newer message; the 2 s timeout against a silent socket → `503 AI_UNAVAILABLE` (Q1) within 5 s with exactly one request. **Merge gate:** this branch merges to `main` only after P6-11 passes on a branch that contains it (§17.4: the latency criterion holds before the AI feature is merged). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P6-09-L** (learn) Drill focus: why the model call happens outside the transaction; trace a refund; why the purge removes empty conversations one at a time under the conversation's lock.
 
 ### P6-10 AI pre-check of submissions
@@ -1005,7 +1015,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
   - [ ] Make `feat/P6-11-ai-latency` from `main`, merge the P6-09 and P6-10 branches into it with `--no-ff`, and measure there.
   - [ ] If `qwen3:4b` misses either target, make `qwen3:1.7b` the default in `docker-compose.yml` and `application.yml` and measure again; P10-12's README then names `qwen3:1.7b` as the default model.
   - [ ] If `qwen3:1.7b` also misses, stop: record both measurements in `docs/checklists/ai-latency.md` and raise A-17; P6-09, P6-10 and P6-11 do not merge until the author has decided.
-- **Done when:** with the model loaded and thinking off on a 4-core, 16 GB, GPU-less machine, a mentor reply that makes one tool call finishes within 30 s and a pre-check within 60 s (`./mvnw verify -Dgroups=ollama -Dit.test=OllamaLatencyIT`), recorded in `docs/checklists/ai-latency.md` with the model used; then P6-09, P6-10 and P6-11 merge to `main` in that order, and `./mvnw verify` (which runs no `ollama` test) is green after each merge.
+- **Done when:** with the model loaded and thinking off on a 4-core, 16 GB, GPU-less machine, a mentor reply that makes one tool call finishes within 30 s and a pre-check within 60 s (`./mvnw verify -Pollama -Dit.test=OllamaLatencyIT -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false`, the profile of P1-01), recorded in `docs/checklists/ai-latency.md` with the model used; then P6-09, P6-10 and P6-11 merge to `main` in that order, and `./mvnw verify` (which runs no `ollama` test) is green after each merge.
 
 - [ ] **A-17** (only if P6-11 raises it) Both `qwen3:4b` and `qwen3:1.7b` miss the latency criterion: decide whether the 60-second read timeout or the 400-token budget changes (§17.4), record it in `DECISIONS.md`, and the design is revised before P6-11 repeats the measurement. `author` · **Blocks:** the merge of P6-09, P6-10 and P6-11.
 
@@ -1031,7 +1041,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Files:** `{main}/admin/AdminUserService.java` (`update` at `READ_COMMITTED`), `{main}/admin/AdminUserController.java` (`GET` list and detail, `PATCH`), `{test}/admin/AdminUserIT.java`
 - **Subtasks:**
   - [ ] Search by username or email substring, filters, paging; `PATCH` role, enabled, username (force-rename with notification `FORCED_RENAME` and audit by id only, Q9); self-protection `409 ADMIN_SELF_PROTECTION`; disable deletes sessions; role change evicts snapshots; demotion creates a profile as at registration (Q15) and needs a new username when the current one is reserved (`400 USERNAME_RESERVED`).
-- **Done when:** `./mvnw verify -Dit.test=AdminUserIT` passes the §24.2 demotion cases, the self-protection cases, a disabled user's token → `401` on the next request, a `PUT /api/me/password` racing a disable (both orders) ends disabled, and a `PUT /api/me/email` racing an admin's forced rename of the same user stores both the new email and the new username (§24.2 lost updates); each role change, enabled change and forced rename leaves one audit entry with its `AuditAction` and the user's id.
+- **Done when:** `./mvnw verify -Dit.test=AdminUserIT` passes the §24.2 demotion cases, the self-protection cases, a disabled user's token → `401` on the next request, a `PUT /api/me/password` racing a disable (both orders) ends disabled, and a `PUT /api/me/email` racing an admin's forced rename of the same user stores both the new email and the new username (§24.2 lost updates); each role change, enabled change and forced rename leaves one audit entry with its `AuditAction` and the user's id. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P7-01-L** (learn) Drill focus: why an admin cannot demote themselves; what a demotion creates.
 
 ### P7-02 Admin grants and read-only progress
@@ -1040,7 +1050,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Design:** §19.1 (`grant`, progress), §7.4
 - **Depends on:** P7-01, P4-05
 - **Files:** `{main}/admin/AdminUserService.java` (`grant`, `progress`), `{main}/admin/AdminUserController.java` (`GET …/progress`, `POST …/grants`), `{test}/admin/AdminGrantIT.java`
-- **Done when:** `./mvnw verify -Dit.test=AdminGrantIT` passes: a grant → `201` with `Location: /api/admin/audit-entries/{id}`, the new wallet, an `ADMIN_GRANT` notification; a grant to an admin → `409 NOT_A_PLAYER`; progress is read-only and there is no reset route (`405`/`404`).
+- **Done when:** `./mvnw verify -Dit.test=AdminGrantIT` passes: a grant → `201` with `Location: /api/admin/audit-entries/{id}`, the new wallet, an `ADMIN_GRANT` notification; a grant to an admin → `409 NOT_A_PLAYER`; progress is read-only and there is no reset route (`405`/`404`). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P7-02-L** (learn) Drill focus: why a grant locks the player's profile like a purchase.
 
 ### P7-03 Account deletion
@@ -1049,7 +1059,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Design:** §18.2, §3.3 (lock order and its one exception), §4.6, §7.4 (`POST /api/me/deletion-requests`, `DELETE /api/admin/users/{id}`), §19.4
 - **Depends on:** P7-01, P6-05 (the deletion-versus-`pay` race), P6-06, P6-09, P5-07
 - **Files:** `{main}/account/AccountDeletionService.java`, `{main}/account/AccountController.java` (deletion request), `{main}/admin/AdminUserController.java` (`DELETE`), `{test}/account/AccountDeletionIT.java`
-- **Done when:** `./mvnw verify -Dit.test=AccountDeletionIT` passes the §24.2 deletion case (runs, attempts and daily activities anonymised; lesson metrics identical before and after; announcements and community entries show "Former player"; the promoted challenge reads "Contributed by a former player, CC BY-SA 4.0"; the username appears in no `VARCHAR` or `TEXT` column; sessions and tokens gone) and the 50-round deletion-versus-`decide`-versus-`pay` run without 1213; a wrong password → `400`; an admin's `DELETE /api/admin/users/{id}` leaves one audit entry with its `AuditAction` and the deleted user's id (§19.4 keeps player targets by id only, Q9).
+- **Done when:** `./mvnw verify -Dit.test=AccountDeletionIT` passes the §24.2 deletion case (runs, attempts and daily activities anonymised; lesson metrics identical before and after; announcements and community entries show "Former player"; the promoted challenge reads "Contributed by a former player, CC BY-SA 4.0"; the username appears in no `VARCHAR` or `TEXT` column; sessions and tokens gone) and the 50-round deletion-versus-`decide`-versus-`pay` run without 1213; a wrong password → `400`; an admin's `DELETE /api/admin/users/{id}` leaves one audit entry with its `AuditAction` and the deleted user's id (§19.4 keeps player targets by id only, Q9). Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P7-03-L** (learn) Drill focus: what is deleted, what is anonymised, and why the subject key keeps metrics stable.
 
 ### P7-04 Data export
@@ -1067,7 +1077,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Design:** §19.2, §7.4 (AdminChapterController, AdminLessonController), §19.4
 - **Depends on:** P3-06, P2-13
 - **Files:** `{main}/content/ChapterAdminService.java`, `LessonAdminService.java`, `ContentReferenceCheck.java`, `AdminChapterController.java`, `AdminLessonController.java`, `{test}/content/AdminChapterLessonIT.java`
-- **Done when:** `./mvnw verify -Dit.test=AdminChapterLessonIT` passes: full CRUD with `201` and `Location`; `SLUG_TAKEN`, `POSITION_TAKEN`, `BUILDING_TAKEN` when publishing; a lesson referenced only by a mentor conversation, or only by a problem report, is archived by `DELETE` with `204`; a chapter referenced only by a milestone is archived; an unreferenced draft lesson is deleted with its challenges; the `information_schema` completeness test finds every foreign key into content tables covered by `ContentReferenceCheck`; each create, update, publish, delete and archive leaves one audit entry with its `AuditAction` and target.
+- **Done when:** `./mvnw verify -Dit.test=AdminChapterLessonIT` passes: full CRUD with `201` and `Location`; `SLUG_TAKEN`, `POSITION_TAKEN`, `BUILDING_TAKEN` when publishing; a lesson referenced only by a mentor conversation, or only by a problem report, is archived by `DELETE` with `204`; a chapter referenced only by a milestone is archived; an unreferenced draft lesson is deleted with its challenges; the `information_schema` completeness test finds every foreign key into content tables covered by `ContentReferenceCheck`; each create, update, publish, delete and archive leaves one audit entry with its `AuditAction` and target. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P7-05-L** (learn) Drill focus: delete versus archive and why player progress survives.
 
 ### P7-06 Admin challenges and hints
@@ -1076,7 +1086,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Design:** §19.2 (`ChallengeAdminService`, `contentVersion`), §4.5, §7.4 (AdminChallengeController), §19.4
 - **Depends on:** P7-05, P4-12
 - **Files:** `{main}/content/ChallengeAdminService.java`, `AdminChallengeController.java` (CRUD, `PUT`/`DELETE …/hint`), `{test}/content/AdminChallengeIT.java`
-- **Done when:** `./mvnw verify -Dit.test=AdminChallengeIT` passes the §24.2 "official challenge edited during a run" cases (option swap → version 1 and the old answer gets `409 CHALLENGE_CHANGED`; hint or position edits keep version 0; an order-the-lines text edit keeps the other line keys; the attempt records version 1), `TYPE_CHANGE_NOT_ALLOWED`, and the admin list shows answer keys; each challenge create, update and delete and each hint `PUT` and `DELETE` leaves one audit entry with its `AuditAction` and target.
+- **Done when:** `./mvnw verify -Dit.test=AdminChallengeIT` passes the §24.2 "official challenge edited during a run" cases (option swap → version 1 and the old answer gets `409 CHALLENGE_CHANGED`; hint or position edits keep version 0; an order-the-lines text edit keeps the other line keys; the attempt records version 1), `TYPE_CHANGE_NOT_ALLOWED`, and the admin list shows answer keys; each challenge create, update and delete and each hint `PUT` and `DELETE` leaves one audit entry with its `AuditAction` and target. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P7-06-L** (learn) Drill focus: which edits bump `contentVersion` and why a hint edit does not.
 
 ### P7-07 Admin story beats, rewards, milestones and shop offers
@@ -1085,7 +1095,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Design:** §19.2, §7.3 (reward, milestone and shop rows, the `TRUSTED_BY_*` rule), §7.4 (the four controllers), §19.4
 - **Depends on:** P7-05, P4-07, P5-01
 - **Files:** `{main}/content/AdminStoryBeatController.java`, `StoryBeatAdminService.java`, `{main}/reward/AdminRewardController.java`, `AdminMilestoneController.java`, `RewardAdminService.java`, `{main}/economy/AdminShopOfferController.java`, `ShopOfferAdminService.java`, `{main}/content/ContentValidator.java` (the `TRUSTED_BY_*` typing rule), `{test}/content/AdminCatalogIT.java`
-- **Done when:** `./mvnw verify -Dit.test=AdminCatalogIT` passes: CRUD on each with `201` and `Location`; `INTRO_EXISTS`; `REWARD_IN_USE`, `MILESTONE_IN_USE`; an offer with purchases is deactivated, not deleted; `PATCH {active}`; a `TRUSTED_BY_SECURITY` milestone of another type or department → `400`; there is no route that edits the alchemy table (14.2); each write on story beats, rewards, milestones and shop offers leaves one audit entry with its `AuditAction` and target.
+- **Done when:** `./mvnw verify -Dit.test=AdminCatalogIT` passes: CRUD on each with `201` and `Location`; `INTRO_EXISTS`; `REWARD_IN_USE`, `MILESTONE_IN_USE`; an offer with purchases is deactivated, not deleted; `PATCH {active}`; a `TRUSTED_BY_SECURITY` milestone of another type or department → `400`; there is no route that edits the alchemy table (14.2); each write on story beats, rewards, milestones and shop offers leaves one audit entry with its `AuditAction` and target. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P7-07-L** (learn) Drill focus: why a reached milestone is retired instead of deleted.
 
 ### P7-08 Admin preview
@@ -1103,7 +1113,7 @@ Slot 1 starts once P8-11 is merged. P8-21 (listed in Phase 8) runs whenever the 
 - **Design:** §19.2, §7.4 (AdminReportController), §7.3 (report resolution row)
 - **Depends on:** P4-16, P2-13
 - **Files:** `{main}/learning/AdminReportController.java`, `{main}/learning/ReportAdminService.java`, `{test}/learning/AdminReportIT.java`
-- **Done when:** `./mvnw verify -Dit.test=AdminReportIT` passes: list `?status=OPEN` with challenge summaries; resolve with a note; a second resolve → `409 ALREADY_RESOLVED`; audit entry written.
+- **Done when:** `./mvnw verify -Dit.test=AdminReportIT` passes: list `?status=OPEN` with challenge summaries; resolve with a note; a second resolve → `409 ALREADY_RESOLVED`; audit entry written. Its `*ValidationTest` classes pass under `./mvnw test`, one valid and one invalid value at each §7.3 limit of the request records and parameter rules it adds (process rule "Request validation tests").
 - [ ] **P7-09-L** (learn) Drill focus: the report lifecycle.
 
 ### P7-10 Admin metrics
@@ -1133,7 +1143,7 @@ Phases 5, 6 and 7 overlap: their packages are disjoint, so a P7 task may run bes
 Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only pass, light and dark theme, phone width, the page's own cases) and ticks it against the Compose demo; page-specific CSS goes in `{static}/css/pages/<page>.css`, never in `site.css`.
 
 ### P8-01 Shared front-end modules and vendored libraries
-`feature` `area:frontend` `solo` `Q33` `name`
+`feature` `area:frontend` `solo` `Q33` `name` `demo`
 - **Req:** 6.6, 11.7, 11.10, 10.4, 32.1
 - **Design:** §2 (vendored Phaser 3.90.0 and highlight.js 11.12.0), §8.2 (`sound.js`, `code.js`, `inline.js`, `dialog.js`, `format.js`), §8.6
 - **Depends on:** P2-12
@@ -1143,7 +1153,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-01-L** (learn) Drill focus: why no content string is parsed as HTML; why Phaser loads as a classic script.
 
 ### P8-02 Landing, privacy and terms pages
-`feature` `area:frontend` `area:privacy` `Q9` `Q28` `name`
+`feature` `area:frontend` `area:privacy` `Q9` `Q28` `name` `demo`
 - **Req:** 1.1, 1.2, 1.3, 1.4, 1.5, 3.5, 23.1, 23.2, 23.6, 16.5
 - **Design:** §8.1, §18.1, §16.4 (`PageMeta`, Open Graph), §4.8 ("Public text rule", D212)
 - **Depends on:** P8-01, P4-19
@@ -1155,7 +1165,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-02-L** (learn) Drill focus: server rendering for search engines; why the public site never mentions the course.
 
 ### P8-03 Blog, concept pages, sitemap, robots and RSS
-`feature` `area:blog-seo` `name`
+`feature` `area:blog-seo` `name` `demo`
 - **Req:** 15.1, 15.4, 15.5, 15.6, 15.10, 33.1, 33.2, 33.3, 22.3, 1.5
 - **Design:** §16.1, §16.2 (the same renderer and policy for concept explanations), §16.3, §16.4, §8.1, §6.7 (`th:utext` only for server-sanitised HTML)
 - **Depends on:** P5-08, P8-01, P3-06
@@ -1164,7 +1174,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-03-L** (learn) Drill focus: canonical URLs and why profiles are `noindex`.
 
 ### P8-04 Player panel and the roadmap list view
-`feature` `area:frontend` `Q5`
+`feature` `area:frontend` `Q5` `demo`
 - **Req:** 12.1, 12.2, 5.2, 5.7, 25.4, 30.3, 31.2, 11.1, 11.7, 10.4, 32.3
 - **Design:** §8.1 (`/play`), §8.3 (HTML list fallback), §10.8 (when beats play), §7.4 (roadmap, `GET /api/me`, notifications), §3.4
 - **Depends on:** P4-10, P4-15, P4-17, P4-18, P8-01, P8-11 (the panel shows the desk, and the roll port comes before the inventory UI, §13.6)
@@ -1173,7 +1183,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-04-L** (learn) Drill focus: how the page shell gets its data without inline scripts.
 
 ### P8-05 Onboarding page
-`feature` `area:frontend`
+`feature` `area:frontend` `demo`
 - **Req:** 29.1, 29.2, 30.1, 11.1
 - **Design:** §10.8 (onboarding), §8.1 (`/play/onboarding`)
 - **Depends on:** P8-04
@@ -1182,7 +1192,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-05-L** (learn) Drill focus: why onboarding state lives on the server.
 
 ### P8-06a Lesson run page, part 1: the run shell and the multiple-choice, scenario and predict-output renderers
-`feature` `area:frontend`
+`feature` `area:frontend` `demo`
 - **Req:** 6.2, 6.6, 24.3, 24.6, 26.1, 32.3
 - **Design:** §8.4, §9.6
 - **Depends on:** P4-12, P4-13, P8-01
@@ -1191,7 +1201,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-06a-L** (learn) Drill focus: how the page maps displayed options back to ids; how the shell resumes a run after a reload.
 
 ### P8-06b Lesson run page, part 2: the fill-in-the-blank, spot-the-bug and order-the-lines renderers
-`feature` `area:frontend` `Q12`
+`feature` `area:frontend` `Q12` `demo`
 - **Req:** 6.3, 6.4, 6.5, 32.3
 - **Design:** §8.4, §8.6 (keyboard operation of order the lines)
 - **Depends on:** P8-06a
@@ -1200,7 +1210,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-06b-L** (learn) Drill focus: why order the lines needs buttons as well as drag; what the spot-the-bug request carries.
 
 ### P8-06c Lesson run page, part 3: feedback, toasts, practice round, result screen and sounds
-`feature` `area:frontend` `Q23`
+`feature` `area:frontend` `Q23` `demo`
 - **Req:** 6.7, 6.9, 7.6, 24.1, 24.2, 32.1, 32.3
 - **Design:** §8.4, §9.6, §8.6 (live region, sounds)
 - **Depends on:** P8-06b
@@ -1209,7 +1219,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-06c-L** (learn) Drill focus: what the result screen reads from `AnswerResult`; why practice answers do not change the score.
 
 ### P8-07 Run page: hint, report and the mentor panel
-`feature` `area:frontend` `area:ai` `Q2` `name`
+`feature` `area:frontend` `area:ai` `Q2` `name` `demo`
 - **Req:** 24.7, 24.9, 16.4, 16.6, 34.18
 - **Design:** §8.4, §17.2 ("When no model is reachable", "Where the mentor is offered")
 - **Depends on:** P8-06c, P4-16, P6-09
@@ -1218,7 +1228,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-07-L** (learn) Drill focus: why the mentor button is hidden in test-outs and refused by the API too.
 
 ### P8-08 Campus spike (the first campus task)
-`feature` `area:frontend` `area:art` `Q33`
+`feature` `area:frontend` `area:art` `Q33` `demo`
 - **Req:** 5.1, 5.5, 32.3
 - **Design:** §8.3 (last paragraph, "the first campus task is a spike"), §6.7, §8.7
 - **Depends on:** P9-03 (the full layout and the Annex), P9-04, P9-09 (the character atlases), P8-01, P8-11 (puts the prototype's sounds under `{static}/sounds/` with their provenance entries), P2-03
@@ -1227,7 +1237,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-08-L** (learn) Drill focus: the isometric grid formula; why a spike comes before the scene.
 
 ### P8-09 Campus scene: buildings, nodes, states and the fallback
-`feature` `area:frontend` `Q33`
+`feature` `area:frontend` `Q33` `demo`
 - **Req:** 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 25.1, 32.2, 32.3
 - **Design:** §8.3 ("Buildings and their repairs", "Coming soon", "Nodes and walking", "Which lesson stands on which node", fallback and themes)
 - **Depends on:** P8-08, P8-04, P8-06a (the run page a test-out sign opens), P9-08 (the coming-soon `locked.png` renders, the test-out sign and the Review node props this checklist looks at)
@@ -1236,7 +1246,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-09-L** (learn) Drill focus: why the server sends the stage uncapped and the scene caps it.
 
 ### P8-10 Campus scene: walking, restoration and the signpost
-`feature` `area:frontend` `Q33`
+`feature` `area:frontend` `Q33` `demo`
 - **Req:** 5.3, 5.4, 26.4
 - **Design:** §8.3 (walking along the waypoint graph, restoration change, "More in the list view" signpost)
 - **Depends on:** P8-09, P9-09, P9-06 and P9-07 (the Depot's and Head Office's stages and `restored.png`, without which chapters 2 and 3 show no restoration), P7-05, P7-06, P2-14 (the signpost case adds a lesson through the admin API as the demo admin)
@@ -1245,7 +1255,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-10-L** (learn) Drill focus: breadth-first search on the waypoint graph.
 
 ### P8-11 Roll port: the prototype scene on the production stack (the first alchemy task)
-`feature` `area:alchemy` `area:frontend` `Q33` `Q34` `name`
+`feature` `area:alchemy` `area:frontend` `Q33` `Q34` `name` `demo`
 - **Req:** 28.1, 28.3, 28.4, 28.5, 28.6, 28.7, 28.8, 28.10, 28.12, 32.1, 10.9
 - **Design:** §13.6, §13.3, §13.4, §13.5, §8.1 (`/admin/alchemy/prototype`), §8.7 (asset moves and credits)
 - **Depends on:** P8-01, P2-11, P9-01, P2-14 (the page is under `/admin/**`, so every check logs in as the demo admin)
@@ -1262,7 +1272,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **A-10** Tune the roll on the prototype (`prototypes/enhancement-roll/`, served with its `serve.py`; any time from now) or, once P8-11 is merged, on the ported page `/admin/alchemy/prototype`, and send the "Copy tuning as JSON" output, or say the defaults stand (D213, Req 28.10). Both pages read the same `ROLL_TUNING_DEFAULTS`, so a JSON copied from either applies to the port. `author` · **Depends on:** — · **Blocks:** P8-21, and through it P8-12 and P8-13 (Req 28.10: the roll is tuned before the rest of the alchemy UI is finished).
 
 ### P8-12 Alchemy page wired to the server
-`feature` `area:alchemy` `area:frontend` `Q29` `Q30` `Q33` `Q34`
+`feature` `area:alchemy` `area:frontend` `Q29` `Q30` `Q33` `Q34` `demo`
 - **Req:** 28.2, 28.9, 28.11, 20.1, 20.2, 20.3, 20.5, 20.13, 20.16, 10.9
 - **Design:** §13.1, §13.2, §12.3, §10.8 (alchemy tutorial), §8.1 (`/play/alchemy`)
 - **Depends on:** P8-11, P8-21 (the roll is tuned before the rest of the alchemy UI is finished, Req 28.10), P5-03, P4-17, P5-04 (the checklist forces outcomes with the presenter switch), P7-02 (admin grants give the test player the items and Coffee Beans each attempt needs), P2-14
@@ -1275,7 +1285,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-12-L** (learn) Drill focus: "outcome first, animation second" and why reload cannot change a roll.
 
 ### P8-13 Shop and desk pages
-`feature` `area:frontend` `area:economy`
+`feature` `area:frontend` `area:economy` `demo`
 - **Req:** 19.4, 19.5, 10.5, 10.6, 10.9, 10.10, 12.3, 20.10
 - **Design:** §8.1 (`/play/shop`, `/play/desk`), §11.3, §10.7, §8.6 (rarity labels)
 - **Depends on:** P8-12, P5-01, P4-08, P5-04, P7-02 (items at the glow tiers are made with grants and presenter-forced rolls), P9-10 (the item images the desk shows; the design gives a drawn fallback only to the alchemy scene, §13.6, so the desk and shop pages wait for the real images instead of inventing a fallback; the panel, P8-04, and the public profile, P8-14, show the desk as text and do not wait, as Questions for the author, entry 14, proposes), P8-21 (the alchemy UI is finished on the tuned roll, Req 28.10)
@@ -1284,7 +1294,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-13-L** (learn) Drill focus: why the shop and desk pages come after the roll port (§13.6).
 
 ### P8-14 Leaderboards page and public profile page
-`feature` `area:frontend` `area:leaderboard`
+`feature` `area:frontend` `area:leaderboard` `demo`
 - **Req:** 21.1, 21.2, 21.3, 21.4, 21.5, 21.8, 22.1, 22.2, 22.3, 22.4, 10.4
 - **Design:** §8.1 (`/leaderboards`, `/players/{username}`), §14
 - **Depends on:** P5-05, P5-07, P8-01, P5-04 and P7-02 (a `+13` announcement for the feed), P7-03 ("Former player" needs a deletion), P9-09 (the sprite image the profile shows)
@@ -1293,7 +1303,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-14-L** (learn) Drill focus: what a visitor can and cannot see on a profile.
 
 ### P8-15 Account page and the sprite picker images
-`feature` `area:frontend` `area:privacy` `Q8` `name`
+`feature` `area:frontend` `area:privacy` `Q8` `name` `demo`
 - **Req:** 12.3, 12.4, 12.5, 23.3, 21.5, 30.1, 2.16
 - **Design:** §8.1 (`/account`, `/register`), §18.2, §18.3, §8.7 (character atlases)
 - **Depends on:** P7-03, P7-04, P9-09, P2-12
@@ -1302,7 +1312,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-15-L** (learn) Drill focus: which account actions revoke which sessions.
 
 ### P8-16 Community pages
-`feature` `area:frontend` `area:community`
+`feature` `area:frontend` `area:community` `demo`
 - **Req:** 34.1, 34.3, 34.4, 34.12, 34.13, 34.14, 34.15, 34.16, 34.17
 - **Design:** §8.1 (`/play/community/**`), §15
 - **Depends on:** P6-06, P8-06c, P7-03 ("Former player" needs a deletion), P2-14 (an admin approves the entry the library shows)
@@ -1311,7 +1321,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-16-L** (learn) Drill focus: how content written by players is kept from becoming HTML.
 
 ### P8-17 Admin pages: dashboard, users and audit
-`feature` `area:frontend` `area:admin`
+`feature` `area:frontend` `area:admin` `demo`
 - **Req:** 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 14.9
 - **Design:** §8.1 (`/admin`, `/admin/users`, `/admin/users/{id}`, `/admin/audit`)
 - **Depends on:** P7-01, P7-02, P7-03 (the checklist deletes a user), P7-10, P2-13, P8-01, P2-14
@@ -1320,7 +1330,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-17-L** (learn) Drill focus: why the admin shell carries no data and the API is the authority.
 
 ### P8-18a Admin content pages, part 1: the content tree, chapter and lesson forms, publish and delete
-`feature` `area:frontend` `area:admin` `Q6`
+`feature` `area:frontend` `area:admin` `Q6` `demo`
 - **Req:** 14.1, 14.3, 14.7
 - **Design:** §8.1 (`/admin/content`), §19.2
 - **Depends on:** P7-05, P8-17, P2-14
@@ -1329,7 +1339,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-18a-L** (learn) Drill focus: how field and structural problem details reach the form; delete versus archive as the page shows it.
 
 ### P8-18b Admin content pages, part 2: the challenge editor for six types and hints
-`feature` `area:frontend` `area:admin` `Q6`
+`feature` `area:frontend` `area:admin` `Q6` `demo`
 - **Req:** 14.1, 14.3, 14.4
 - **Design:** §8.1 (`/admin/content`), §19.2 (`ChallengeAdminService`, `contentVersion`), §7.3 (challenge rows)
 - **Depends on:** P8-18a, P7-06, P2-14
@@ -1338,7 +1348,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-18b-L** (learn) Drill focus: the polymorphic challenge form and its request shape.
 
 ### P8-18c Admin content pages, part 3: the story-beat editor
-`feature` `area:frontend` `area:admin`
+`feature` `area:frontend` `area:admin` `demo`
 - **Req:** 14.1
 - **Design:** §8.1 (`/admin/content`), §19.2, §4.2 view B (`StoryBeat`, `DialogueLine`), §10.6 (Trusted, Wary and recap lines)
 - **Depends on:** P8-18a, P7-07, P2-14
@@ -1347,7 +1357,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-18c-L** (learn) Drill focus: how one beat line stores its alternatives; why the editor never renders lines as HTML.
 
 ### P8-18d Admin content pages, part 4: preview, rewards, milestones and shop offers
-`feature` `area:frontend` `area:admin`
+`feature` `area:frontend` `area:admin` `demo`
 - **Req:** 14.1, 14.6
 - **Design:** §8.1 (`/admin/content/lessons/{id}/preview`, `/admin/rewards`, `/admin/shop`), §19.2 (`PreviewService`)
 - **Depends on:** P8-18a, P7-07, P7-08, P8-06c, P2-14
@@ -1356,7 +1366,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-18d-L** (learn) Drill focus: why preview answers write nothing; retire versus delete for milestones and offers.
 
 ### P8-19 Admin pages: community queue, reports and blog editor
-`feature` `area:frontend` `area:admin`
+`feature` `area:frontend` `area:admin` `demo`
 - **Req:** 34.5, 34.6, 34.14, 14.8, 15.7
 - **Design:** §8.1 (`/admin/community`, `/admin/reports`, `/admin/blog`), §15.3, §15.5, §17.3
 - **Depends on:** P6-06, P6-10, P7-09, P5-08, P8-17, P2-14
@@ -1365,7 +1375,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-19-L** (learn) Drill focus: how the decision form carries `contentVersion`.
 
 ### P8-20 Sound check and the Safari fallback
-`feature` `area:frontend` `art` `solo`
+`feature` `area:frontend` `art` `solo` `demo`
 - **Req:** 32.1
 - **Design:** §8.6 (sound table, D208 jingles, the Safari check), §13.5
 - **Depends on:** P8-06c, P8-12, P9-04
@@ -1374,7 +1384,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - [ ] **P8-20-L** (learn) Drill focus: why jingles only at the D208 moments.
 
 ### P8-21 Apply the author's roll tuning
-`chore` `area:alchemy`
+`chore` `area:alchemy` `demo`
 - **Req:** 28.10, 28.12
 - **Design:** §13.6 (tuning pasted back into `roll-tuning.js`)
 - **Depends on:** A-10, P8-11
@@ -1383,7 +1393,7 @@ Every page task adds its checklist to `docs/checklists/<page>.md` (keyboard-only
 - **Done when:** `roll-tuning.js` holds the values of the author's JSON (or is unchanged if he kept the defaults), `node tools/roll-check.mjs` passes against `/admin/alchemy/prototype` (every preset, full and reduced motion, no console error), and the author ticks "feels right" in `docs/checklists/roll.md` after playing the presets on that page.
 
 ### P8-22 Accessibility and theme pass
-`test` `area:frontend`
+`test` `area:frontend` `demo`
 - **Req:** 32.2, 32.3, 5.2, 5.5, 10.10
 - **Design:** §8.6, §24.5
 - **Depends on:** every page task, P8-02 to P8-19 (including P8-06a–c and P8-18a–d)
@@ -1403,9 +1413,11 @@ P8-01 and P8-11 run earlier, in slot 0 of the Phase 5 map, and P8-21 runs beside
 | 5 | P8-20 (`solo`: may change `sound.js`) | — |
 | 6 | P8-22 (fixes across every page) | — |
 
+**The Compose demo.** Every Phase 8 task carries the `demo` label, because each ticks its checklist against the Compose demo. Inside a slot, the tasks write and test their code in parallel and take the demo one at a time for the checklist pass (process rule "Single-seat resources").
+
 **Waits on other phases.** A Phase 8 task starts only when its dependencies in other phases are merged, whatever its slot: P8-09 needs P9-08; P8-10 needs P9-06 and P9-07; P8-13 needs P9-10 (which itself follows P8-12, so P8-13 starts after slot 2's P8-12 and the P9-10 render); P8-12 and P8-13 need P8-21 (after A-10 and P8-11, beside any Phase 5 slot), P5-04 and P7-02; P8-14 needs P5-04, P7-02, P7-03 and P9-09; P8-15 and P8-16 need P7-03; P8-17 needs P7-03, and P8-18a and P8-19, which follow P8-17, wait with it; P8-10 needs P7-05 and P7-06; P8-07 and P8-19 wait for the P6-11 merge; every admin-page task and P8-11 need P2-14.
 
-**Shared files.** Each page task writes its own page controller (process rule "One page controller per page task") and otherwise its own templates, scripts and CSS. The exceptions are files that a task extends after an earlier task created them: `panel.html` is shared by P8-04, P8-09 and P8-10; `run.js` by P8-06a, P8-06b and P8-06c; `alchemy-scene.js` by P8-11, P8-12 and P9-11; `content.html` by P8-18a, P8-18b and P8-18c, which merge in that order (P8-18d has its own pages and controller). Each of these sets merges one after another.
+**Shared files.** Each page task writes its own page controller (process rule "One page controller per page task") and otherwise its own templates, scripts and CSS. The exceptions are files that a task extends after an earlier task created them: `panel.html` is shared by P8-04 and P8-09; `campus-scene.js` by P8-08, P8-09 and P8-10; `run.js` by P8-06a, P8-06b and P8-06c; `alchemy-scene.js` by P8-11, P8-12 and P9-11; `content.html` by P8-18a, P8-18b and P8-18c, which merge in that order (P8-18d has its own pages and controller). Each of these sets merges one after another.
 
 ## Phase 9 — Art and sound pipeline (parallel track)
 
@@ -1413,8 +1425,8 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 
 **Already on `main`.** The Ruth pilot (P9-12) merged with fd12392 and was approved by D221; it brought `art/tools/requirements.txt` (`pillow==13.0.0`), `art/.gitignore` (`vendor/`, `__pycache__/`), `art/.gitattributes`, `art/sources.json` and `art/outputs.json` with their entries, `art/licenses/kenney-modular-characters.txt`, `art/parts/kenney-modular-characters/`, `art/portraits/` and `art/tools/assemble_portraits.py`. A separate run then merged all 12 portraits with 7aa3631 (P9-13, P9-14): the four recipes in `art/portraits/`, Ruth in the D221 glasses-low form (also rewriting the pilot file), the twelve `{static}/images/portraits/<character>-<expression>.png` files at 320 × 320, their provenance entries, and `CREDITS.md`, which therefore already exists on `main`.
 
-### P9-01 Art toolchain and provenance files
-`art` `chore` `area:art`
+### P9-01 Art toolchain and provenance files (setup only, no render; the rig pilot P9-02 is the first art task, §8.7)
+`chore` `area:art`
 - **Req:** 15.9
 - **Design:** §8.7 ("Repository layout", "Versions"), §2 (art toolchain)
 - **Depends on:** P1-01
@@ -1438,7 +1450,7 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 - [ ] **P9-02-L** (learn) Drill focus: why one rig for every render; what the 2:1 camera angles do.
 
 ### P9-03 Rig pilot, part 2: the Annex stages and the manifest builder
-`art` `feature` `area:art`
+`art` `feature` `area:art` `blender-mcp`
 - **Req:** 5.3, 5.1, 5.6
 - **Design:** §8.7 ("Rendering", "Checks", `build_manifest.py`, `art/scenes/campus.json`), §8.3, D199
 - **Depends on:** P9-02, A-06, P3-05
@@ -1469,7 +1481,7 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 - **Done when:** every ground, road and prop entry of `art/scenes/campus.json` is rendered, `build_manifest.py` prints no skipped tile or prop, `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes, and a screenshot of the P8-08 spike page (`/play/campus-spike`, or the campus page once P8-09 has replaced it) with all tiles is attached to the task.
 
 ### P9-06 The Depot: stages, restored look and animations
-`art` `area:art`
+`art` `area:art` `blender-mcp`
 - **Req:** 5.3
 - **Design:** §8.3, §8.7
 - **Depends on:** P9-03, P9-04, A-06
@@ -1477,7 +1489,7 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 - **Done when:** the manifest lists the Depot `complete: true` and `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
 
 ### P9-07 Head Office: stages, restored look and animations
-`art` `area:art`
+`art` `area:art` `blender-mcp`
 - **Req:** 5.3
 - **Design:** §8.3, §8.7
 - **Depends on:** P9-03, P9-04, A-06
@@ -1485,7 +1497,7 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 - **Done when:** the manifest lists Head Office `complete: true` and `./mvnw test -Dtest='AssetManifestTest,CreditsTest'` passes.
 
 ### P9-08 Coming-soon buildings, signs and the Review node
-`art` `area:art`
+`art` `area:art` `blender-mcp`
 - **Req:** 5.6, 25.1, 26.2
 - **Design:** §8.3 ("Coming soon"), §8.7 ("Gaps the packs do not fill": the Greenhouse and possibly the Gatehouse in Blender)
 - **Depends on:** P9-03, P9-04, A-06
@@ -1507,7 +1519,7 @@ Art tasks run beside the backend phases from the start of Phase 2: their files (
 - [ ] **P9-09-L** (learn) Drill focus: how an atlas maps frames; why the pivot is at the feet.
 
 ### P9-10 Desk items and materials
-`art` `area:art`
+`art` `area:art` `blender-mcp`
 - **Req:** 10.9, 10.12, 28.2
 - **Design:** §8.7 (desk items at 256 px and 64 px icons, materials, the Coffee Bean and Rubber Duck models, the drawn Lucky Commit icon)
 - **Depends on:** P9-02, P9-04, A-06, P4-07, P8-12 (the alchemy page that shows the images)
@@ -1575,6 +1587,8 @@ P9-12, A-09, P9-13 and P9-14 are done (fd12392, D221, 7aa3631).
 
 Slot 4's tasks build in parallel but merge one at a time under the "Provenance files are append-only" rule, because each adds entries to `art/sources.json`, `art/outputs.json` and `CREDITS.md`, and P9-05 to P9-08 also change `art/scenes/campus.json` and the generated `{static}/maps/campus.json` (re-run `build_manifest.py` after each rebase). P9-11 also merges after P8-12 because both change `alchemy-scene.js`.
 
+Tasks labelled `blender-mcp` (P9-03 in slot 2; P9-06, P9-07, P9-08 and P9-10 in slot 4) take the Blender MCP session one at a time; their headless `blender --background` renders and their tool code still run in parallel (process rule "Single-seat resources").
+
 ## Phase 10 — Demo, quality gates and delivery
 
 ### P10-01a Demo data seeder, part 1: the players' progress, streaks, reputation and beats
@@ -1591,7 +1605,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - [ ] **P10-01a-L** (learn) Drill focus: why the seeder writes through services; which rows must agree for a seeded player's level, streak and beats to look right.
 
 ### P10-01b Demo data seeder, part 2: items, enhancement history, announcements, the community author and the blog posts
-`feature` `area:delivery`
+`feature` `area:delivery` `demo`
 - **Req:** 17.4, 15.11
 - **Design:** §21.2 (`DemoDataSeeder`), §4.7, §14.3, §15
 - **Depends on:** P10-01a, P5-03, P5-05, P6-03, P5-08, P3-10
@@ -1605,13 +1619,13 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 ### P10-02 Route catalogue completeness
 `test` `area:security`
 - **Req:** 18.7, 3.2, 3.3, 3.4, 3.5, 3.6, 18.1
-- **Design:** §24.3
+- **Design:** §24.3, §24.1 (the validation table for every §7.3 row), §7.3
 - **Depends on:** every task that adds a route (P2 to P8)
-- **Files:** `{test}/security/AuthorizationMatrixIT.java` (the "only mapped routes" filter removed; a new test fails if a `RouteCatalog` entry has no handler)
-- **Done when:** `./mvnw verify -Dit.test=AuthorizationMatrixIT` passes with every route of §7.4 run as anonymous, PLAYER and ADMIN (session routes with and without a cookie), and every page of §8.1 requested as anonymous, player and admin.
+- **Files:** `{test}/security/AuthorizationMatrixIT.java` (the "only mapped routes" filter removed; a new test fails if a `RouteCatalog` or `PageRouteCatalog` entry without the `localOnly` flag has no handler, and the matrix checks the `localOnly` entries, which have no handler in the `test` profile, separately: ADMIN gets `404` (§24.3: the presenter routes are `404` in `test` and `prod`), and the other roles get the chain's usual refusal before routing, `401` anonymous and `403` PLAYER on the API routes, `302 /login?next=…` anonymous and `404` PLAYER on the page), `{test}/common/RequestValidationCoverageTest.java` (scans `com.destiny` with `ClassPathScanningCandidateComponentProvider` for `@RestController` classes, collects the type of every `@RequestBody` parameter, and fails for each record with no `<Record>ValidationTest` class on the test classpath; process rule "Request validation tests")
+- **Done when:** `./mvnw verify -Dit.test=AuthorizationMatrixIT` passes with every route of §7.4 run as anonymous, PLAYER and ADMIN (session routes with and without a cookie), every page of §8.1 requested as anonymous, player and admin, and the presenter routes and `/admin/alchemy/prototype` answering `404` to an ADMIN; `./mvnw test -Dtest=RequestValidationCoverageTest` passes, and fails when one `*ValidationTest` class is moved away for the check (and moved back). `BrunoCollectionTest` (P10-03) still requires a Bruno request for the `localOnly` routes, because the collection runs against `local`.
 
 ### P10-03 Bruno collection skeleton, setup, anonymous folder and its checks
-`test` `feature` `area:delivery` `Q25` `name`
+`test` `feature` `area:delivery` `Q25` `name` `demo`
 - **Req:** 18.5, 18.1, 3.5, 3.2, 3.3
 - **Design:** §24.4 ("Logins and tokens", "Checks on the collection", "Limits per run")
 - **Depends on:** P10-01b, P10-02
@@ -1624,7 +1638,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - [ ] **P10-03-L** (learn) Drill focus: how the collection logs in three roles without the cookie jar; why ids must come from runtime variables.
 
 ### P10-04 Bruno folder 10-learning
-`test` `area:delivery` `Q1` `name`
+`test` `area:delivery` `Q1` `name` `demo`
 - **Req:** 18.5
 - **Design:** §24.4 ("Fixtures": lessons 1 and 2, review, mentor, beats, report)
 - **Depends on:** P10-03
@@ -1632,7 +1646,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 10-learning` passes: P passes `hello-checkout`, answers `making-decisions` with one deliberate wrong first answer, finishes a review that empties the pool, sends one mentor message (`200` or `503 AI_UNAVAILABLE`), marks beats seen and reports a problem; `./mvnw test -Dtest=BrunoCollectionTest` passes with `10-learning` no longer pending.
 
 ### P10-05 Bruno folder 20-economy-alchemy
-`test` `area:delivery` `Q29` `name`
+`test` `area:delivery` `Q29` `name` `demo`
 - **Req:** 18.5
 - **Design:** §24.4 (grant, purchase, desk, quote, duck refusal, presenter, enhancement)
 - **Depends on:** P10-04
@@ -1640,7 +1654,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 10-learning 20-economy-alchemy` passes, including the `+1` quote with `useRubberDuck=true` → `400 DUCK_NOT_APPLICABLE` and a presenter-forced `SUCCESS`; `./mvnw test -Dtest=BrunoCollectionTest` passes with the folder no longer pending.
 
 ### P10-06 Bruno folder 30-community
-`test` `area:delivery` `name`
+`test` `area:delivery` `name` `demo`
 - **Req:** 18.5
 - **Design:** §24.4 (the seeded author's submission, re-queued pre-check, reject; P's solve and vote)
 - **Depends on:** P10-03
@@ -1648,7 +1662,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 30-community` passes, the author's pending count returns to 1, and `./mvnw test -Dtest=BrunoCollectionTest` passes with the folder no longer pending.
 
 ### P10-07 Bruno folder 40-admin-content
-`test` `area:delivery` `name`
+`test` `area:delivery` `name` `demo`
 - **Req:** 18.5
 - **Design:** §24.4 (draft chapter `bruno-{{runId}}` on `lab`, lesson, challenge, beat, reward, milestone, offer, post, preview, promotion, delete order)
 - **Depends on:** P10-03
@@ -1656,7 +1670,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `bru run --env local 00-setup 40-admin-content` passes, every `DELETE` really deletes (`404` afterwards), and the seeded community entry ends `PUBLISHED`; `./mvnw test -Dtest=BrunoCollectionTest` passes with the folder no longer pending.
 
 ### P10-08 Bruno folders 50-admin-users and 60-account-teardown
-`test` `area:delivery` `name`
+`test` `area:delivery` `name` `demo`
 - **Req:** 18.5
 - **Design:** §24.4 (`50-admin-users`, `60-account-teardown`)
 - **Depends on:** P10-05, P10-06, P10-07
@@ -1664,15 +1678,15 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** the full `bru run --env local` passes and `./mvnw test -Dtest=BrunoCollectionTest` passes with no pending file, so every `RouteCatalog` route has a request.
 
 ### P10-09 Bruno repeatability and rate-limit check
-`test` `area:delivery` `name`
+`test` `area:delivery` `name` `demo`
 - **Req:** 18.5
 - **Design:** §24.4 ("repeatable", "Writes to seeded records", "Limits per run")
 - **Depends on:** P10-08
 - **Files:** `bruno/destiny/README.md` (how to run, the reset command, the five-runs-per-hour limit)
-- **Done when:** two full runs straight after each other pass, a sixth run within the hour fails at registration with `429 RATE_LIMITED`, and `docker compose down -v && docker compose up` restores the seeded state.
+- **Done when:** after `docker compose restart app` (the rate-limit buckets are in memory, so the partial runs of P10-03 to P10-08 no longer count), two full runs straight after each other pass, three more full runs pass, and a sixth full run within the same hour fails at registration with `429 RATE_LIMITED`, and `docker compose down -v && docker compose up` restores the seeded state.
 
 ### P10-10 Exposure and secrets sweep
-`test` `area:security`
+`test` `area:security` `demo`
 - **Req:** 17.3, 18.4, 23.6
 - **Design:** §6.1 (verification sweep), §6.8
 - **Depends on:** P10-08
@@ -1722,7 +1736,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** the PDF exports with 7–11 slides, a timed read-through of the slide part takes about 3 minutes, and the author approves the draft.
 
 ### P10-15 Demo script and kit
-`docs` `area:delivery` `name`
+`docs` `area:delivery` `name` `demo`
 - **Req:** 17.7, 17.1
 - **Design:** §12.5 (presenter switch), §21.2, §24.4 (reset before a demo)
 - **Depends on:** P10-01b, P8-21
@@ -1742,7 +1756,7 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 - **Done when:** `docs/checklists/design-review-conformance.md` lists every §26 finding with its evidence (a test name, a file or a checklist line) and no row is left without one, or each missing one has a board task.
 
 ### P10-17 Release check
-`test` `area:delivery`
+`test` `area:delivery` `demo`
 - **Req:** 17.1, 18.5, 18.6, 18.7
 - **Design:** §24 (all), §21.2
 - **Depends on:** every earlier task
@@ -1768,6 +1782,8 @@ Slot 4's tasks build in parallel but merge one at a time under the "Provenance f
 
 P10-04 to P10-08 each edit `src/test/resources/bruno/pending-folders.txt`, so they merge one after another.
 
+Tasks labelled `demo` in the same slot (P10-04, P10-06 and P10-07 in slot 4; P10-09 and P10-10 in slot 6; P10-15 in slot 7) take the Compose demo one at a time, each starting from `docker compose down -v` so its Bruno run meets the seeded state and fresh rate-limit buckets; their code work still runs in parallel (process rule "Single-seat resources").
+
 ## Cross-phase order at a glance
 
 ```
@@ -1781,6 +1797,7 @@ A-13 (Phase 0) ─► A-18 rename scope (for (a) or (b)) ─► A-04, P1-01;  A-
 P9-08 ─► P8-09;  P9-06, P9-07 ─► P8-10;  P8-12 ─► P9-10 ─► P8-13
 A-05 ─► A-06 ─► P9 (rig pilot P9-02/P9-03 first, with the whole layout; runs beside P2–P8) ─► P9-04 ─► P9-09 ─► P8-08 campus spike
 P6-09, P6-10 (branches) ─► P6-11 latency gate ─► merge of all three
+P7-05 ─► P7-06 ─► P6-06 ─► P7-03   (P6 and P7 interleave: P6-06 needs P7-06, P7-03 needs P6-06)
 P9-12, A-09, P9-13, P9-14 done (fd12392, D221, 7aa3631);  A-11 ─► P3-10 ─► P10-01b
 P10-17 ─► A-14 ─► A-16
 ```
@@ -1864,7 +1881,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | §6.9 | P1-04, P3-02 |
 | §7.1 | P1-04 |
 | §7.2 | P1-02, P1-04 |
-| §7.3 | P2-02, P2-05, P2-13, P3-02, P4-17, P6-01, P7-07, P7-09, P8-18b |
+| §7.3 | P2-02, P2-05, P2-13, P3-02, P4-17, P6-01, P7-07, P7-09, P8-18b, P10-02 |
 | §7.4 | P2-05, P2-06, P2-09, P2-13, P4-08, P4-10, P4-11, P4-15, P4-16, P4-17, P4-18, P4-19, P5-01, P5-03, P5-04, P5-05, P5-07, P5-08, P6-02, P6-03, P6-04, P6-06, P6-09, P6-10, P7-01, P7-02, P7-03, P7-05, P7-06, P7-07, P7-08, P7-09, P7-10, P8-04, P10-13 |
 | §8.1 | P2-12, P8-02, P8-03, P8-04, P8-05, P8-11, P8-12, P8-13, P8-14, P8-15, P8-16, P8-17, P8-18a, P8-18b, P8-18c, P8-18d, P8-19, P10-12 |
 | §8.2 | P2-11, P2-12, P8-01 |
@@ -1938,7 +1955,7 @@ The binding order notes of the design are kept: the first migration task proves 
 | §22.3 | P1-08 |
 | §22.4 | P1-08, P3-09 |
 | §23 | P1-04, P6-05, P6-10 |
-| §24.1 | P3-04, P4-01, P4-02, P4-03, P4-05, P4-13, P4-15, P6-01, P6-08, P6-10, P9-04 |
+| §24.1 | P3-04, P4-01, P4-02, P4-03, P4-05, P4-13, P4-15, P6-01, P6-08, P6-10, P9-04, P10-02 |
 | §24.2 | P1-01, P2-06, P2-08, P2-10, P4-08, P4-11, P4-12, P5-01, P5-05, P6-03, P6-05, P6-07, P6-09, P6-11, P7-01, P7-03, P7-06, P7-10 |
 | §24.3 | P2-03, P10-02 |
 | §24.4 | P10-03, P10-04, P10-05, P10-06, P10-07, P10-08, P10-09, P10-15 |
@@ -1981,3 +1998,4 @@ Each entry is an ambiguity found while planning, with its background and a propo
 12. **Status code for a session-chain `POST` without `Content-Type: application/json`.** §6.7 makes that header one of the three CSRF layers of the session chain but gives no status for a refusal, and D228 (Q1) allowed only `202`, `405`, `413` and `503` beyond 18.1's list. *Proposed:* `415 Unsupported Media Type` with the new problem code `UNSUPPORTED_MEDIA_TYPE` (§23 has no row for it), the status Spring MVC itself gives when a route's `consumes` does not match, applying Q1's principle ("allowed where it is the correct code"). P1-04 adds the code to `ProblemCode` and the `ProblemWriter` that filters use; P2-04's `JsonContentTypeFilter` sends it, also for the bodyless refresh route, so `api.js` (P2-12), `SessionFlowIT` (P2-06) and the Bruno renewal request (P10-03) send `Content-Type: application/json` on every session-chain `POST`; the README table (P10-13) lists it. A design revision would add the row to §23. The alternative is `403 ORIGIN_REJECTED`, which stays inside 18.1's list but names the wrong cause.
 13. **Renaming "Destiny" to "Marrowby & Teale".** `DECISIONS.md` (603d0dd, "Open" table) records that the author likes the in-story company name and suggests it replace all references to "Destiny", with the scope still being asked. Requirements and design both name the product "Destiny", so any rename starts with a revision of both. *Proposed:* decide the scope in author task A-18, which blocks A-04 (the repository name) and P1-01 (the package, the artifact and the configuration keys); until A-18 says otherwise, the plan uses "Destiny". Every task that uses the name carries the board label `name`, so a rename touches only those tasks: (a) **user-visible text only** changes P2-02 (the reserved username `destiny`, §6.3), P2-08 (the reset mail text), P2-11 (the site name in the layout and titles), P2-14 (the demo admin `admin@destiny.local`), C-05, A-11, P3-05 and P3-10 (the "meet Destiny" post and its public slug `learn-java-free-meet-destiny`), P7-04 and P8-15 (the export file `destiny-export.json`), P8-02 (the landing page), P8-03 (the blog and RSS titles), P10-12 and P10-13 (the README), P10-14 (the slides), P10-15 (the demo script) and A-04 (the repository name); (b) **also code names** adds P1-01 (the package `com.destiny` and the artifact), P1-02 (the `destiny.*` keys and the `destiny_session` cookie), P1-05 (the `DESTINY_*` variables and Compose), P1-06 (the database user `destiny`), P2-04, P2-05, P2-10, P4-19, P5-04, P6-07 and P8-07 (the `destiny.*` keys and `DESTINY_*` variables they use), P8-01 and P8-11 (the mute key `destiny.muted`), P10-03 to P10-09 (the collection folder `bruno/destiny/`), P1-04 (`DestinyException`) and P10-11 (the scanned package `com.destiny`), and every `{main}` and `{test}` path follows the new package; (c) **no rename** changes nothing. A-13's trademark check then also covers "Marrowby & Teale" as the product's name.
 14. **Desk items on the player panel and the public profile.** Design §14.5 shows "the equipped desk with enhancement levels and glow tiers" on the profile, §10.7 defines glow tiers as an effect drawn on the desk, Req 10.9 asks for a visual effect that steps up at +7, +10, +13 and +15, and Req 22's user story is "I want others to see my desk". The item images exist only after P9-10, which needs Blender and the MCP add-on (A-05, A-06), and the design gives a drawn fallback only to the alchemy scene (§13.6). *Proposed:* the panel (P8-04) and the public profile (P8-14) show each equipped item as text (slot, item name, `+n`, and the glow tier as a styled text badge whose colour steps up at `+7`, `+10`, `+13` and `+15`), so neither waits for the art; the item images appear on `/play/desk`, `/play/shop` and `/play/alchemy` (P8-12, P8-13, P9-10). *Alternative:* both pages wait for P9-10 and show the item images with their glow; P8-04 and P8-14 then depend on P9-10, and P8-04 moves after P9-10 in the Phase 8 map.
+15. **The challenge format spec is outside version control.** Design §4.8 ("Challenges, from `docs/challenges/chapter-N.md`") says the format is fixed by each file's header and `.agents/tasks/challenges-v1/format.md`. `.gitignore` ignores `.agents/`, so that file (196 lines: the file header, headings, per-type templates and common rules) exists only in the main checkout; agent worktrees, the GitHub Actions run (P1-07) and the public repository (A-14) would not have the converter's documented input format. *Proposed:* P3-03 commits a byte-for-byte copy as `docs/challenges/FORMAT.md`, and the converter's Javadoc and `SeedConverterTest` point at it; the design's wording is updated to that path in its next revision. The alternative is to un-ignore that one file, which would put an agent working folder into the public repository.
