@@ -421,6 +421,7 @@ Resolved by the agent from earlier decisions (author may veto any):
 | # | Decision |
 |---|---|
 | D240 | The presentation's **"Big Mistake" slide is the name clash**: the first company name, "Hollowell & Finch", was almost identical to a real online store (the author caught it himself), and the payment provider's first name, "PayPlume", was a live website. Lesson: check names against the real world before building on them. The author rejected "designing too much" as a mistake: the brief only needs an MVP and the full design was intended to go beyond it. |
+| D241 | **About Me slide facts (from the author):** from Venezuela, living in Spain for 10 years; favourite programming language is C; loves Korean grind-heavy MMORPGs (the root of the alchemy system: Silkroad Online / BDO); likes driving to the Costa Brava beaches in summer. Presentation deadline about 09:00 on Saturday 12 Dec 2026. |
 
 ## Open
 
