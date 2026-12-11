@@ -429,6 +429,49 @@ The body's `type` (`MULTIPLE_CHOICE`, `PREDICT_OUTPUT`, `SPOT_THE_BUG`, `FILL_IN
 | PATCH | `/api/admin/shop-offers/{id}` | Admin | `{active}` | `200` offer | `400`, `404` |
 | DELETE | `/api/admin/shop-offers/{id}` | Admin | none | `204`; an offer somebody bought is deactivated instead, so the purchase history keeps pointing at it | `404` |
 
+### `RunController` (package `learning`)
+
+Answers are graded on the server. Options, fix options and lines are sent in an order shuffled per run, and `optionId` is the position in that shown list, so a view never reveals which stored option is correct.
+
+| Method | Path | Role | Request | Success | Errors |
+|---|---|---|---|---|---|
+| GET | `/api/me/roadmap` | Player | none | `200` `{chapters[{id, title, buildingKey, lessons[{id, slug, title, kind, state}]}]}`, `state` is `LOCKED`, `AVAILABLE`, `IN_PROGRESS` or `COMPLETED` | `401`, `403` |
+| POST | `/api/me/runs` | Player | `{lessonId}` | `201` `{id, lessonId, lessonTitle, mode, status, answered, total, scorePercent, passed, current}`, `Location: /api/me/runs/{id}`; `200` with the open run when one exists; `mode` is `REPLAY` for a passed lesson | `400`, `403 LESSON_LOCKED`, `404` |
+| GET | `/api/me/runs/{runId}` | Player | none | `200` run with its current challenge view (`null` when finished) | `404` (unknown or someone else's) |
+| POST | `/api/me/runs/{runId}/answers` | Player | `{challengeId, contentVersion, answer}`; `answer` is `{optionId}`, `{text}`, `{lineNumber, fixOptionId}` or `{lineKeys}` by type | `200` `{correct, explanation, correctAnswer, xp, level, storyPoints, materials, reputation, run}` | `400 ANSWER_SHAPE_MISMATCH`, `404`, `409 NOT_CURRENT_CHALLENGE` / `ALREADY_ANSWERED` / `CHALLENGE_CHANGED` (with the fresh view in `current`) |
+
+### `EnhancementController` (package `alchemy`)
+
+The server decides the outcome with `SecureRandom` in the same transaction that spends the materials and stores the attempt; the page animates the stored result afterwards.
+
+| Method | Path | Role | Request | Success | Errors |
+|---|---|---|---|---|---|
+| GET | `/api/me/enhancement-quote` | Player | `?ownedItemId=&useLuckyCommit=&useRubberDuck=` | `200` `{ownedItemId, itemName, currentLevel, targetLevel, chanceBasisPoints, breakdown, coffeeBeans, failureBand, failstacks, affordable, fullRollRequired}` | `400` / `400 DUCK_NOT_APPLICABLE`, `403 ALCHEMY_LOCKED`, `404` (unknown, someone else's or destroyed item), `409 MAX_LEVEL` |
+| POST | `/api/me/enhancements` | Player | `{ownedItemId, useLuckyCommit, useRubberDuck, expectedChanceBasisPoints}` | `201` `{attemptId, item{levelBefore, levelAfter, glowTierBefore, glowTierAfter, destroyed, …}, outcome, chanceBasisPoints, failstacksAfter, materialsUsed, wallet, presentation{fullRollRequired}, …}`, `Location: /api/me/enhancements/{id}` | `400`, `403 ALCHEMY_LOCKED`, `404`, `409 INSUFFICIENT_MATERIALS` (with `missing`) / `MAX_LEVEL` / `CHANCE_CHANGED` (with `currentChanceBasisPoints`) |
+| GET | `/api/me/enhancements` | Player | `?page=0&size=20` (size 1–50) | `200` `{items[{id, itemName, startLevel, targetLevel, coffeeBeansUsed, luckyCommitUsed, rubberDuckUsed, chanceBasisPoints, outcome, createdAt}], page, size, totalItems}`, newest first | `400` |
+| GET | `/api/me/enhancements/{attemptId}` | Player | none | `200` the stored result, as returned by the attempt | `404` |
+
+### `LeaderboardController` (package `leaderboard`)
+
+| Method | Path | Role | Request | Success | Errors |
+|---|---|---|---|---|---|
+| GET | `/api/leaderboards/alchemy` | User | none | `200` `{entries[≤50]{rank, display{username, levelLabel}, itemName, level}, me{rank, level} or null}`: each player's best non-destroyed item, ties to whoever reached the level first | `401` |
+
+### Pages (`PageController`, `AdminPageController`)
+
+Thymeleaf HTML shells under the same security headers (strict CSP, no inline script or style). Each page's script calls the API with the Bearer token kept in `sessionStorage` and sends the visitor to `/login` without one; the API decides what a caller may see.
+
+| Path | Page |
+|---|---|
+| `/` | Landing page |
+| `/register`, `/login` | Registration and login |
+| `/play` | Player panel: level, XP, wallet, the roadmap as a list, desk items |
+| `/play/runs/{runId}` | Lesson play, all six challenge types |
+| `/play/shop` | Shop |
+| `/play/alchemy` | Alchemy: the enhancement roll ported from the approved prototype |
+| `/leaderboards` | Alchemy leaderboard |
+| `/admin`, `/admin/content` | Admin start page; chapters and lessons with create, rename and delete |
+
 ### Health (Spring Boot Actuator)
 
 | Method | Path | Role | Request | Success | Errors |
@@ -440,18 +483,23 @@ The body's `type` (`MULTIPLE_CHOICE`, `PREDICT_OUTPUT`, `SPOT_THE_BUG`, `FILL_IN
 ```text
 src/main/java/com/marrowbyteale/
   account/      users, registration, login, GET /api/me
-  admin/        local demo accounts
+  admin/        local demo accounts, admin pages
+  alchemy/      odds, the enhancement transaction, attempt history
   common/       clock, randomness, start-up tasks, problem details, validation annotations, config properties
-  content/      chapters, lessons, the challenge hierarchy, admin CRUD, ContentValidator, syllabus seeder
+  content/      chapters, lessons, the challenge hierarchy, admin CRUD, ContentValidator, player views, seeder
   economy/      wallet, shop, purchases, admin shop offers
-  learning/     lesson progress
+  leaderboard/  the alchemy leaderboard
+  learning/     runs, answers, unlock rules, roadmap, lesson progress, graders
   player/       player profile, wallet and reputation, public profile
-  progression/  daily goal
+  progression/  level curve, XP calculator, daily goal
   reward/       the reward hierarchy, owned desk items, inventory
   security/     filter chains, JWT encoder and decoder, password hashing
+  web/          public and player pages
 src/main/resources/
-  db/migration/ Flyway V1__accounts … V5__economy
+  db/migration/ Flyway V1__accounts … V7__alchemy
   seed/         catalog.json and syllabus/chapter-1..3.json
+  templates/    Thymeleaf pages (layout, public, play, admin, error)
+  static/       css, js (lib, pages, scenes: the ported roll), images, sounds, vendor/phaser-3.90.0
 ```
 
 Each feature package holds its entities, repositories, services and controllers; DTOs are records in its `dto/` subpackage.
@@ -487,20 +535,13 @@ These are deliberate shortcuts against the design, each to be replaced by the de
 - The demo password comes from `.env` instead of a documented literal, because no secret may be in git.
 - The 15 desk item names and descriptions in `seed/catalog.json` are placeholders until the content names them.
 - The CI build badge arrives with the GitHub Actions workflow (P1-07).
+- Gameplay: no Phaser campus (the roadmap is an HTML list), no practice round, test-out, review sessions, hints, mentor, story beats, run expiry, mastery, streaks, daily goal or daily caps; a replay pays XP at ×0.25 and no Story Points; no rate limit on answers and rolls, no presenter switch, no announcements, and the leaderboard is ranked per request without the 10-second cache. The weekly XP board is not built.
+- Pages are public HTML shells that send the visitor to `/login` in JavaScript when no token is stored, because there is no session cookie.
 
 ### Planned for the slice, not on `main` yet
 
-These are the later tiers of the slice; the notes file says which of them landed.
+These are the last tier of the slice; the notes file says whether they landed.
 
-- **P2-11** Site layout, theme and error pages; **P2-12** Auth pages and the API client
-- **P3-07** Challenge views and shuffling
-- **P4-04** Learning entities and repositories; **P4-10** Roadmap; **P4-11** Run start, resume, expiry and hints (start and resume only); **P4-12** Answer submission; **P4-13** Lesson results, pass rewards and test-out effects (pass rewards only)
-- **P5-03** Enhancement quote, attempt and history; **P5-05** Leaderboards and the announcement feed (the alchemy board only)
-- **P8-01** Shared front-end modules and vendored libraries; **P8-02** Landing, privacy and terms pages (landing only); **P8-04** Player panel and the roadmap list view
-- **P8-06a**, **P8-06b**, **P8-06c** Lesson run page for all six challenge types (without the practice round)
-- **P8-11** Roll port: the prototype scene on the production stack; **P8-12a** Alchemy page, part 1: wired to the server
-- **P8-13** Shop and desk pages (shop only); **P8-14** Leaderboards page and public profile page (board only); **P8-17** and **P8-18a** Admin pages (a content page only)
-- **P10-04** Bruno folder 10-learning
 - **P1-07** Continuous integration workflow
 - **P6-07** AI provider configuration and chat memory; **P6-09** Mentor service, routes and retention (OpenAI only, or the in-character "unavailable" answer)
 
@@ -520,6 +561,15 @@ These are the later tiers of the slice; the notes file says which of them landed
 - **P7-07** Admin story beats, rewards, milestones and shop offers: shop offers are in; the rest is not.
 - **P10-01a** Demo data seeder: the three demo accounts are in; their progress, streaks, reputation and story beats are not.
 - **P10-11**, **P10-12**, **P10-13** Diagrams and README against the final code: this README describes the slice.
+- **P4-11** Run start, resume, expiry and hints: start and resume are in; expiry and hints are not.
+- **P4-13** Lesson results, pass rewards and test-out effects: the score, the pass mark and the first-pass rewards are in; mastery, replay rewards and test-out are not.
+- **P5-05** Leaderboards and the announcement feed: the alchemy board is in; the weekly XP board and the feed are not.
+- **P8-02** Landing, privacy and terms pages: the landing page is in.
+- **P8-06a**, **P8-06b**, **P8-06c** Lesson run page: all six challenge types are in; the practice round, keyboard shortcuts and the story panel are not.
+- **P8-12a** Alchemy page, part 1: wired to the server, including the "Show result" replay; the desk view of glow tiers is not.
+- **P8-13** Shop and desk pages: the shop is in; equipping desk items is not.
+- **P8-14** Leaderboards page and public profile page: the alchemy board is in; the public profile page is not.
+- **P8-17**, **P8-18a** Admin pages: a start page and a chapters-and-lessons page are in; users, metrics and the challenge editor are not.
 
 ### Not started
 
@@ -549,7 +599,7 @@ A sandbox that compiles and runs the player's own code, a branching story, more 
 
 ## Resources
 
-- **Art:** the campus tiles and the dialogue portraits are built from [Kenney](https://kenney.nl) packs under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): [City Kit (Roads) 2.2](https://kenney.nl/assets/city-kit-roads) for the road tiles rendered through the Blender rig, and [Modular Characters](https://kenney.nl/assets/modular-characters) for the heads, hair, shirts, sleeves and face parts of the 12 portraits. The portraits' props are drawn for this project. Full credits, the packs' licence files and the provenance of every file are in [`CREDITS.md`](CREDITS.md) and [`art/`](art/).
+- **Art:** the campus tiles and the dialogue portraits are built from [Kenney](https://kenney.nl) packs under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): [City Kit (Roads) 2.2](https://kenney.nl/assets/city-kit-roads) for the road tiles rendered through the Blender rig, and [Modular Characters](https://kenney.nl/assets/modular-characters) for the heads, hair, shirts, sleeves and face parts of the 12 portraits. The portraits' props are drawn for this project. The enhancement roll uses Kenney's Particle Pack, UI Pack, Game Icons, Furniture Kit, Food Kit, Sci-Fi Sounds, Digital Audio, Interface Sounds, Impact Sounds and Music Jingles (all CC0), drawn with [Phaser 3.90.0](https://phaser.io) (MIT). Full credits, the packs' licence files and the provenance of every file are in [`CREDITS.md`](CREDITS.md) and [`art/`](art/).
 - **Documentation used:** [Spring Boot reference](https://docs.spring.io/spring-boot/reference/), [Spring Security: OAuth 2.0 resource server, JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html), [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/), [Hibernate ORM user guide: inheritance](https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html#entity-inheritance), [Flyway](https://documentation.red-gate.com/flyway), [MySQL 8.4 reference manual](https://dev.mysql.com/doc/refman/8.4/en/), [RFC 9457 Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457), [Bruno](https://docs.usebruno.com/), [Marp](https://marp.app/), [Mermaid class diagrams](https://mermaid.js.org/syntax/classDiagram.html).
 - **Project documents:** the [requirements](.kiro/specs/marrowby-teale/requirements.md), the [design](.kiro/specs/marrowby-teale/design.md), the [task plan](.kiro/specs/marrowby-teale/tasks.md) and the [decision log](DECISIONS.md).
 
