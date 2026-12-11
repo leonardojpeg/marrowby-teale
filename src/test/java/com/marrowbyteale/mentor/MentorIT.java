@@ -8,12 +8,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.marrowbyteale.account.UserRepository;
+import com.marrowbyteale.learning.AnswerService;
+import com.marrowbyteale.learning.dto.AnswerRequest;
 import com.marrowbyteale.support.AnswerKeys;
 import com.marrowbyteale.support.TestApi;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -29,10 +34,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -80,6 +87,12 @@ class MentorIT {
     private UserRepository users;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private AnswerService answers;
+    @Autowired
+    private TransactionTemplate transactions;
+    @Autowired
+    private JdbcTemplate jdbc;
 
     private JsonNode call(ResultActions actions) throws Exception {
         return JSON.readTree(actions.andReturn().getResponse().getContentAsString());
@@ -190,6 +203,53 @@ class MentorIT {
         answer(mvc, player, runId, next, AnswerKeys.correctAnswer(adminView(admin, nextId), next))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.xp.firstTryBonus").value(gradable));
+    }
+
+    /**
+     * Review T6-1: a message that waits for the run lock while an answer holds it must see that answer once it commits,
+     * and must not write the item back as unanswered (which would let the player be paid for it twice).
+     */
+    @Test
+    void aMessageThatWaitsForTheRunLockSeesTheAnswerThatHeldIt() throws Exception {
+        String admin = TestApi.adminToken(mvc, users, passwordEncoder);
+        String player = TestApi.registerPlayer(mvc, TestApi.uniqueName("mnl"));
+        long lessonId = firstChapterLessons(player).get(0).get("id").asLong();
+        JsonNode started = startRun(player, lessonId);
+        long runId = started.get("id").asLong();
+        JsonNode view = started.get("current");
+        long challengeId = view.get("challengeId").asLong();
+        long playerId = jdbc.queryForObject("select player_id from runs where id = ?", Long.class, runId);
+        AnswerRequest request = new AnswerRequest(challengeId, view.get("contentVersion").asInt(),
+                JSON.convertValue(AnswerKeys.correctAnswer(adminView(admin, challengeId), view),
+                        AnswerRequest.Payload.class));
+        CountDownLatch answered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        // The answer's transaction stays open, holding the run lock, until the message is waiting for that lock.
+        CompletableFuture<Void> answer = CompletableFuture.runAsync(() -> transactions.executeWithoutResult(status -> {
+            answers.submit(playerId, runId, request);
+            answered.countDown();
+            try {
+                release.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }));
+        assertThat(answered.await(10, TimeUnit.SECONDS)).isTrue();
+        CompletableFuture<Integer> message = CompletableFuture.supplyAsync(() -> {
+            try {
+                return mentor(mvc, player, lessonId, challengeId, "Help?").andReturn().getResponse().getStatus();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        Thread.sleep(500);
+        release.countDown();
+        answer.get(10, TimeUnit.SECONDS);
+        assertThat(message.get(10, TimeUnit.SECONDS)).as("the answered challenge is no longer current").isEqualTo(404);
+        Boolean firstAnswerCorrect = jdbc.queryForObject(
+                "select first_answer_correct from run_items where run_id = ? and challenge_id = ?", Boolean.class,
+                runId, challengeId);
+        assertThat(firstAnswerCorrect).as("the committed answer survives").isNotNull();
     }
 
     @Test

@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,9 +88,14 @@ public class MentorService {
     @SuppressWarnings("removal")
     public MentorReply reply(long playerId, long lessonId, MentorMessageRequest request) {
         ChatModel model = chatModels.getIfAvailable();
+        // Only the id is read here, outside the transaction, so the transaction below can start with the run lock.
+        Long openRunId = request.challengeId() == null ? null
+                : runs.findFirstByPlayerIdAndLessonIdAndStatusOrderByIdDesc(playerId, lessonId, RunStatus.IN_PROGRESS)
+                        .map(Run::getId)
+                        .orElse(null);
         // Access is checked even without a model, so a locked lesson is a 403 whether or not the AI is up.
         Context context = transactions.execute(status -> prepare(playerId, lessonId, request.challengeId(),
-                model != null));
+                openRunId, model != null));
         if (model == null) {
             throw unavailable();
         }
@@ -118,13 +124,15 @@ public class MentorService {
         return new MentorReply(reply);
     }
 
-    private Context prepare(long playerId, long lessonId, Long challengeId, boolean giveUpBonus) {
+    private Context prepare(long playerId, long lessonId, Long challengeId, Long openRunId, boolean giveUpBonus) {
         if (challengeId == null) {
             return new Context(prompt.system(availableLesson(playerId, lessonId), null), null, null, false);
         }
-        // Lock order of §3.3: the run first, as the answer path does, so a message and an answer run one by one.
-        Run run = runs.findFirstByPlayerIdAndLessonIdAndStatusOrderByIdDesc(playerId, lessonId, RunStatus.IN_PROGRESS)
-                .flatMap(open -> runs.findByIdAndPlayerIdForUpdate(open.getId(), playerId))
+        // Lock order of §3.3: the run first, by its primary key as the answer path does, so a message and an answer run
+        // one by one. The lock is the transaction's first statement: InnoDB takes the REPEATABLE READ snapshot at the
+        // first plain read, so the item reads below see an answer that committed while this waited for the lock.
+        Run run = Optional.ofNullable(openRunId)
+                .flatMap(id -> runs.findByIdAndPlayerIdForUpdate(id, playerId))
                 .filter(Run::isOpen)
                 .orElseThrow(() -> notCurrent(lessonId, challengeId));
         RunItem item = runItems.findByRunIdOrderByPosition(run.getId()).stream()

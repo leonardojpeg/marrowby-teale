@@ -199,5 +199,7 @@ Done on `feat/ci-mentor`.
 
 ### Review findings (non-blocking)
 
-- none yet
+- Fixed (blocking, T6-1): the mentor's transaction read the open run with a plain read before taking the run lock, so under MySQL's REPEATABLE READ it kept a snapshot from before a concurrent answer and could write the answered item back as unanswered (a second payout). It now reads only the run id outside the transaction and starts the transaction with the run's `FOR UPDATE` lock by primary key, as the answer path does; `MentorIT` holds an answer open while a message waits and checks that `first_answer_correct` survives.
+- T6-2: there is no per-player burst limit on model calls (design ?17.2 step 1, 5 per minute). It matters only with `MARROWBYTEALE_AI_PROVIDER=openai`: a logged-in player can send unlimited calls at the author's cost, each capped at 400 output tokens. Future Work with the daily quota (P6-09).
+- T6-3: when two messages about the same challenge run in parallel and the first one's model call fails after the second one's succeeds, the first-try bonus comes back although the player got help. This needs parallel requests plus a model failure, and the impact is one ?1.5 bonus.
 - Found while building: when a route has both a constrained path variable and a validated body (for example `POST /api/me/runs/{runId}/answers`), Spring reports body errors through `HandlerMethodValidationException`, and `ProblemDetailsAdvice` named the field `request` instead of the body field. It now uses the field name of a `FieldError`.
