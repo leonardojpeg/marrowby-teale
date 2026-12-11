@@ -166,10 +166,13 @@ Built on `feat/gameplay-pages`.
 - `mvn -B verify`: exit 0, Surefire 198 tests and Failsafe 76 tests (incl. `RunFlowIT`, `EnhancementIT`, `SecurityMatrixIT` with the 9 new routes, `BrunoCoverageTest`).
 - `scripts/run-bruno.ps1` against the app: 104 of 104 requests, 178 of 178 tests passed. One earlier run stopped with a Node crash (exit `0xC0000409`) after 60 requests that had all passed; the next run was green.
 - `node tools/page-check.mjs`: 11 page checks, no console error, no CSP violation, no off-origin request; the F key fused a fresh player's keyboard and the roll played to its end.
+- After the review fixes: `mvn -B verify` exit 0 (Surefire 200, Failsafe 76), `scripts/run-bruno.ps1` 104 of 104 requests and 178 of 178 tests, `node tools/page-check.mjs` 11 of 11 pages OK.
 
-### Review findings (non-blocking)
+### Review findings
 
-- none yet
+- T5-1 (blocking, fixed): a workplace scenario moved reputation on every answer, replays included, without bounds. Reputation now changes, and the answer returns `reputation`, only on the player's first answer to that scenario, and each department is clamped to −100…+100 (design §10.6). `ReputationTest` covers the clamp, and `RunFlowIT` replays lesson 1.1 and checks that the stored reputation is still the first run's.
+- T5-2 (non-blocking, fixed): `safeNext` on the login page accepted `/<tab>/evil.example`, which the URL parser turns into another host. It now resolves the value with `new URL(value, location.origin)` and keeps it only when the origin is the app's own.
+- Found while re-running the suite: `AuthFlowIT.aTamperedTokenIs401` changed the token's last character, whose two low bits are unused in Base64url, so about one run in sixteen sent a still-valid token and failed. The test now changes the signature's first character.
 
 ## Tier 6 — CI and mentor
 
