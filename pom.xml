@@ -3,57 +3,31 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
-    <!-- Design §2: the Spring Boot BOM decides every Spring-managed version; only the libraries it does not manage are pinned below. -->
+    <!-- Design §2: the Spring Boot BOM decides every Spring-managed version. -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>4.2.0</version>
         <relativePath/>
     </parent>
-
     <groupId>com.marrowbyteale</groupId>
     <artifactId>marrowby-teale</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>Marrowby &amp; Teale</name>
     <description>A Java learning game: lessons, story and alchemy in one Spring Boot application.</description>
-
     <licenses>
         <license>
             <name>MIT</name>
             <url>https://opensource.org/license/mit</url>
         </license>
     </licenses>
-
     <properties>
         <java.version>25</java.version>
-
-        <!-- Design §2: not managed by the Boot BOM, so pinned here. -->
-        <spring-ai.version>2.1.0</spring-ai.version>
-        <bucket4j.version>8.23.0</bucket4j.version>
-        <commonmark.version>0.33.0</commonmark.version>
-        <owasp-html-sanitizer.version>20261110.1</owasp-html-sanitizer.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
-
-        <!-- Design §24.2: the real-model test (tag "ollama") is excluded by default; the ollama profile clears this property.
-             A property is used because a value written literally in <configuration> is not overridden by -D. -->
-        <it.excludedGroups>ollama</it.excludedGroups>
     </properties>
-
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>org.springframework.ai</groupId>
-                <artifactId>spring-ai-bom</artifactId>
-                <version>${spring-ai.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
     <dependencies>
-        <!-- Design §2: application starters. -->
+        <!-- Design §2: application starters. Session JDBC, mail, Spring AI, Bucket4j, commonmark, the HTML
+             sanitizer and Caffeine join again with the features that need them (presentation-slice notes). -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -80,14 +54,6 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-session-jdbc</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-mail</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
         <dependency>
@@ -103,51 +69,13 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
-
-        <!-- Design §2 and §17.4: Spring AI, versions from the Spring AI BOM. -->
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-ollama</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-openai</artifactId>
-        </dependency>
-
-        <!-- Design §2: pinned libraries and Caffeine (Boot-managed). -->
-        <dependency>
-            <groupId>com.bucket4j</groupId>
-            <artifactId>bucket4j_jdk17-core</artifactId>
-            <version>${bucket4j.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.commonmark</groupId>
-            <artifactId>commonmark</artifactId>
-            <version>${commonmark.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.commonmark</groupId>
-            <artifactId>commonmark-ext-gfm-tables</artifactId>
-            <version>${commonmark.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
-            <artifactId>owasp-java-html-sanitizer</artifactId>
-            <version>${owasp-html-sanitizer.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.ben-manes.caffeine</groupId>
-            <artifactId>caffeine</artifactId>
-        </dependency>
-
         <!-- Design §2: Lombok only for JPA entities; kept out of the jar. -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
-
-        <!-- Design §2 and §24: test starters and Testcontainers, versions from the Boot BOM. -->
+        <!-- Design §2 and §24: test starters, versions from the Boot BOM. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
@@ -158,28 +86,7 @@
             <artifactId>spring-boot-starter-security-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-testcontainers</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>testcontainers-mysql</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>testcontainers-ollama</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.awaitility</groupId>
-            <artifactId>awaitility</artifactId>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <!-- Design §2: Boot 4 no longer puts Lombok on the annotation-processor path implicitly. -->
@@ -196,7 +103,7 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
-            <!-- Unit tests: *Test classes, no Spring context and no Docker (./mvnw test). -->
+            <!-- Unit tests: *Test classes, no Spring context and no database (mvn test). -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -206,7 +113,8 @@
                     </includes>
                 </configuration>
             </plugin>
-            <!-- Integration tests: *IT classes against Testcontainers (./mvnw verify). -->
+            <!-- Integration tests: *IT classes against the local MySQL test database marrowbyteale_test
+                 (scripts/local-mysql.ps1 must be running; mvn verify). -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
@@ -214,7 +122,6 @@
                     <includes>
                         <include>**/*IT.java</include>
                     </includes>
-                    <excludedGroups>${it.excludedGroups}</excludedGroups>
                 </configuration>
             </plugin>
             <plugin>
@@ -231,18 +138,9 @@
             </plugin>
         </plugins>
     </build>
-
     <profiles>
-        <!-- Design §24.2 (P6-11): -Pollama clears the exclusion and runs only the real-model tests. -->
-        <profile>
-            <id>ollama</id>
-            <properties>
-                <it.excludedGroups></it.excludedGroups>
-                <groups>ollama</groups>
-            </properties>
-        </profile>
         <!-- Process rule "no dead code": -Punused-check fails the build on an unused private member, local, parameter or import.
-             Off by default so a tool problem never blocks ./mvnw verify; P10-17 requires it green. -->
+             Off by default so a tool problem never blocks mvn verify; P10-17 requires it green. -->
         <profile>
             <id>unused-check</id>
             <build>
