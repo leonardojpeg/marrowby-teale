@@ -26,6 +26,20 @@ public class WalletService {
         lockedProfile.getWallet().addStoryPoints(amount);
     }
 
+    /** Spends a material the caller has already checked; the wallet refuses a negative balance all the same. */
+    public void debitMaterial(PlayerProfile lockedProfile, Material material, int amount) {
+        creditMaterial(lockedProfile, material, Math.negateExact(amount));
+    }
+
+    public static int balance(PlayerProfile profile, Material material) {
+        Wallet wallet = profile.getWallet();
+        return switch (material) {
+            case COFFEE_BEAN -> wallet.getCoffeeBeans();
+            case LUCKY_COMMIT -> wallet.getLuckyCommits();
+            case RUBBER_DUCK -> wallet.getRubberDucks();
+        };
+    }
+
     public void creditMaterial(PlayerProfile lockedProfile, Material material, int amount) {
         Wallet wallet = lockedProfile.getWallet();
         switch (material) {
