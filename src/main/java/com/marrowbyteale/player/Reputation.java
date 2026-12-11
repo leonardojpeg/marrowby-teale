@@ -24,4 +24,11 @@ public class Reputation {
     static Reputation neutral() {
         return new Reputation();
     }
+
+    /** Applies a workplace scenario choice's effect on the three departments (Requirement 6.10). */
+    public void apply(int securityDelta, int operationsDelta, int managementDelta) {
+        security = Math.addExact(security, securityDelta);
+        operations = Math.addExact(operations, operationsDelta);
+        management = Math.addExact(management, managementDelta);
+    }
 }

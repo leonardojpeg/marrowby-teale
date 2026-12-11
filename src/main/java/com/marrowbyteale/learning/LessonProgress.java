@@ -65,4 +65,16 @@ public class LessonProgress {
         this.lesson = lesson;
         this.mastery = Mastery.ATTEMPTED;
     }
+
+    /** Keeps the best score of any finished run; mastery ratings are Future Work in the slice. */
+    public void recordScore(int scorePercent) {
+        bestScorePercent = Math.max(bestScorePercent, scorePercent);
+    }
+
+    public void markPassed(Instant now) {
+        if (!passed) {
+            passed = true;
+            passedAt = now;
+        }
+    }
 }

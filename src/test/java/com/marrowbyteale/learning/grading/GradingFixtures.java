@@ -30,6 +30,11 @@ final class GradingFixtures {
             }
 
             @Override
+            public long nextLong() {
+                return random.nextLong();
+            }
+
+            @Override
             public void nextBytes(byte[] bytes) {
                 throw new UnsupportedOperationException();
             }

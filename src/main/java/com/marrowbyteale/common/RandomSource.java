@@ -6,5 +6,7 @@ public interface RandomSource {
     /** A uniformly distributed value in {@code [0, bound)}. */
     int nextInt(int bound);
 
+    long nextLong();
+
     void nextBytes(byte[] bytes);
 }

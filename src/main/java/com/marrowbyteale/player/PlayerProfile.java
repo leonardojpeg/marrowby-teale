@@ -140,4 +140,31 @@ public class PlayerProfile {
     public void unlockAlchemy() {
         alchemyUnlocked = true;
     }
+
+    /** Adds XP and moves the level to {@code newLevel}, which the caller computes from the level curve. */
+    public void gainXp(int xp, int newLevel) {
+        if (xp < 0 || newLevel < level) {
+            throw new IllegalArgumentException("XP and levels only go up.");
+        }
+        totalXp = Math.addExact(totalXp, xp);
+        level = newLevel;
+    }
+
+    /** Every failure adds one failstack, a destruction and a duck save included (design §12.2 step 9). */
+    public void addFailstack() {
+        failstacks++;
+    }
+
+    public void resetFailstacks() {
+        failstacks = 0;
+    }
+
+    /** The all-time record shown on the public profile, kept even after the item is destroyed (§12.4). */
+    public void recordEnhancement(int enhancementLevel, String itemName, Instant now) {
+        if (enhancementLevel > recordEnhancementLevel) {
+            recordEnhancementLevel = enhancementLevel;
+            recordItemName = itemName;
+            recordReachedAt = now;
+        }
+    }
 }
