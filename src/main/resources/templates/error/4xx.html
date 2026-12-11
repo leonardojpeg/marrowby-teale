@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Page not found')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <h1>Something went wrong. We're as surprised as you are.</h1>
+  <p class="lead">This page cannot be shown. Check the address, or log in and try again.</p>
+  <p><a class="button primary" href="/">Back to the start</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
