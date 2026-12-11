@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Alchemy')}"></head>
+<body>
+<!-- The page around the box goes dark on a failure (design §13.5); alchemy.js sets its opacity through the CSSOM. -->
+<div class="roll-dim" id="roll-dim" aria-hidden="true"></div>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="wide">
+  <div class="actions">
+    <h1>Alchemy</h1>
+    <button id="mute" class="mute" type="button" aria-pressed="false">
+      <img id="mute-icon" src="/images/ui/audioOn.png" alt="" width="20" height="20">
+      <span id="mute-label">Sound on</span>
+    </button>
+  </div>
+  <p class="notice error" id="page-error" role="alert" hidden></p>
+  <p class="notice" id="alchemy-locked" hidden>Alchemy opens when you pass your first lesson.
+    <a href="/play">Go to my desk</a></p>
+  <div class="alchemy-layout" id="alchemy" hidden>
+    <section class="alchemy-stage" aria-label="Alchemy box">
+      <div id="game"></div>
+      <p id="roll-result" role="status" aria-live="polite"></p>
+      <p class="keys">Keys: <kbd>F</kbd> Fuse, <kbd>Q</kbd> quick roll (+1 to +3), <kbd>Esc</kbd> skip the animation.</p>
+    </section>
+    <aside class="alchemy-panel" aria-label="Alchemy controls">
+      <p id="renderer-warning" class="notice error" role="alert" hidden>This browser is drawing without WebGL, so the
+        glows, the purple dust and the item greying do not show. The result is the same.</p>
+      <fieldset id="roll-controls">
+        <legend>Fuse</legend>
+        <label class="row">Item
+          <select id="item"></select>
+        </label>
+        <label class="row check"><input type="checkbox" id="lucky"> Lucky Commit in its slot</label>
+        <label class="row check"><input type="checkbox" id="duck"> Rubber Duck in its slot</label>
+        <dl>
+          <dt>Level</dt><dd id="q-levels">–</dd>
+          <dt>Success chance</dt><dd id="q-chance">–</dd>
+          <dt>Coffee Beans needed</dt><dd id="q-beans">–</dd>
+          <dt>Failstacks</dt><dd id="q-failstacks">–</dd>
+          <dt>If it fails</dt><dd id="q-failure">–</dd>
+        </dl>
+        <p class="hint" id="q-breakdown"></p>
+        <p class="hint" id="q-afford" hidden>Not enough materials for this attempt. <a href="/play/shop">Visit the shop</a>.</p>
+        <div class="actions">
+          <button type="button" id="btn-fuse" class="primary" disabled>Fuse</button>
+          <button type="button" id="btn-quick" disabled>Quick roll (+1 to +3)</button>
+          <button type="button" id="btn-skip" disabled>Skip animation</button>
+          <button type="button" id="btn-replay" hidden>Show result</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Materials</legend>
+        <dl>
+          <dt>Coffee Beans</dt><dd id="w-beans">–</dd>
+          <dt>Lucky Commits</dt><dd id="w-lucky">–</dd>
+          <dt>Rubber Ducks</dt><dd id="w-ducks">–</dd>
+        </dl>
+      </fieldset>
+      <fieldset>
+        <legend>Last result</legend>
+        <dl id="last-result"><dt>Outcome</dt><dd>–</dd></dl>
+      </fieldset>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<!-- Phaser and the scene are classic scripts (the prototype's, ported, design §13.6); the page logic is a module. -->
+<script src="/vendor/phaser-3.90.0/phaser.min.js"></script>
+<script src="/js/scenes/roll-tuning.js"></script>
+<script src="/js/scenes/roll-art.js"></script>
+<script src="/js/scenes/alchemy-scene.js"></script>
+<script type="module" src="/js/pages/alchemy.js"></script>
+</body>
+</html>
