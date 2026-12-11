@@ -14,5 +14,14 @@ A learn task is done when the author has answered the drills in a session with a
 
 Add one row per learn file, in task order, when the file is first committed, and update its status as it moves on.
 
+The `MVP-*` files walk through the backend of the presentation slice by area instead of by task, because one area spans several tasks. Their Task column lists the `tasks.md` ids each file covers, and they are ordered by the first of those ids.
+
 | Task | Learn file | Status |
 |---|---|---|
+| P1-01, P1-02 (local part), P1-03 | [`MVP-project-and-config.md`](MVP-project-and-config.md) | walkthrough written |
+| P1-04, P3-02, P7-05, P7-06, P7-07 | [`MVP-rest-and-validation.md`](MVP-rest-and-validation.md) | walkthrough written |
+| P2-01, P3-01, P4-06, P5-01 (entities and schema) | [`MVP-data-model.md`](MVP-data-model.md) | walkthrough written |
+| P2-04, P2-05, P2-06, P2-09 (`GET /api/me`) | [`MVP-security.md`](MVP-security.md) | walkthrough written |
+| P2-14, P3-03, P3-06, P4-07 (catalogue) | [`MVP-seed.md`](MVP-seed.md) | walkthrough written |
+| P3-08, P4-01, P5-01, P5-02 (odds), P5-07 | [`MVP-services-and-game-rules.md`](MVP-services-and-game-rules.md) | walkthrough written |
+| P10-02, P10-03, P10-05 (economy), P10-07, P10-08 (`GET /api/me`) | [`MVP-tests-and-bruno.md`](MVP-tests-and-bruno.md) | walkthrough written |
