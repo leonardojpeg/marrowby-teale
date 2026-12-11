@@ -69,7 +69,7 @@ The issuer, the user id as the subject, and the issue and expiry times. There is
 401 means "I don't know who you are": no token, a wrong signature, an expired token, or a user who was disabled. It comes with a `WWW-Authenticate: Bearer` header. 403 means "I know who you are, but your role may not do this", for example a player calling `/api/admin/chapters`.
 
 **18. How are the roles enforced?**
-There are two roles, `PLAYER` and `ADMIN`, and one URL rule table in `SecurityConfig`. Registration and login are public, `/api/me/**` and the shop need `PLAYER`, `/api/admin/**` needs `ADMIN`, and any other `/api/**` path is denied. Registration has no role field, so nobody can sign up as an admin. A test, `SecurityMatrixIT`, reads every route from Spring and checks each one with no token, a player token and an admin token.
+There are two roles, `PLAYER` and `ADMIN`, and one URL rule table in `SecurityConfig`. Registration, login and the public profile `GET /api/players/{username}` are open to anyone. `GET /api/me` needs any logged-in user, admins included. The rest of `/api/me/**` and the shop need `PLAYER`, `/api/admin/**` needs `ADMIN`, and any other `/api/**` path is denied. Registration has no role field, so nobody can sign up as an admin. A test, `SecurityMatrixIT`, reads every route from Spring and checks each one with no token, a player token and an admin token.
 
 **19. Can a player read another player's data?**
 No. Routes under `/api/me` never take a user id; the player is always the one in the token. Nested ids, like a purchase id, are looked up together with that player's id, and a stranger's id answers 404, so it does not even confirm the row exists.
@@ -114,10 +114,10 @@ Feature-branch workflow: one branch per piece of work, like `feat/backend-core` 
 
 ## The enhancement roll
 
-*If the alchemy page is not in the build, say: "The roll you see is my approved prototype, which decides in the browser. In the product the server decides it, and that server code is the next thing to build." Then give the answers below as the design.*
+*If the alchemy page is not in the build, say: "The roll you see is my approved prototype, which decides in the browser. In the product the server decides it, and that server code is on my Future Work list." Then give the answers below as the design.*
 
 **30. How do you make the roll fair?**
-The server decides, never the browser. `EnhancementService` rolls with a `SecureRandom`-backed source: a number from 0 to 9 999 is compared with the chance in basis points. `java.util.Random` is not used, because its next numbers can be predicted from earlier ones.
+The server decides, never the browser. `EnhancementService` rolls with a `SecureRandom`-backed source: a number from 0 to 9 999 is compared with the chance in basis points. `java.util.Random` is not used for the roll, because its next numbers can be predicted from earlier ones. I only use a seeded `java.util.Random` for shuffling answer options, where I want the same order every time and nothing is at stake.
 
 **31. Why is the outcome decided before the animation?**
 If the browser decided, a player could reload or edit the page until they win. So the browser sends the request, the server saves the result, and only after the 201 does the animation play the stored result. Reloading, closing or skipping the animation cannot change it.
@@ -132,10 +132,10 @@ From +1 to +3 a failure only costs the materials, from +4 to +9 it resets the it
 
 **34. Did you do the AI bonus?**
 *If the mentor is in the build:* Yes, a mentor in the lesson page, played by Ruth from the story, using Spring AI with OpenAI. She gets the question and the player's message but never the answer key, so she cannot give it away. Without a key it answers in character, "Ruth is in a meeting", and the rest of the app keeps working.
-*If it is not:* Not in tonight's build. It is fully designed: a mentor with chat memory and tool calling, and an AI pre-check for community challenges. It is the first thing on my Future Work list.
+*If it is not:* Not in tonight's build. It is fully designed: a mentor with chat memory and tool calling, and an AI pre-check for community challenges. It is on my Future Work list.
 
 ## What would you do next
 
 **35. What would you build next?**
-First the parts of the design I simplified: the Spring Session login with refresh and logout, and the one-command Docker demo with a local Ollama model, so anyone can clone and run it. Then the Phaser campus map, the full AI mentor with tool calling, and rate limiting.
+First the parts of the design I simplified: the Spring Session login with refresh and logout, and the one-command Docker demo with a local Ollama model, so anyone can clone and run it. Then anything from tonight's plan that did not land, like the server-side roll or the mentor. Then the Phaser campus map, the full AI mentor with tool calling, and rate limiting.
 

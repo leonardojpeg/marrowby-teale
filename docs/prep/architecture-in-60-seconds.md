@@ -8,9 +8,9 @@ Marrowby & Teale is one Spring Boot application with one MySQL database. The cod
 
 Follow one player. They log in with POST /api/sessions. The login service checks the password against its BCrypt hash and returns a signed JWT. From then on the browser sends that token in the Authorization header. On every request, Spring Security checks the signature and the expiry, loads the user from the database and gives them their role. One rule table decides whether that role may call the route: 401 if we don't know who you are, 403 if your role may not.
 
-Then the player presses Fuse. The browser posts to /api/me/enhancements. The enhancement service locks the player's profile, checks the materials, rolls with SecureRandom, spends the materials and saves the result, all in one transaction. Only after the 201 does the browser play the animation for the stored result.
+Then the player presses Fuse. The browser posts to /api/me/enhancements. The enhancement service locks the player's profile, checks the materials, spends them, rolls with SecureRandom and saves the result, all in one transaction. Only after the 201 does the browser play the animation for the stored result.
 
-*If the alchemy page is not in the build, end the last paragraph with: "That last step is designed and is the next thing I build; today you can see the roll in my prototype."*
+*If the alchemy page is not in the build, end the last paragraph with: "That last step is designed and on my Future Work list; today you can see the roll in my prototype."*
 
 ## Whiteboard sketch
 
@@ -42,7 +42,7 @@ Draw the stack first, then number the requests beside it.
   2  GET  /api/me/inventory          Bearer             -> 200 items + wallet
   3  GET  /api/me/enhancement-quote  Bearer             -> 200 exact chance + cost
   4  POST /api/me/enhancements       Bearer             -> lock profile, check,
-                                                           roll, spend, save
+                                                           spend, roll, save
                                                         -> 201 { outcome }
   5  browser plays the animation for the outcome it was given
 ```

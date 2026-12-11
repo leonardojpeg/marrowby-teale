@@ -19,7 +19,7 @@ Where the evidence for each part of the final-project brief lives, so you can po
 | Project management tool | 3, Excellent | Board https://github.com/users/leonardojpeg/projects/1; its planned organisation is the "Board" section of `.kiro/specs/marrowby-teale/tasks.md` (one milestone per phase P0 to P10, coloured labels by kind and area); task ids in commit scopes such as `feat(P2-05)` | Level 3 needs every tracked task closed. Before 09:00, close the MVP items and move the rest to a clearly named Future Work column or milestone |
 | Git and GitHub | 3, Excellent | `git log --merges --oneline` shows one `--no-ff` merge per feature branch (`feat/backend-core`, `feat/bruno-and-tests`, `docs/readme`, `docs/presentation`, …); Conventional Commit messages with task ids; `tasks.md` "Process rules" (feature-branch workflow) | Days with work have 10 to 40 commits on `main`, but 4 Dec has one and some days have none. If asked, say early work was planning, done in larger blocks |
 | Presentation and demo | 3, Excellent | `docs/presentation/slides.md` (Marp source, 8 slides), `docs/presentation/slides.pdf`, `docs/presentation/demo-script.md` (2-minute script with a backend-only fallback) | Rehearse with a timer: 3 minutes of slides, 2 of demo |
-| Bonus: extra features | 2, Good if the mentor landed; otherwise 1, Fair | *(if landed)* `mentor/MentorService.java`, `mentor/MentorController.java`, test `MentorIT` (stub model, no answer key in the prompt), README AI setup; in any case the enhancement system: `alchemy/OddsCalculator.java`, `alchemy/EnhancementService.java` *(if landed)*, tests `alchemy/OddsCalculatorTest.java`, `alchemy/EnhancementIT.java` *(if landed)*, and the approved roll prototype `prototypes/enhancement-roll/` | Without the mentor, present the alchemy system and its secure randomness as the extra feature, and the AI design as Future Work |
+| Bonus: extra features | 2, Good if the mentor landed; otherwise 1, Fair | *(if landed)* `mentor/MentorService.java`, `mentor/MentorController.java`, test `MentorIT` (stub model, no answer key in the prompt), `.env.example` (`MARROWBYTEALE_AI_PROVIDER`, `OPENAI_API_KEY`); in any case the enhancement system: `alchemy/OddsCalculator.java`, `alchemy/EnhancementService.java` *(if landed)*, tests `alchemy/OddsCalculatorTest.java`, `alchemy/EnhancementIT.java` *(if landed)*, and the approved roll prototype `prototypes/enhancement-roll/` | Without the mentor, present the alchemy system and its secure randomness as the extra feature, and the AI design as Future Work |
 
 ## README sections the brief asks for
 
@@ -38,7 +38,7 @@ The README is written by tonight's build with exactly these headings, in this or
 | Team members | `## Team members` | Leonardo Cuevas, GitHub `leonardojpeg` |
 | (extra, for documentation level 3) | `## License` | MIT, link to `LICENSE` |
 
-Check on the morning: the board line in Extra links must be the real URL above, not a placeholder.
+Check on the morning: the board line in Extra links must be the real URL above, not a placeholder. If the mentor landed, README "Setup" must also say how to turn on the AI with `MARROWBYTEALE_AI_PROVIDER` and `OPENAI_API_KEY`, because the brief wants AI setup and keys in the README. If it does not, do not claim README AI setup as evidence.
 
 ## Deliverables and technical requirements
 
