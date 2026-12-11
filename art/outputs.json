@@ -15,6 +15,18 @@
       "pillow": "13.0.0",
       "sha256": "9af167b33355c5cef7d65f1daeef2214180718e756d2883e104d735913c16f97"
     },
+    "src/main/resources/static/images/campus/tiles/road-straight.png": {
+      "sources": [
+        "blender-job-pilot-tile",
+        "kenney-city-kit-roads"
+      ],
+      "job": "pilot-tile",
+      "tool": "art/tools/render.py",
+      "rig": "art/rig/rig.py",
+      "rigSha256": "d3f5b971053c70fd02e7f89858ef58f91f7cd74aa2db56097d65dc46c9db60f9",
+      "blender": "5.3.0",
+      "sha256": "5f9ea483b76e440813730bdcf34d0f5aaad85b9559384aca062a89492c8690cc"
+    },
     "src/main/resources/static/images/portraits/barty-neutral.png": {
       "sources": [
         "kenney-modular-characters",
