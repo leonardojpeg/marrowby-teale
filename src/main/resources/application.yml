@@ -54,6 +54,12 @@ marrowbyteale:
     jwt-secret: ${MARROWBYTEALE_JWT_SECRET:}
   economy:
     registration-story-points: 100
+    # Design §11.2: a first pass pays 40 Story Points and 3 Coffee Beans, plus 2 more with a 50% chance.
+    lesson-pass-story-points: 40
+    lesson-pass-coffee-beans: 3
+    lesson-pass-bonus-coffee-beans: 2
+    scenario-first-answer-story-points: 5
+    story-points-per-level-reached: 10
   demo:
     seed: false
     password: ${MARROWBYTEALE_DEMO_PASSWORD:}

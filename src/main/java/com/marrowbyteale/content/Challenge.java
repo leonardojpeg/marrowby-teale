@@ -104,4 +104,11 @@ public abstract class Challenge {
     public void bumpContentVersion() {
         contentVersion++;
     }
+
+    /** Takes the challenge out of new runs while keeping it for the attempts and runs that point at it (§19.2). */
+    public void archive(Instant now) {
+        archived = true;
+        position = null;
+        updatedAt = now;
+    }
 }

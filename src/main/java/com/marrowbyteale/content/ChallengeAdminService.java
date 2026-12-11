@@ -7,6 +7,8 @@ import com.marrowbyteale.common.error.NotFoundException;
 import com.marrowbyteale.common.error.ProblemCode;
 import com.marrowbyteale.content.dto.ChallengeAdminView;
 import com.marrowbyteale.content.dto.ChallengeRequest;
+import com.marrowbyteale.learning.AttemptRepository;
+import com.marrowbyteale.learning.RunItemRepository;
 import java.util.List;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
@@ -20,14 +22,18 @@ public class ChallengeAdminService {
     private final LessonRepository lessons;
     private final ContentValidator validator;
     private final ContentAssembler assembler;
+    private final AttemptRepository attempts;
+    private final RunItemRepository runItems;
     private final GameClock clock;
 
     public ChallengeAdminService(ChallengeRepository challenges, LessonRepository lessons, ContentValidator validator,
-            ContentAssembler assembler, GameClock clock) {
+            ContentAssembler assembler, AttemptRepository attempts, RunItemRepository runItems, GameClock clock) {
         this.challenges = challenges;
         this.lessons = lessons;
         this.validator = validator;
         this.assembler = assembler;
+        this.attempts = attempts;
+        this.runItems = runItems;
         this.clock = clock;
     }
 
@@ -78,10 +84,15 @@ public class ChallengeAdminService {
         return assembler.toAdminView(challenge);
     }
 
-    /** Deletes the challenge; tier 5 adds archiving for challenges that already have attempts. */
+    /** Deletes the challenge, or archives it when a run or an attempt points at it (design §19.2). */
     @Transactional
     public void delete(long id) {
-        challenges.delete(find(id));
+        Challenge challenge = find(id);
+        if (runItems.existsByChallengeId(id) || attempts.existsByChallengeId(id)) {
+            challenge.archive(clock.now());
+            return;
+        }
+        challenges.delete(challenge);
     }
 
     private Challenge find(long id) {
