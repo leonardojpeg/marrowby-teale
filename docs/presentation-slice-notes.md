@@ -123,7 +123,7 @@ Planned (`docs/presentation`). This section is filled in when tiers 2–4 are me
 
 ### Review findings (non-blocking)
 
-- none yet
+- T4-N1: `docs/presentation/demo-script.md` uses artefacts from other tiers: the Bruno collection and `scripts/run-bruno.ps1` (tier 2), the demo seeder (tier 1) and the gameplay pages (tier 5). Re-check the names during rehearsal after those tiers merge, and cut plan A if tier 5 does not land.
 
 ## Tier 5 — Player gameplay pages and the roll port
 
