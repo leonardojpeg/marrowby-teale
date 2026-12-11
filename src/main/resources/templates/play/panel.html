@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My desk')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <h1>My desk</h1>
+  <p class="notice error" id="page-error" role="alert" hidden></p>
+  <section class="card" aria-labelledby="me-title">
+    <h2 id="me-title"><span id="me-name">…</span> <span class="muted" id="me-title-line"></span></h2>
+    <ul class="stats">
+      <li><strong id="me-level">–</strong>Level</li>
+      <li><strong id="me-xp">–</strong>Total XP</li>
+      <li><strong id="me-sp">–</strong>Story Points</li>
+      <li><strong id="me-beans">–</strong>Coffee Beans</li>
+      <li><strong id="me-lucky">–</strong>Lucky Commits</li>
+      <li><strong id="me-ducks">–</strong>Rubber Ducks</li>
+    </ul>
+    <p class="muted" id="me-next-level"></p>
+    <div class="progress" aria-hidden="true"><div id="me-progress"></div></div>
+    <div class="actions">
+      <a class="button" href="/play/shop">Shop</a>
+      <a class="button" href="/play/alchemy" id="alchemy-link">Alchemy</a>
+      <a class="button" href="/leaderboards">Leaderboard</a>
+    </div>
+    <p class="muted" id="alchemy-locked" hidden>Alchemy opens when you pass your first lesson.</p>
+  </section>
+  <section aria-labelledby="roadmap-title">
+    <h2 id="roadmap-title">Roadmap</h2>
+    <p class="muted">Pass a lesson to unlock the next one. Passed lessons can be replayed for a quarter of the XP.</p>
+    <ol class="roadmap" id="roadmap"></ol>
+  </section>
+  <section aria-labelledby="items-title">
+    <h2 id="items-title">Desk items</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Slot</th><th>Level</th><th>Glow</th></tr></thead>
+      <tbody id="items"></tbody>
+    </table>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/play.js"></script>
+</body>
+</html>
