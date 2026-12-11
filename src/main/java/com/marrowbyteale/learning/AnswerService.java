@@ -133,13 +133,14 @@ public class AnswerService {
             sources.add("LEVEL_REACHED");
         }
         AnswerResult.ReputationChange reputation = null;
-        if (graded.scenario() != null) {
+        if (graded.scenario() != null && firstTry) {
+            // Only the first answer to a scenario moves reputation (§10.6, Q3); replays award XP only.
             ScenarioOption chosen = graded.scenario();
             profile.getReputation().apply(chosen.getSecurityDelta(), chosen.getOperationsDelta(),
                     chosen.getManagementDelta());
             reputation = new AnswerResult.ReputationChange(chosen.getSecurityDelta(), chosen.getOperationsDelta(),
                     chosen.getManagementDelta());
-            if (firstTry && economy.scenarioFirstAnswerStoryPoints() > 0) {
+            if (economy.scenarioFirstAnswerStoryPoints() > 0) {
                 storyPoints += economy.scenarioFirstAnswerStoryPoints();
                 sources.add("SCENARIO");
             }

@@ -9,7 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.marrowbyteale.account.User;
 import com.marrowbyteale.account.UserRepository;
+import com.marrowbyteale.player.PlayerProfile;
+import com.marrowbyteale.player.PlayerProfileRepository;
 import com.marrowbyteale.progression.LevelCurve;
 import com.marrowbyteale.support.AnswerKeys;
 import com.marrowbyteale.support.TestApi;
@@ -45,6 +48,8 @@ class RunFlowIT {
     private UserRepository users;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private PlayerProfileRepository profiles;
 
     private JsonNode call(ResultActions actions) throws Exception {
         return JSON.readTree(actions.andReturn().getResponse().getContentAsString());
@@ -76,7 +81,8 @@ class RunFlowIT {
     @Test
     void playingTheFirstLessonCorrectlyPassesItAndPays() throws Exception {
         String admin = TestApi.adminToken(mvc, users, passwordEncoder);
-        String player = TestApi.registerPlayer(mvc, TestApi.uniqueName("run"));
+        String playerName = TestApi.uniqueName("run");
+        String player = TestApi.registerPlayer(mvc, playerName);
         JsonNode chapters = roadmap(player).get("chapters");
         JsonNode first = chapters.get(0).get("lessons").get(0);
         JsonNode second = chapters.get(0).get("lessons").get(1);
@@ -115,6 +121,7 @@ class RunFlowIT {
                 .andExpect(jsonPath("$.code").value("NOT_CURRENT_CHALLENGE"));
 
         long expectedXp = 0;
+        int[] reputation = new int[3];
         JsonNode last = null;
         int total = run.get("total").asInt();
         for (int i = 0; i < total; i++) {
@@ -125,6 +132,10 @@ class RunFlowIT {
             if (!scenario) {
                 assertThat(last.get("correct").asBoolean()).as(view.get("type").asString()).isTrue();
                 assertThat(last.get("xp").get("firstTryBonus").asBoolean()).isTrue();
+            } else {
+                reputation[0] += last.get("reputation").get("security").asInt();
+                reputation[1] += last.get("reputation").get("operations").asInt();
+                reputation[2] += last.get("reputation").get("management").asInt();
             }
             JsonNode next = call(mvc.perform(get("/api/me/runs/" + runId)
                     .header(HttpHeaders.AUTHORIZATION, bearer(player))).andExpect(status().isOk()));
@@ -159,9 +170,31 @@ class RunFlowIT {
         assertThat(after.get(0).get("state").asString()).isEqualTo("COMPLETED");
         assertThat(after.get(1).get("state").asString()).isEqualTo("AVAILABLE");
 
-        start(player, first.get("id").asLong())
+        JsonNode replay = call(start(player, first.get("id").asLong())
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.mode").value("REPLAY"));
+                .andExpect(jsonPath("$.mode").value("REPLAY")));
+
+        // Replaying a scenario pays XP but leaves reputation where the first answer put it (design §10.6, Q3).
+        long replayId = replay.get("id").asLong();
+        view = replay.get("current");
+        int replayTotal = replay.get("total").asInt();
+        for (int i = 0; i < replayTotal; i++) {
+            JsonNode keys = adminView(admin, view.get("challengeId").asLong());
+            JsonNode result = call(answer(player, replayId, view, AnswerKeys.correctAnswer(keys, view))
+                    .andExpect(status().isOk()));
+            if ("WORKPLACE_SCENARIO".equals(view.get("type").asString())) {
+                JsonNode change = result.path("reputation");
+                assertThat(change.isNull() || change.isMissingNode()).as("reputation on a replay").isTrue();
+                assertThat(result.get("xp").get("awarded").asInt()).isPositive();
+            }
+            view = call(mvc.perform(get("/api/me/runs/" + replayId)
+                    .header(HttpHeaders.AUTHORIZATION, bearer(player))).andExpect(status().isOk())).get("current");
+        }
+        long playerId = users.findByUsernameKey(User.usernameKey(playerName)).orElseThrow().getId();
+        PlayerProfile stored = profiles.findById(playerId).orElseThrow();
+        assertThat(stored.getReputation().getSecurity()).isEqualTo(reputation[0]);
+        assertThat(stored.getReputation().getOperations()).isEqualTo(reputation[1]);
+        assertThat(stored.getReputation().getManagement()).isEqualTo(reputation[2]);
     }
 
     @Test
