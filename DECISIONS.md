@@ -408,10 +408,12 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D235 | (Plan 5) **The offensive-words list is the English list of LDNOOBW** ("List of Dirty, Naughty, Obscene, and Otherwise Bad Words", CC BY 4.0), credited in `CREDITS.md`; admins can force-rename a player caught by mistake (D146). The common-passwords list is SecLists' 10 000 most common (MIT), as design §6.3 says. |
 
+| D236 | (Plan 6) **CI is GitHub Actions**, running `./mvnw -B verify` on every push and pull request (P1-07); its status badge goes in the README. Only the workflow file is written by an agent. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Plan | tasks.md "Questions for the author" entries 6–12, 14–22 | Asked one at a time in chat |
+| Plan | tasks.md "Questions for the author" entries 7–12, 14–22 | Asked one at a time in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
