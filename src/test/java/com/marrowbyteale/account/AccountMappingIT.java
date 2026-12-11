@@ -8,6 +8,7 @@ import com.marrowbyteale.player.PlayerProfile;
 import com.marrowbyteale.player.PlayerProfileRepository;
 import com.marrowbyteale.progression.DailyGoal;
 import java.time.Instant;
+import java.security.SecureRandom;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -34,8 +35,7 @@ class AccountMappingIT {
     void userAndProfileRoundTrip() {
         String name = "map_" + UUID.randomUUID().toString().substring(0, 8);
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-        byte[] subjectKey = new byte[16];
-        subjectKey[0] = 7;
+        byte[] subjectKey = randomKey();
 
         Long id = transactionTemplate.execute(status -> {
             User user = users.save(User.registeredPlayer("  " + name.toUpperCase() + "@Example.TEST ", name, "{hash}", now));
@@ -65,13 +65,18 @@ class AccountMappingIT {
         String name = "lock_" + UUID.randomUUID().toString().substring(0, 8);
         Long id = transactionTemplate.execute(status -> {
             User user = users.save(User.registeredPlayer(name + "@example.test", name, "{hash}", Instant.now()));
-            profiles.save(PlayerProfile.newPlayer(user, UUID.randomUUID().toString().substring(0, 16).getBytes(),
-                    CharacterSprite.SPRITE_1, 0));
+            profiles.save(PlayerProfile.newPlayer(user, randomKey(), CharacterSprite.SPRITE_1, 0));
             return user.getId();
         });
 
         Long locked = transactionTemplate.execute(status -> profiles.findByIdForUpdate(id).orElseThrow().getId());
 
         assertThat(locked).isEqualTo(id);
+    }
+
+    private static byte[] randomKey() {
+        byte[] key = new byte[16];
+        new SecureRandom().nextBytes(key);
+        return key;
     }
 }
