@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Admin')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" data-require-role="ADMIN">
+  <h1>Admin</h1>
+  <p class="notice error" id="page-error" role="alert" hidden></p>
+  <div class="grid">
+    <div class="card">
+      <h2><a href="/admin/content">Content</a></h2>
+      <p>Chapters and lessons: create, rename and delete. Lessons a player has started are archived instead of
+        deleted.</p>
+    </div>
+    <div class="card">
+      <h2><a href="/leaderboards">Leaderboard</a></h2>
+      <p>Admins can see the boards but never appear on them.</p>
+    </div>
+  </div>
+  <p class="muted">Challenges and shop offers are managed through the admin API (see the Bruno collection).</p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/admin.js"></script>
+</body>
+</html>

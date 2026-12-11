@@ -1,0 +1,27 @@
+meta {
+  name: Player Q reads the inventory after the lesson
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/me/inventory
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+script:post-response {
+  bru.setVar("qKeyboardId", res.getBody().items[0].id);
+}
+
+tests {
+  test("status is 200: the +0 keyboard and the pass reward's Coffee Beans", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().items[0].level).to.equal(0);
+    expect(res.getBody().wallet.coffeeBeans).to.be.at.least(3);
+  });
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Player Q's enhancement history
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/api/me/enhancements
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+tests {
+  test("status is 200 with the one attempt", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().totalItems).to.equal(1);
+    expect(res.getBody().items[0].id).to.equal(Number(bru.getVar("attemptId")));
+  });
+}

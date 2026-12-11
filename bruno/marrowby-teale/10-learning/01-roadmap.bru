@@ -1,0 +1,33 @@
+meta {
+  name: Player Q reads the roadmap
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/me/roadmap
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+script:post-response {
+  const lessons = res.getBody().chapters[0].lessons;
+  bru.setVar("firstLessonId", lessons[0].id);
+  bru.setVar("secondLessonId", lessons[1].id);
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("a new player has only the first lesson available", function () {
+    const lessons = res.getBody().chapters[0].lessons;
+    expect(lessons[0].slug).to.equal("hello-checkout");
+    expect(lessons[0].state).to.equal("AVAILABLE");
+    expect(lessons[1].state).to.equal("LOCKED");
+  });
+}

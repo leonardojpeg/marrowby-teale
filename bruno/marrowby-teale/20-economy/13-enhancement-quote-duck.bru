@@ -1,0 +1,22 @@
+meta {
+  name: A Rubber Duck on a +1 target is 400
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/me/enhancement-quote?ownedItemId={{qKeyboardId}}&useRubberDuck=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+tests {
+  test("status is 400 DUCK_NOT_APPLICABLE", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().code).to.equal("DUCK_NOT_APPLICABLE");
+  });
+}

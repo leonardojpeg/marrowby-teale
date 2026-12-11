@@ -1,0 +1,32 @@
+meta {
+  name: An attempt with a stale chance is 409
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/me/enhancements
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+body:json {
+  {
+    "ownedItemId": {{qKeyboardId}},
+    "useLuckyCommit": false,
+    "useRubberDuck": false,
+    "expectedChanceBasisPoints": 1
+  }
+}
+
+tests {
+  test("status is 409 CHANCE_CHANGED with the current chance, nothing spent", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().code).to.equal("CHANCE_CHANGED");
+    expect(res.getBody().currentChanceBasisPoints).to.equal(Number(bru.getVar("qChance")));
+  });
+}

@@ -91,4 +91,29 @@ public class OwnedDeskItem {
     public boolean isEquipped() {
         return equippedSlot != null;
     }
+
+    public boolean isDestroyed() {
+        return destroyedAt != null;
+    }
+
+    /** A successful enhancement: the new level and when it was reached, the leaderboard's tie-breaker (D72). */
+    public void reachLevel(int level, Instant now) {
+        if (level != enhancementLevel + 1 || level > 15) {
+            throw new IllegalArgumentException("An enhancement raises the level by one, up to +15.");
+        }
+        enhancementLevel = level;
+        levelReachedAt = now;
+    }
+
+    /** A failure toward +4 to +9 without a Rubber Duck (design §12.2 step 9). */
+    public void resetLevel() {
+        enhancementLevel = 0;
+        levelReachedAt = null;
+    }
+
+    /** A failure toward +10 to +15 without a Rubber Duck: the item is gone and its desk slot is empty (D75). */
+    public void destroy(Instant now) {
+        destroyedAt = now;
+        equippedSlot = null;
+    }
 }

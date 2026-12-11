@@ -1,0 +1,35 @@
+meta {
+  name: An answer of the wrong shape is 400
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/me/runs/{{learningRunId}}/answers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+body:json {
+  {
+    "challengeId": 1,
+    "contentVersion": 0,
+    "answer": { "text": "not an option" }
+  }
+}
+
+script:pre-request {
+  const view = JSON.parse(bru.getVar("currentView"));
+  req.setBody({ challengeId: view.challengeId, contentVersion: view.contentVersion, answer: { text: "not an option" } });
+}
+
+tests {
+  test("status is 400 ANSWER_SHAPE_MISMATCH", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().code).to.equal("ANSWER_SHAPE_MISMATCH");
+  });
+}

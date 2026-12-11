@@ -62,9 +62,16 @@ class ProblemDetailsAdviceTest {
 
     @Test
     void unknownPathIsNotFound() throws Exception {
-        mvc.perform(get("/nowhere"))
+        mvc.perform(get("/api/nowhere"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    void unknownPageIsLeftToTheHtmlErrorPage() throws Exception {
+        mvc.perform(get("/nowhere"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(""));
     }
 
     @Test

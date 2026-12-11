@@ -15,6 +15,11 @@ public class SecureRandomSource implements RandomSource {
     }
 
     @Override
+    public long nextLong() {
+        return random.nextLong();
+    }
+
+    @Override
     public void nextBytes(byte[] bytes) {
         random.nextBytes(bytes);
     }

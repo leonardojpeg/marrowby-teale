@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Log in')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <h1>Log in</h1>
+  <form class="stack" id="login-form" novalidate>
+    <p class="notice error" id="form-error" role="alert" hidden></p>
+    <label>Email
+      <input type="email" name="email" autocomplete="email" required maxlength="254">
+      <span class="field-error" data-field="email"></span>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required maxlength="128">
+      <span class="field-error" data-field="password"></span>
+    </label>
+    <div class="actions">
+      <button type="submit" class="primary">Log in</button>
+      <a href="/register">New here? Create an account</a>
+    </div>
+  </form>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Shop')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <h1>Company shop</h1>
+  <p class="lead">Spend Story Points on alchemy materials and new desk items.</p>
+  <p class="notice error" id="page-error" role="alert" hidden></p>
+  <p class="notice success" id="page-success" role="status" hidden></p>
+  <ul class="stats" aria-label="Wallet">
+    <li><strong id="w-sp">–</strong>Story Points</li>
+    <li><strong id="w-beans">–</strong>Coffee Beans</li>
+    <li><strong id="w-lucky">–</strong>Lucky Commits</li>
+    <li><strong id="w-ducks">–</strong>Rubber Ducks</li>
+  </ul>
+  <div class="grid" id="offers"></div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/shop.js"></script>
+</body>
+</html>

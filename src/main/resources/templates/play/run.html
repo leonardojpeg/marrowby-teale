@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Lesson')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" th:attr="data-run-id=${runId}">
+  <p><a href="/play">← Back to my desk</a></p>
+  <h1 id="lesson-title">Lesson</h1>
+  <p class="muted" id="run-progress" aria-live="polite"></p>
+  <p class="notice error" id="page-error" role="alert" hidden></p>
+  <section class="card" id="challenge" hidden>
+    <div class="challenge-meta">
+      <span id="challenge-type"></span><span id="challenge-difficulty"></span>
+    </div>
+    <div class="prompt" id="challenge-prompt"></div>
+    <form id="answer-form" novalidate>
+      <div id="answer-area"></div>
+      <p class="field-error" id="answer-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="primary" id="submit-answer">Check my answer</button>
+      </div>
+    </form>
+  </section>
+  <section class="card result" id="result" hidden aria-live="polite">
+    <h2 id="result-title"></h2>
+    <p id="result-correct-answer"></p>
+    <div id="result-explanation"></div>
+    <ul class="stats" id="result-stats"></ul>
+    <div class="actions">
+      <button type="button" class="primary" id="next-challenge">Next challenge</button>
+    </div>
+  </section>
+  <section class="card" id="summary" hidden aria-live="polite" tabindex="-1">
+    <h2 id="summary-title"></h2>
+    <p id="summary-text"></p>
+    <div class="actions">
+      <a class="button primary" href="/play">Back to my desk</a>
+      <a class="button" href="/play/alchemy" id="summary-alchemy" hidden>Try alchemy</a>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/run.js"></script>
+</body>
+</html>

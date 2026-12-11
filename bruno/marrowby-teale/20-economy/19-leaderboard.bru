@@ -1,0 +1,27 @@
+meta {
+  name: The alchemy leaderboard
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/leaderboards/alchemy
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alchemistToken}}
+}
+
+tests {
+  test("status is 200: ranked entries, no emails", function () {
+    expect(res.getStatus()).to.equal(200);
+    const entries = res.getBody().entries;
+    expect(entries).to.be.an("array");
+    entries.forEach((e, i) => {
+      expect(e.rank).to.equal(i + 1);
+      expect(e.display).to.not.have.property("email");
+    });
+  });
+}

@@ -1,0 +1,73 @@
+meta {
+  name: Answer challenge 1 correctly
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/me/runs/{{learningRunId}}/answers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+body:json {
+  {
+    "challengeId": 1,
+    "contentVersion": 0,
+    "answer": { "optionId": 0 }
+  }
+}
+
+script:pre-request {
+  // The correct answer in the positions this view shows: the admin keys matched to the view by text.
+  const keys = JSON.parse(bru.getVar("answerKeys"));
+  const view = JSON.parse(bru.getVar("currentView"));
+  const admin = keys.find((c) => c.id === view.challengeId);
+  const idOf = (list, text) => list.find((o) => o.text === text).optionId;
+  let answer;
+  switch (view.type) {
+    case "MULTIPLE_CHOICE":
+      answer = { optionId: idOf(view.options, admin.options.find((o) => o.correct).text) };
+      break;
+    case "WORKPLACE_SCENARIO":
+      answer = { optionId: idOf(view.options, admin.scenarioOptions.find((o) => o.tier === "BEST").text) };
+      break;
+    case "PREDICT_OUTPUT":
+      answer = { text: admin.expectedOutput };
+      break;
+    case "FILL_IN_THE_BLANK":
+      answer = { text: admin.acceptedAnswers[0] };
+      break;
+    case "SPOT_THE_BUG":
+      answer = { lineNumber: admin.buggyLine, fixOptionId: idOf(view.fixOptions, admin.fixOptions.find((o) => o.correct).text) };
+      break;
+    default: {
+      const used = new Set();
+      answer = { lineKeys: admin.lines.map((l) => {
+        const shown = view.lines.find((v) => !used.has(v.lineKey) && v.text === l.text);
+        used.add(shown.lineKey);
+        return shown.lineKey;
+      }) };
+    }
+  }
+  bru.setVar("currentType", view.type);
+  req.setBody({ challengeId: view.challengeId, contentVersion: view.contentVersion, answer });
+}
+
+tests {
+  test("status is 200 and graded on the server", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    if (bru.getVar("currentType") === "WORKPLACE_SCENARIO") {
+      expect(body.correct).to.equal(null);
+    } else {
+      expect(body.correct).to.equal(true);
+      expect(body.xp.awarded).to.be.above(0);
+    }
+    expect(body.explanation).to.be.a("string").and.not.empty;
+  });
+}

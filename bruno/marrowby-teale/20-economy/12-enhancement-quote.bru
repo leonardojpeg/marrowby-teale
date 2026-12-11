@@ -1,0 +1,33 @@
+meta {
+  name: Quote the keyboard's first enhancement
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/me/enhancement-quote?ownedItemId={{qKeyboardId}}&useLuckyCommit=false&useRubberDuck=false
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+script:post-response {
+  bru.setVar("qChance", res.getBody().chanceBasisPoints);
+}
+
+tests {
+  test("status is 200: +0 to +1 at 95.00% for 1 Coffee Bean, failure keeps the level", function () {
+    expect(res.getStatus()).to.equal(200);
+    const q = res.getBody();
+    expect(q.currentLevel).to.equal(0);
+    expect(q.targetLevel).to.equal(1);
+    expect(q.chanceBasisPoints).to.equal(9500);
+    expect(q.coffeeBeans).to.equal(1);
+    expect(q.failureBand).to.equal("KEPT");
+    expect(q.affordable).to.equal(true);
+    expect(q.fullRollRequired).to.equal(false);
+  });
+}

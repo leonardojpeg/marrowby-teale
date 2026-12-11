@@ -1,6 +1,8 @@
 package com.marrowbyteale.common.error;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -33,7 +35,9 @@ public class ProblemDetailsAdvice {
 
     @ExceptionHandler(MarrowbyTealeException.class)
     ResponseEntity<ProblemDetail> handleRule(MarrowbyTealeException e, HttpServletRequest request) {
-        return problem(e.code(), e.getMessage(), request, e.errors());
+        ResponseEntity<ProblemDetail> response = problem(e.code(), e.getMessage(), request, e.errors());
+        e.properties().forEach(response.getBody()::setProperty);
+        return response;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -59,7 +63,11 @@ public class ProblemDetailsAdvice {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     ResponseEntity<ProblemDetail> handleTypeMismatch(MethodArgumentTypeMismatchException e,
-            HttpServletRequest request) {
+            HttpServletRequest request, HttpServletResponse response) throws IOException {
+        if (isPage(request)) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return null;
+        }
         return validationFailed(List.of(new FieldProblem(e.getName(), "Invalid value.")), request);
     }
 
@@ -76,7 +84,12 @@ public class ProblemDetailsAdvice {
     }
 
     @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
-    ResponseEntity<ProblemDetail> handleNoResource(Exception e, HttpServletRequest request) {
+    ResponseEntity<ProblemDetail> handleNoResource(Exception e, HttpServletRequest request,
+            HttpServletResponse response) throws IOException {
+        if (isPage(request)) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return null;
+        }
         return problem(ProblemCode.NOT_FOUND, "No such resource.", request, List.of());
     }
 
@@ -103,6 +116,14 @@ public class ProblemDetailsAdvice {
     ResponseEntity<ProblemDetail> handleUnexpected(Exception e, HttpServletRequest request) {
         log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), e);
         return problem(ProblemCode.INTERNAL_ERROR, "Something went wrong.", request, List.of());
+    }
+
+    /**
+     * A page request (anything outside {@code /api}) gets the HTML error page of {@code templates/error/} through the
+     * container's error dispatch instead of a JSON problem body.
+     */
+    private static boolean isPage(HttpServletRequest request) {
+        return !request.getRequestURI().startsWith("/api/");
     }
 
     private static ResponseEntity<ProblemDetail> validationFailed(List<FieldProblem> errors,

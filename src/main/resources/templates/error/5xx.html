@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Error')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <h1>Something went wrong. We're as surprised as you are.</h1>
+  <p class="lead">The server could not show this page. Please try again in a moment.</p>
+  <p><a class="button primary" href="/">Back to the start</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

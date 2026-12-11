@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Content')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="wide">
+  <p><a href="/admin">← Admin</a></p>
+  <h1>Content</h1>
+  <p class="notice error" id="page-error" role="alert" hidden></p>
+  <p class="notice success" id="page-success" role="status" hidden></p>
+  <section aria-labelledby="chapters-title">
+    <h2 id="chapters-title">Chapters and lessons</h2>
+    <table>
+      <thead><tr><th>Position</th><th>Title</th><th>Slug</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="chapters"></tbody>
+    </table>
+  </section>
+  <section class="card" aria-labelledby="new-chapter-title">
+    <h2 id="new-chapter-title">New chapter</h2>
+    <form class="stack" id="chapter-form" novalidate>
+      <label>Title <input type="text" name="title" required maxlength="80">
+        <span class="field-error" data-field="title"></span></label>
+      <label>Slug <input type="text" name="slug" required maxlength="80" placeholder="lower-case-with-dashes">
+        <span class="field-error" data-field="slug"></span></label>
+      <label>Summary <textarea name="summary" required maxlength="20000"></textarea>
+        <span class="field-error" data-field="summary"></span></label>
+      <label>Building
+        <select name="buildingKey">
+          <option value="greenhouse">Greenhouse</option>
+          <option value="archive">Archive</option>
+          <option value="gatehouse">Gatehouse</option>
+          <option value="lab">Lab</option>
+          <option value="annex">Annex</option>
+          <option value="depot">Depot</option>
+          <option value="head-office">Head Office</option>
+        </select>
+        <span class="field-error" data-field="buildingKey"></span></label>
+      <label>Position <input type="number" name="position" required min="1" value="10">
+        <span class="field-error" data-field="position"></span></label>
+      <p class="muted">New chapters start as drafts, so players do not see them.</p>
+      <div class="actions"><button type="submit" class="primary">Create chapter</button></div>
+    </form>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/admin-content.js"></script>
+</body>
+</html>

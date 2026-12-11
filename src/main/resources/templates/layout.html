@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Shared fragments of every page (design §8). No inline script or style: the CSP allows only files from this
+  origin (§6.7). Pages are public HTML shells; each page's module reads the Bearer token from sessionStorage and
+  sends the player back to /login when there is none (no session cookie in the presentation slice).
+-->
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Marrowby &amp; Teale: learn Java at a struggling online retailer, one short lesson at a time.">
+  <title th:text="${title} + ' · Marrowby & Teale'">Marrowby &amp; Teale</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/lib/nav.js"></script>
+</head>
+<body>
+<header th:fragment="header" class="site-header">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="brand" href="/">Marrowby <span>&amp;</span> Teale</a>
+  <nav class="site-nav" aria-label="Main">
+    <ul>
+      <li data-show="player"><a href="/play">My desk</a></li>
+      <li data-show="player"><a href="/play/shop">Shop</a></li>
+      <li data-show="player"><a href="/play/alchemy">Alchemy</a></li>
+      <li data-show="user"><a href="/leaderboards">Leaderboard</a></li>
+      <li data-show="admin"><a href="/admin">Admin</a></li>
+      <li data-show="anon"><a href="/login">Log in</a></li>
+      <li data-show="anon"><a class="button primary" href="/register">Start playing</a></li>
+      <li data-show="user"><span class="nav-user" id="nav-user"></span></li>
+      <li data-show="user"><button type="button" class="link" id="nav-logout">Log out</button></li>
+    </ul>
+  </nav>
+</header>
+<footer th:fragment="footer" class="site-footer">
+  <p>Marrowby &amp; Teale is a free story game for learning Java. Art and sounds by Kenney (CC0).</p>
+</footer>
+</body>
+</html>

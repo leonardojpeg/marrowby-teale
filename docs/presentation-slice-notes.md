@@ -127,23 +127,52 @@ Planned (`docs/presentation`). This section is filled in when tiers 2–4 are me
 
 ## Tier 5 — Player gameplay pages and the roll port
 
-Planned (`feat/gameplay-pages`).
+Built on `feat/gameplay-pages`.
 
 ### Slice → tasks.md
 
 | Slice work | tasks.md |
 |---|---|
-| Runs, run items, attempts, challenge views, server-side grading and XP | P4-04, P3-07, P4-12 (planned) |
-| Enhancement quote, attempt, history and the alchemy leaderboard | P5-03, P5-05 (planned) |
-| Thymeleaf pages, the roadmap list and the roll ported from the prototype | P2-11, P2-12, P8-04, P8-06a and the roll tasks (planned) |
+| `V6__learning_runs.sql`: runs, run items, attempts (player FKs `ON DELETE SET NULL`, `subject_key` copied) | P4-04 |
+| `ShuffleService` and `ChallengeViewMapper`: shuffled `optionId`/`lineKey` views without answer data | P3-07 |
+| `UnlockRules`, `RoadmapService`, `GET /api/me/roadmap` | P4-10 (without test-out and building stages) |
+| `POST /api/me/runs`, `GET /api/me/runs/{runId}`: start, resume (200), replay mode, `403 LESSON_LOCKED` | P4-11 (partial) |
+| `POST /api/me/runs/{runId}/answers`: run then profile lock, version check, grading, XP, levels, level Story Points, scenario reputation and first-answer Story Points, 80% pass in integers, first-pass rewards (40 SP, 3 + 50% × 2 beans), alchemy unlock | P4-12, P4-13 (partial) |
+| `V7__alchemy.sql`, `EnhancementService`: quote, attempt (§12.2 steps 1–10 with `SecureRandomSource`), history, detail | P5-03 |
+| `GET /api/leaderboards/alchemy` (window-function query, top 50 plus own rank) and its URL rule | P5-05 (alchemy board only) |
+| Admin challenge delete archives a challenge with runs or attempts | P7-06 (part) |
+| `templates/layout.html`, error pages (404, 4xx, 5xx), `site.css`, `js/lib/{auth,nav,api,inline,format}.js` | P2-11, P2-12, P8-01 |
+| Landing, register, login, player panel with the roadmap list, lesson run page (six types), shop, leaderboard, admin start and content pages | P8-02 (landing), P8-04, P8-06a–c (partial), P8-13 (shop), P8-14 (board), P8-17, P8-18a (partial) |
+| The roll ported from `prototypes/enhancement-roll/`: `alchemy-scene.js`, `roll-tuning.js` (approved defaults unchanged), `roll-art.js`, Phaser 3.90.0, assets under `/images/` and `/sounds/`, `alchemy.js` wired to quote and enhance | P8-11, P8-12a |
+| Bruno `10-learning` (a full lesson played with answers built from the admin keys) and the alchemy requests in `20-economy`; `RouteCatalog` rows | P10-04 |
+| `tools/page-check.mjs`: every page in headless Chrome, console errors, CSP violations, off-origin requests, one fuse with F | P8-11 done-criterion |
 
 ### Simplifications
 
-- none yet
+- No Phaser campus: the roadmap is an HTML list (P8-08 … P8-10).
+- No practice round, test-out, review sessions, hints, mentor, story beats, run expiry, mastery ratings, streaks, daily goal or daily caps. `RunStatus` has only `IN_PROGRESS` and `COMPLETED`, `RunMode` only `LESSON` and `REPLAY`, and the start request has no `mode`.
+- A replay pays XP at ×0.25 and no Story Points or drops (the 25% replay rule of §11.2 is Future Work).
+- No rate limit on answers or rolls (P2-07), no presenter switch (P5-04), no announcements or milestones after a roll; `announcementPosted` is always `false` and `rewards` empty.
+- The leaderboard ranks every visible player in memory on each request instead of caching for 10 seconds; the weekly XP board is Future Work.
+- `GET /api/me/runs/{runId}` after each answer gives the next challenge; `AnswerResult` follows §9.6 and carries no next view.
+- A `LessonProgress` row (Attempted) is created when a lesson's first run starts, so the admin delete rule archives played content instead of breaking on the runs that point at it.
+- Pages are public HTML shells that redirect to `/login` in JavaScript when no token is stored (no session cookie). A non-API 404 or 500 renders `templates/error/`; an API one stays a problem body.
+- Item art in the alchemy box: mugs use Kenney's mug render and every other item the code-drawn keyboard, the design's fallback until the 256 px desk-item renders exist (§8.7). Material icons are the prototype's code-drawn ones.
+- The quote adds a `breakdown` (base, failstack and Lucky Commit basis points) and the item name to the design's `QuoteResponse`, because the alchemy box shows the breakdown (§13.1).
+- The prototype's tuning panel, presets and the `/admin/alchemy/prototype` page are not ported; the prototype in `prototypes/enhancement-roll/` stays the retuning tool.
 
-### Review findings (non-blocking)
+### Checks run
 
-- none yet
+- `mvn -B verify`: exit 0, Surefire 198 tests and Failsafe 76 tests (incl. `RunFlowIT`, `EnhancementIT`, `SecurityMatrixIT` with the 9 new routes, `BrunoCoverageTest`).
+- `scripts/run-bruno.ps1` against the app: 104 of 104 requests, 178 of 178 tests passed. One earlier run stopped with a Node crash (exit `0xC0000409`) after 60 requests that had all passed; the next run was green.
+- `node tools/page-check.mjs`: 11 page checks, no console error, no CSP violation, no off-origin request; the F key fused a fresh player's keyboard and the roll played to its end.
+- After the review fixes: `mvn -B verify` exit 0 (Surefire 200, Failsafe 76), `scripts/run-bruno.ps1` 104 of 104 requests and 178 of 178 tests, `node tools/page-check.mjs` 11 of 11 pages OK.
+
+### Review findings
+
+- T5-1 (blocking, fixed): a workplace scenario moved reputation on every answer, replays included, without bounds. Reputation now changes, and the answer returns `reputation`, only on the player's first answer to that scenario, and each department is clamped to −100…+100 (design §10.6). `ReputationTest` covers the clamp, and `RunFlowIT` replays lesson 1.1 and checks that the stored reputation is still the first run's.
+- T5-2 (non-blocking, fixed): `safeNext` on the login page accepted `/<tab>/evil.example`, which the URL parser turns into another host. It now resolves the value with `new URL(value, location.origin)` and keeps it only when the origin is the app's own.
+- Found while re-running the suite: `AuthFlowIT.aTamperedTokenIs401` changed the token's last character, whose two low bits are unused in Base64url, so about one run in sixteen sent a still-valid token and failed. The test now changes the signature's first character.
 
 ## Tier 6 — CI and mentor
 

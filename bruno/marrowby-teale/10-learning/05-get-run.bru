@@ -1,0 +1,23 @@
+meta {
+  name: Player Q reads the run
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/me/runs/{{learningRunId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+tests {
+  test("status is 200, nothing answered yet", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().answered).to.equal(0);
+    expect(res.getBody().total).to.equal(7);
+  });
+}

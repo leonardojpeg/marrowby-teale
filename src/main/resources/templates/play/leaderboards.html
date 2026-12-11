@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Leaderboard')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <h1>Alchemy leaderboard</h1>
+  <p class="lead">The best enhanced desk item of every player. Ties go to whoever reached the level first.</p>
+  <p class="notice error" id="page-error" role="alert" hidden></p>
+  <p class="card" id="my-rank" hidden></p>
+  <table>
+    <thead><tr><th>Rank</th><th>Player</th><th>Item</th><th>Level</th></tr></thead>
+    <tbody id="board"></tbody>
+  </table>
+  <p class="muted" id="board-empty" hidden>Nobody has enhanced an item yet.</p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/leaderboards.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+meta {
+  name: Starting a locked lesson is 403
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/me/runs
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+body:json {
+  {
+    "lessonId": {{secondLessonId}}
+  }
+}
+
+tests {
+  test("status is 403 LESSON_LOCKED", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().code).to.equal("LESSON_LOCKED");
+  });
+}

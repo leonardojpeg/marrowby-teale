@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Create an account')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <h1>Join Marrowby &amp; Teale</h1>
+  <p class="lead">Your first day starts with a keyboard, 100 Story Points and a checkout that needs you.</p>
+  <form class="stack" id="register-form" novalidate>
+    <p class="notice error" id="form-error" role="alert" hidden></p>
+    <label>Username
+      <input type="text" name="username" autocomplete="username" required minlength="3" maxlength="20"
+             pattern="[A-Za-z0-9_]{3,20}">
+      <span class="muted">3 to 20 letters, digits or underscores. Shown on the leaderboard.</span>
+      <span class="field-error" data-field="username"></span>
+    </label>
+    <label>Email
+      <input type="email" name="email" autocomplete="email" required maxlength="254">
+      <span class="field-error" data-field="email"></span>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="new-password" required minlength="10" maxlength="64">
+      <span class="muted">10 to 64 characters.</span>
+      <span class="field-error" data-field="password"></span>
+    </label>
+    <label>Character
+      <select name="characterSprite">
+        <option value="SPRITE_1">Character 1</option>
+        <option value="SPRITE_2">Character 2</option>
+        <option value="SPRITE_3">Character 3</option>
+        <option value="SPRITE_4">Character 4</option>
+        <option value="SPRITE_5">Character 5</option>
+        <option value="SPRITE_6">Character 6</option>
+        <option value="SPRITE_7">Character 7</option>
+        <option value="SPRITE_8">Character 8</option>
+      </select>
+      <span class="field-error" data-field="characterSprite"></span>
+    </label>
+    <label class="check"><input type="checkbox" name="ageConfirmed"> I am at least 14 years old.</label>
+    <span class="field-error" data-field="ageConfirmed"></span>
+    <label class="check"><input type="checkbox" name="termsAccepted"> I accept the terms of use.</label>
+    <span class="field-error" data-field="termsAccepted"></span>
+    <div class="actions">
+      <button type="submit" class="primary">Create my account</button>
+      <a href="/login">I already have an account</a>
+    </div>
+  </form>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script type="module" src="/js/pages/register.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Learn Java at work')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main">
+  <section class="hero">
+    <div>
+      <h1>Learn Java by saving a checkout that keeps breaking.</h1>
+      <p class="lead">You are the new hire at Marrowby &amp; Teale, an online retailer whose "Pay" button fails more often
+        than it works. Short lessons, real Java challenges, and a team that needs you.</p>
+      <div class="actions">
+        <a class="button primary" href="/register">Start playing, it is free</a>
+        <a class="button" href="/login">I already have an account</a>
+      </div>
+    </div>
+    <div class="portraits" aria-hidden="true">
+      <img src="/images/portraits/ruth-pleased.png" alt="" width="120" height="120">
+      <img src="/images/portraits/gavin-neutral.png" alt="" width="120" height="120">
+      <img src="/images/portraits/sunniva-pleased.png" alt="" width="120" height="120">
+      <img src="/images/portraits/barty-worried.png" alt="" width="120" height="120">
+    </div>
+  </section>
+  <section class="grid" aria-label="How it works">
+    <div class="card">
+      <h2>Short lessons</h2>
+      <p>Three chapters, twenty lessons and 140 challenges: multiple choice, predict the output, spot the bug,
+        fill in the blank, order the lines and workplace decisions. The server grades every answer.</p>
+    </div>
+    <div class="card">
+      <h2>XP and levels</h2>
+      <p>Every right answer earns XP. Climb from Intern to Principal Engineer, and earn Story Points to spend in the
+        shop.</p>
+    </div>
+    <div class="card">
+      <h2>Alchemy</h2>
+      <p>Enhance your desk items with Coffee Beans, Lucky Commits and Rubber Ducks. Each fuse is a gamble: success
+        makes the item glow, failure can reset it or shatter it.</p>
+    </div>
+    <div class="card">
+      <h2>Leaderboard</h2>
+      <p>The best enhanced items in the company, ranked. Who reaches +15 first?</p>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
