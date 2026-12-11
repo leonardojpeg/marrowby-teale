@@ -410,10 +410,12 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D236 | (Plan 6) **CI is GitHub Actions**, running `./mvnw -B verify` on every push and pull request (P1-07); its status badge goes in the README. Only the workflow file is written by an agent. |
 
+| D237 | (Plan 7) **The presentation is a Marp Markdown source plus its exported PDF** in `docs/presentation/` (P10-14), 7–11 slides; visuals may be polished at the end if Marp's look is too plain. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Plan | tasks.md "Questions for the author" entries 7–12, 14–22 | Asked one at a time in chat |
+| Plan | tasks.md "Questions for the author" entries 8–12, 14–22 | Asked one at a time in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
