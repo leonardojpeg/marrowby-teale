@@ -74,8 +74,11 @@ class AuthFlowIT {
     @Test
     void aTamperedTokenIs401() throws Exception {
         String token = TestApi.registerPlayer(mvc, TestApi.uniqueName("tmp"));
-        char last = token.charAt(token.length() - 1);
-        String tampered = token.substring(0, token.length() - 1) + (last == 'A' ? 'B' : 'A');
+        // Change the signature's first character: the last one carries two unused bits, so swapping it for a
+        // neighbour (A for B) can leave the decoded signature unchanged and the test passing a valid token.
+        int at = token.lastIndexOf('.') + 1;
+        char first = token.charAt(at);
+        String tampered = token.substring(0, at) + (first == 'A' ? 'Q' : 'A') + token.substring(at + 1);
 
         mvc.perform(get("/api/me").header(HttpHeaders.AUTHORIZATION, bearer(tampered)))
                 .andExpect(status().isUnauthorized())
