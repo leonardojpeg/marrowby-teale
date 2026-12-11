@@ -15,8 +15,8 @@ application needs none of these tools.
   ```
 
   Run every tool below with that environment's `python`, from the repository root.
-- **Blender** for `render.py`, run headless only. Design §2 names Blender 4.5 LTS; the author's machine has
-  Blender 5.3, and each render records the Blender version it used in `art/outputs.json` (§8.7 "Versions").
+- **Blender 4.5 LTS** (4.5.9, from download.blender.org; installed by the author in A-05) for `render.py`, run
+  headless only. Each render records the Blender version in `art/outputs.json` (§8.7 "Versions").
 - **Kenney packs** are downloaded one ZIP at a time, only when a task needs the pack, from the pack's own download
   link (D205). ZIPs and their extracted files go to `art/vendor/kenney/<pack>-<version>/`, which `art/.gitignore`
   keeps out of git. Only the files actually used are committed, with the pack's licence file in `art/licenses/`.
