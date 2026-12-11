@@ -1,0 +1,33 @@
+meta {
+  name: Log in as player P
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/sessions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "B_{{runId}}@EXAMPLE.test",
+    "password": "{{playerPassword}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("playerToken", res.getBody().accessToken);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("the email is matched without case and the token is issued", function () {
+    expect(res.getBody().me.username).to.equal("b_" + bru.getVar("runId"));
+    expect(res.getBody().accessToken).to.be.a("string").and.not.empty;
+  });
+}

@@ -1,0 +1,17 @@
+docs {
+  # Marrowby & Teale API
+
+  Every `/api` route of the presentation slice, plus `GET /health`, run in folder order:
+
+  - `00-setup` registers two fresh players (P and Q, named after the run's time) and logs in the demo admin and the
+    demo alchemist; the tokens are stored as runtime variables.
+  - `20-economy` buys as P and reads the purchase history and the inventory.
+  - `40-admin-content` creates, reads, updates and deletes a draft chapter, a lesson, one challenge of each type
+    and shop offers, with the validation and conflict answers.
+  - `60-account` reads `GET /api/me` as a player and as the admin.
+  - `90-anonymous` checks the public routes and the 400, 401 and 403 answers.
+
+  Ids only come from runtime variables, so the collection never touches the seeded content and can be run again.
+  The demo password is not stored: `environments/local.bru` reads it from the process environment variable
+  `MARROWBYTEALE_DEMO_PASSWORD`, which `scripts/run-bruno.ps1` takes from `.env`.
+}

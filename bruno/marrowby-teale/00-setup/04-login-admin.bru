@@ -1,0 +1,33 @@
+meta {
+  name: Log in as the demo admin
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/sessions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{adminEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("adminToken", res.getBody().accessToken);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("the admin has no player block", function () {
+    expect(res.getBody().me.role).to.equal("ADMIN");
+    expect(res.getBody().me.player).to.equal(null);
+  });
+}

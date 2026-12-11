@@ -1,0 +1,25 @@
+meta {
+  name: GET /api/me without a token is 401
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+
+  test("problem code is UNAUTHENTICATED", function () {
+    expect(res.getBody().code).to.equal("UNAUTHENTICATED");
+  });
+
+  test("WWW-Authenticate: Bearer", function () {
+    expect(res.getHeader("www-authenticate")).to.match(/^Bearer/);
+  });
+}

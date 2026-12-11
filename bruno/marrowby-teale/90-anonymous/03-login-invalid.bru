@@ -1,0 +1,28 @@
+meta {
+  name: Login validation is 400
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/sessions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "",
+    "password": ""
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("problem code is VALIDATION_FAILED", function () {
+    expect(res.getBody().code).to.equal("VALIDATION_FAILED");
+  });
+}

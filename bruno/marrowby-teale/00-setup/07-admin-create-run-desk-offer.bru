@@ -1,0 +1,41 @@
+meta {
+  name: Admin creates this run's desk item offer
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/admin/shop-offers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "kind": "DESK_ITEM",
+    "deskItemId": {{deskItemId}},
+    "quantity": 1,
+    "price": 20,
+    "active": true,
+    "position": 99
+  }
+}
+
+script:post-response {
+  bru.setVar("runOfferId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("Location points at the new offer", function () {
+    expect(res.getHeader("location")).to.equal("/api/admin/shop-offers/" + res.getBody().id);
+    expect(res.getBody().active).to.equal(true);
+  });
+}

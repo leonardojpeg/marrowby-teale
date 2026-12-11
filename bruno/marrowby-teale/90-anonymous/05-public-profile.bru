@@ -1,0 +1,25 @@
+meta {
+  name: P's public profile
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/players/b_{{runId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("level label and title line, no private data", function () {
+    const body = res.getBody();
+    expect(body.username).to.equal("b_" + bru.getVar("runId"));
+    expect(body.levelLabel).to.equal("Lv 1");
+    expect(body.titleLine).to.equal("Intern");
+    expect(body).to.not.have.property("email");
+  });
+}

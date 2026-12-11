@@ -1,0 +1,17 @@
+meta {
+  name: An unlisted API route is closed
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/whatever
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}
