@@ -55,9 +55,10 @@ public class ProblemDetailsAdvice {
     ResponseEntity<ProblemDetail> handleInvalidParameters(HandlerMethodValidationException e,
             HttpServletRequest request) {
         List<FieldProblem> errors = new ArrayList<>();
+        // A body validated together with a constrained path variable arrives here too; name its field, not "request".
         e.getParameterValidationResults().forEach(result -> result.getResolvableErrors().forEach(error ->
-                errors.add(new FieldProblem(result.getMethodParameter().getParameterName(),
-                        error.getDefaultMessage()))));
+                errors.add(new FieldProblem(error instanceof FieldError field ? field.getField()
+                        : result.getMethodParameter().getParameterName(), error.getDefaultMessage()))));
         return validationFailed(errors, request);
     }
 
