@@ -1,0 +1,1220 @@
+{
+  "chapter" : {
+    "title" : "Collections and streams",
+    "slug" : "collections-and-streams",
+    "summary" : "Working with groups of objects: lists, maps and sets, what makes two objects equal, passing behaviour as lambdas, and processing data with streams. By the end the player can read a short data pipeline and say what it returns.",
+    "buildingKey" : "head-office",
+    "position" : 3,
+    "status" : "PUBLISHED"
+  },
+  "lessons" : [
+    {
+      "lesson" : {
+        "title" : "Lists",
+        "slug" : "lists",
+        "conceptMarkdown" : "An `ArrayList` is a resizable list that keeps insertion order and allows duplicates. Declare it by its interface, `List<Product> items = new ArrayList<>()`, where the type in angle brackets (a generic) fixes what it holds; `new List<>()` does not compile, because `List` is an interface. Lists hold objects, so primitives are stored as wrapper types (`Integer`, `Double`) through autoboxing. Core methods are `add` (at the end or at an index), `get`, `set`, `remove`, `size`, `contains` and `indexOf`. On a `List<Integer>`, `remove(1)` removes the element at index 1, not the value 1. Underneath, an `ArrayList` keeps an array: when it fills up, the list makes a bigger one and copies the elements across, which a hand-written `IntList` class does by hand with `System.arraycopy`. `List.of(...)` makes a list that cannot be changed.",
+        "metaDescription" : "An ArrayList is a resizable list that keeps insertion order and allows duplicates. Declare it by its interface, List<Product> items = new ArrayList<>()…",
+        "position" : 1,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "3.1-01",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "COLLECTIONS",
+            "prompt" : "The Depot's records class keeps two things: the names of its seven aisles, a number that has not changed in years, and the codes of broken products, which the crew add whenever they find one, with no telling how many there will be. The same code is added twice when two of the same product break, and the crew read the codes back in the order they were added. `java.util` is imported. Fill in the type of the `brokenCodes` field.",
+            "explanation" : "An array suits data whose size is known and fixed when the array is created, like seven aisles. A list suits data that grows, or whose size nobody knows yet, because `add` makes room for each new element. An array of broken codes would need a size chosen in advance, and a new array whenever the crew outgrew it. Declaring the field by the interface, `List<String>`, is the usual choice, so the class behind it can change without touching the code that uses it. When the field is filled, it takes `new ArrayList<>()`. Writing `new List<>()` fails to compile, because an interface has no code of its own to run.",
+            "hint" : "Which of the two has a size you already know today?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1, precourse.html#lesson-10",
+            "codeTemplate" : "class DepotRecords {\n    String[] aisles = new String[7];\n    {{blank}} brokenCodes;\n}",
+            "acceptedAnswers" : [
+              "List<String>",
+              "ArrayList<String>",
+              "LinkedList<String>",
+              "java.util.List<String>",
+              "java.util.ArrayList<String>",
+              "java.util.LinkedList<String>"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.1-02",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "Barty's crew update the list of products on one shelf. What does this code print?",
+            "explanation" : "After the first two calls the list is `[rake, hose]`. `add(0, \"gnome\")` inserts at the front and shifts the others right: `[gnome, rake, hose]`. `set(2, \"lamp\")` replaces the element at index 2, so `hose` is gone: `[gnome, rake, lamp]`. The last `add` appends a second `rake`, because a list allows duplicates. `indexOf` gives the position of the first match (1), `contains(\"hose\")` is `false` now, and the size is 4.",
+            "hint" : "`add` with an index inserts and shifts; `set` overwrites. Write the list down after every line.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1, coursework.html#w2d1-exercises",
+            "code" : "List<String> shelf = new ArrayList<>();\nshelf.add(\"rake\");\nshelf.add(\"hose\");\nshelf.add(0, \"gnome\");\nshelf.set(2, \"lamp\");\nshelf.add(\"rake\");\nSystem.out.println(shelf);\nSystem.out.println(shelf.indexOf(\"rake\") + \" \" + shelf.contains(\"hose\") + \" \" + shelf.size());",
+            "expectedOutput" : "[gnome, rake, lamp, rake]\n1 false 4"
+          }
+        },
+        {
+          "seedId" : "3.1-03",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 3,
+            "difficulty" : 1,
+            "topic" : "COLLECTIONS",
+            "prompt" : "Barty walks you over to the Depot to show you the warehouse's list of \"known broken products\": a sheet of paper taped to a monitor, written in at least four different handwritings. Some of the products on it are still for sale on the website. Gavin wants the list \"in the system, today\". Barty says his crew add to the paper whenever they find something broken, and nobody is actually in charge of it. What do you do?",
+            "explanation" : "The stock count already lives in four lists that disagree, and two of them have no owner. A list only stays right if someone is responsible for keeping it right. Option A gives Gavin his \"today\" and gives the list an owner in the team that actually finds the broken products. Option B also meets the deadline, but the paper copy keeps changing, so by Friday there are two lists again, and the person keeping it is you rather than the crew. Option C keeps one accurate list, at the cost of Gavin's deadline; he hears it straight, so he is not misled. Option D adds another copy that nobody can search, and Gavin finds out later that \"in the system\" meant a photo.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Enter the list in the stock system today, ask Barty to name someone on his crew who owns it from now on, and tell Gavin it is in and who looks after it.",
+                "tier" : "BEST",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Enter the list in the stock system today and look after it yourself until an owner turns up, while the crew carry on adding to the paper copy in the meantime.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 0,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Tell Gavin the list goes in next week, once Barty's crew have agreed who owns it, so that the copy in the system never falls behind the paper one.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Photograph the sheet, save the photo to the shared drive where everyone can find it, and tell Gavin that the list is now in the system.",
+                "tier" : "POOR",
+                "securityDelta" : 0,
+                "operationsDelta" : -1,
+                "managementDelta" : -1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.1-04",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 4,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "This code is meant to take every code that starts with `OLD` off the list. What happens when it runs?",
+            "explanation" : "An enhanced `for` walks the list with an iterator, and the iterator checks on every step that the list has not been changed behind its back. Removing `OLD-1` changes the list, so the next step throws `ConcurrentModificationException` before anything is printed. `remove(code)` does compile: on a `List<String>` it removes by value. To remove while looping, use an index loop that counts down from the end, or, from lesson 3.4, `removeIf`. Watch out for one quiet case: if the removed element is the second-to-last, the loop simply ends without throwing, because the size check runs before the modification check, so the last element is never looked at.",
+            "hint" : "The enhanced `for` hides an object that keeps track of where it is in the list. What does that object expect of the list while it works?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d1",
+            "code" : "List<String> codes = new ArrayList<>(List.of(\"OLD-1\", \"OLD-2\", \"LAMP-7\", \"HOSE-3\"));\nfor (String code : codes) {\n    if (code.startsWith(\"OLD\")) {\n        codes.remove(code);\n    }\n}\nSystem.out.println(codes);",
+            "options" : [
+              {
+                "text" : "It prints `[LAMP-7, HOSE-3]`.",
+                "correct" : false
+              },
+              {
+                "text" : "It prints `[OLD-2, LAMP-7, HOSE-3]`.",
+                "correct" : false
+              },
+              {
+                "text" : "It throws a `ConcurrentModificationException`.",
+                "correct" : true
+              },
+              {
+                "text" : "It does not compile, because `remove` needs an index.",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.1-05",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "Product 3 has been repaired, so this code should take the id 3 off the broken list and print `[12, 7, 1042]`. It prints `[3, 12, 7]` instead. Find the faulty line and pick the fix.",
+            "explanation" : "`List` has two `remove` methods: one takes an `int` position, the other takes an object to search for. With a plain `int` argument Java picks the index version, so `remove(3)` deletes the element at index 3, which is `1042`. `Integer.valueOf(3)` is an `Integer` object, so the value version runs and the first `3` goes. Option B fetches `1042` and removes that value, option C removes index 2 (the `7`), and option D is the same call as the bug.",
+            "hint" : "The list holds `Integer` objects, but the argument `3` is a primitive `int`. Which of the two `remove` methods does that match?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1",
+            "code" : "List<Integer> brokenIds = new ArrayList<>(List.of(3, 12, 7, 1042));\nbrokenIds.remove(3);\nSystem.out.println(brokenIds);",
+            "buggyLine" : 2,
+            "fixOptions" : [
+              {
+                "text" : "`brokenIds.remove(Integer.valueOf(3));`",
+                "correct" : true
+              },
+              {
+                "text" : "`brokenIds.remove(brokenIds.get(3));`",
+                "correct" : false
+              },
+              {
+                "text" : "`brokenIds.remove(3 - 1);`",
+                "correct" : false
+              },
+              {
+                "text" : "`brokenIds.remove((int) 3);`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.1-06",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "COLLECTIONS",
+            "prompt" : "Two loops try to remove every `OLD` code, one counting up and one counting down. What does this code print?",
+            "explanation" : "`new ArrayList<>(up)` makes a separate copy, so the two loops work on different lists. Counting up, removing `OLD-1` at index 0 slides `OLD-2` into index 0, but `i` moves on to 1 and never looks at it. The same happens after `OLD-3` is removed, so `OLD-2` survives. Counting down, a removal only shifts elements the loop has already checked, so every `OLD` code goes. Neither loop throws, because an index loop has no iterator to notice the change.",
+            "hint" : "After a removal at index `i`, which element now sits at index `i`, and does the next round look at it?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1, coursework.html#w2d1-exercises",
+            "code" : "List<String> up = new ArrayList<>(List.of(\"OLD-1\", \"OLD-2\", \"LAMP-7\", \"OLD-3\", \"HOSE-3\"));\nList<String> down = new ArrayList<>(up);\nfor (int i = 0; i < up.size(); i++) {\n    if (up.get(i).startsWith(\"OLD\")) {\n        up.remove(i);\n    }\n}\nfor (int i = down.size() - 1; i >= 0; i--) {\n    if (down.get(i).startsWith(\"OLD\")) {\n        down.remove(i);\n    }\n}\nSystem.out.println(up);\nSystem.out.println(down);",
+            "expectedOutput" : "[OLD-2, LAMP-7, HOSE-3]\n[LAMP-7, HOSE-3]"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Maps",
+        "slug" : "maps",
+        "conceptMarkdown" : "A map stores values under unique keys. `put` adds or replaces, `get` returns the value or `null` when the key is missing, `getOrDefault` supplies a fallback, and `containsKey` and `remove` do what they say. Declare it by its interface, `Map<String, Integer>`. Iterate with `keySet()`, `values()` or `entrySet()`; `entrySet()` gives key and value together without a second lookup. A `HashMap` promises no order, a `LinkedHashMap` keeps insertion order and a `TreeMap` keeps keys sorted. A map suits lookup by key, where a list would need a search. Counting things (words, products, orders per customer) is a common map pattern.",
+        "metaDescription" : "A map stores values under unique keys. put adds or replaces, get returns the value or null when the key is missing, getOrDefault supplies a fallback, and…",
+        "position" : 2,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "3.2-01",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "COLLECTIONS",
+            "prompt" : "The stock map keeps a count per product code. What does this code print?",
+            "explanation" : "Keys in a map are unique, so the second `put` for `GNOME-01` replaces 12 with 30 instead of adding a new entry. `remove` takes `HOSE-15` out, and `get` on a key that is not there returns `null` rather than throwing. One entry is left.",
+            "hint" : "Can a map hold the same key twice?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-hashmaps, coursework.html#w3-async-cfu",
+            "code" : "Map<String, Integer> stock = new HashMap<>();\nstock.put(\"GNOME-01\", 12);\nstock.put(\"HOSE-15\", 4);\nstock.put(\"GNOME-01\", 30);\nstock.remove(\"HOSE-15\");\nSystem.out.println(stock.get(\"GNOME-01\"));\nSystem.out.println(stock.get(\"HOSE-15\"));\nSystem.out.println(stock.size());",
+            "expectedOutput" : "30\nnull\n1"
+          }
+        },
+        {
+          "seedId" : "3.2-02",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "The stocktake report must show every product code with its count, in alphabetical order of code. Codes arrive in the order the scanners read them, and while the report is built the program looks up a code's count thousands of times. Which declaration fits best?",
+            "explanation" : "All three maps give fast lookup by key; they differ in the order they iterate. A `TreeMap` keeps its keys sorted, so the report comes out alphabetical with no extra step. A `HashMap` promises no order at all, and a `LinkedHashMap` keeps the order the codes arrived in, which here is scan order. A list of counts has no keys, so finding one product's count means searching for it, and the code is lost unless it is stored somewhere else.",
+            "hint" : "All three maps find a key quickly. Which one also decides the order the keys come out in?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-hashmaps",
+            "options" : [
+              {
+                "text" : "`Map<String, Integer> counts = new HashMap<>();`",
+                "correct" : false
+              },
+              {
+                "text" : "`Map<String, Integer> counts = new TreeMap<>();`",
+                "correct" : true
+              },
+              {
+                "text" : "`Map<String, Integer> counts = new LinkedHashMap<>();`",
+                "correct" : false
+              },
+              {
+                "text" : "`List<Integer> counts = new ArrayList<>();`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.2-03",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "This loop counts how many times each product code was scanned. A code seen for the first time has no entry yet. Fill in the map method that returns the current count, or 0 when the code is not in the map.",
+            "explanation" : "`getOrDefault(key, fallback)` returns the stored value when the key is present and the fallback otherwise. The first scan of a code therefore stores `0 + 1`, and each later scan adds one to what is there. With plain `get`, the first scan would return `null`, and adding 1 to it would throw a `NullPointerException`.",
+            "hint" : "Plain `get` would return `null` for a new code. You need its cousin that takes a second argument.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-hashmaps, coursework.html#w3-async-cfu",
+            "codeTemplate" : "Map<String, Integer> counts = new HashMap<>();\nfor (String code : scans) {\n    counts.put(code, counts.{{blank}}(code, 0) + 1);\n}",
+            "acceptedAnswers" : [
+              "getOrDefault"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.2-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "COLLECTIONS",
+            "prompt" : "Matching the warehouse list against the website, you find the same rake under two product codes: the warehouse uses the code printed on its shelf labels, and the website uses one created when the shop went online. Plenty of other products are the same. Barty's crew and Gavin's web team each assume their own code is the real one, and nobody has ever decided. What do you do?",
+            "explanation" : "Which code wins is a business decision that affects two departments, so the person who can settle it, Gavin, should make it with the people who live with it, Barty's crew, in the room. Option A brings them the facts and keeps both systems running while they decide; a map from code to product is exactly the tool for that. Option B is probably the right technical answer, but Gavin hears about a change to his website after it has happened. Option C overrules the warehouse and hands it a weekend of relabelling. Option D adds yet another code for the same product, which is how the company got here.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "List every product with more than one code and ask Gavin to make the call with Barty in the room. Until then, keep a map from each code to its product so both systems keep working.",
+                "tier" : "BEST",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Choose the shelf-label codes yourself, because the warehouse cannot relabel thousands of shelves overnight, switch the website over to them, and tell both teams once the change is done.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Let the website codes win, since the website is where the money comes in, and ask the warehouse crew to relabel every shelf to match over the coming weekend, ready for Monday.",
+                "tier" : "POOR",
+                "securityDelta" : 0,
+                "operationsDelta" : -1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Leave both codes exactly as they are, and give every product a third, clean code that only the new dashboard uses, so that nobody else has to change a thing.",
+                "tier" : "POOR",
+                "securityDelta" : 0,
+                "operationsDelta" : -1,
+                "managementDelta" : -1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.2-05",
+          "challenge" : {
+            "type" : "ORDER_LINES",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "Put the lines in order to make a method that prints the code and the units of every product with fewer than 5 units in stock, one product per line. Indentation has been removed.",
+            "explanation" : "The method header comes first, then a loop over `entrySet()`, which hands over each key and its value together as a `Map.Entry`. Inside the loop, `getValue()` gives the units, and only when they are below 5 does the line print, with `getKey()` for the code beside the units. The three closing braces end the `if`, the loop and the method. Looping over `keySet()` and calling `get` for each key would also work, but it does a second lookup for every product.",
+            "hint" : "`entry` must exist before anything can call a method on it.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-hashmaps, coursework.html#w3-async-cfu",
+            "lines" : [
+              "static void printLowStock(Map<String, Integer> stock) {",
+              "for (Map.Entry<String, Integer> entry : stock.entrySet()) {",
+              "if (entry.getValue() < 5) {",
+              "System.out.println(entry.getKey() + \" \" + entry.getValue());",
+              "}",
+              "}",
+              "}"
+            ],
+            "acceptedOrders" : [ ]
+          }
+        },
+        {
+          "seedId" : "3.2-06",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "COLLECTIONS",
+            "prompt" : "This method should count how often each code appears in the scans. It compiles, but the first call throws a `NullPointerException`. Find the faulty line and pick the fix.",
+            "explanation" : "The map holds `Integer` objects. For a code not seen before, `get` returns `null`, and storing that in an `int` makes Java unbox it, which throws. `getOrDefault(code, 0)` returns 0 for a new code, so the count starts correctly. Option B delays the same crash to the next line, where `current + 1` unboxes `null`. Option C avoids the crash but starts every new code at 1, so each count ends up one too high. Option D counts the entries in the map, not the scans of this code.",
+            "hint" : "What does `get` return for a code the map has never seen, and what happens when that value has to become an `int`?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-hashmaps, coursework.html#w3-async-cfu",
+            "code" : "static Map<String, Integer> countScans(List<String> scans) {\n    Map<String, Integer> counts = new HashMap<>();\n    for (String code : scans) {\n        int current = counts.get(code);\n        counts.put(code, current + 1);\n    }\n    return counts;\n}",
+            "buggyLine" : 4,
+            "fixOptions" : [
+              {
+                "text" : "`int current = counts.getOrDefault(code, 0);`",
+                "correct" : true
+              },
+              {
+                "text" : "`Integer current = counts.get(code);`",
+                "correct" : false
+              },
+              {
+                "text" : "`int current = counts.containsKey(code) ? counts.get(code) : 1;`",
+                "correct" : false
+              },
+              {
+                "text" : "`int current = counts.size();`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.2-07",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "COLLECTIONS",
+            "prompt" : "The pickers' scans are counted with `merge`, which adds 1 to a code's count or stores 1 for a new code. What does this code print?",
+            "explanation" : "`merge(code, 1, Integer::sum)` stores 1 the first time a code appears and otherwise adds 1 to the old value, so the counts are HOSE 2, GNOME 3, LAMP 1. A `LinkedHashMap` keeps the order in which keys were first inserted. Replacing the value for an existing key with `put` does not move it, so `HOSE` stays first even though it now holds 0. Copying the map into a `TreeMap` sorts the keys alphabetically.",
+            "hint" : "Does giving an existing key a new value count as inserting it again?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w3-async-hashmaps",
+            "code" : "Map<String, Integer> picks = new LinkedHashMap<>();\nString[] scans = {\"HOSE\", \"GNOME\", \"LAMP\", \"GNOME\", \"HOSE\", \"GNOME\"};\nfor (String code : scans) {\n    picks.merge(code, 1, Integer::sum);\n}\npicks.put(\"HOSE\", 0);\nSystem.out.println(picks);\nSystem.out.println(new TreeMap<>(picks));",
+            "expectedOutput" : "{HOSE=0, GNOME=3, LAMP=1}\n{GNOME=3, HOSE=0, LAMP=1}"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Sets, equality and records",
+        "slug" : "sets-equality-and-records",
+        "conceptMarkdown" : "A `Set` holds no duplicates: `add` returns `false` when the element is already there, and `Set.of(...)` makes a fixed set, handy for constants. `HashSet` and `HashMap` decide \"already there\" with `hashCode()` and `equals()`, so a class used in them must override both, consistently; overriding only `equals()` lets duplicates in. A `TreeSet` keeps elements sorted. The classic way to get equality right is to write both methods by hand. The modern way, shown alongside, is a `record`: a compact data class whose `equals()`, `hashCode()` and `toString()` are generated from its components, which makes it a natural choice for data passed between layers. A record is only shallowly immutable: its components cannot be reassigned, but a component that is itself a changeable list can still change. A record is therefore a safe set element or map key only when its components are immutable too. A record can check or tidy its values in a compact constructor, a constructor written without a parameter list: in `record Price(BigDecimal amount)`, the body `Price { if (amount.signum() < 0) throw new IllegalArgumentException(); }` rejects a negative amount. It can also add methods that compute values from its components, and a static factory such as `from(order)` that builds it from another object.",
+        "metaDescription" : "A Set holds no duplicates: add returns false when the element is already there, and Set.of(...) makes a fixed set, handy for constants. HashSet and HashMap…",
+        "position" : 3,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "3.3-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "COLLECTIONS",
+            "prompt" : "The newsletter list should hold each email address once, however many times someone signs up. Nothing else needs storing about an address. Which declaration fits best?",
+            "explanation" : "A set refuses duplicates by itself: adding an address that is already there changes nothing, and `add` returns `false` to say so. A list or an array would store the address again on every sign-up unless extra code checks first, and the array also caps the list at 1,000. A map's keys are unique too, but a map pairs every key with a value, and here there is nothing to store as a value.",
+            "hint" : "Which of these collections, by its own rules, cannot hold the same element twice?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w8d2, coursework.html#w3-async-hashmaps",
+            "options" : [
+              {
+                "text" : "`List<String> addresses = new ArrayList<>();`",
+                "correct" : false
+              },
+              {
+                "text" : "`Set<String> addresses = new HashSet<>();`",
+                "correct" : true
+              },
+              {
+                "text" : "`Map<String, String> addresses = new HashMap<>();`",
+                "correct" : false
+              },
+              {
+                "text" : "`String[] addresses = new String[1000];`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.3-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "A `Price` must never be negative. Fill in the blank to finish the compact constructor, the constructor a record can declare without a parameter list, which runs every time a `Price` is created.",
+            "explanation" : "A compact constructor is written as the record's name followed straight by a block, with no brackets and no parameters: it receives the record's components automatically and assigns them to the fields after its body has run. Throwing in the body stops a negative `Price` from ever existing. `signum()` returns -1, 0 or 1 for a negative, zero or positive `BigDecimal`. Adding `public` or `protected` is allowed too, because the constructor may be more visible than the record, never less, so only `private` is ruled out here.",
+            "hint" : "An ordinary constructor is the class name followed by a parameter list. A compact one drops part of that.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w9-async-records-exercises",
+            "codeTemplate" : "record Price(BigDecimal amount) {\n    {{blank}} {\n        if (amount.signum() < 0) {\n            throw new IllegalArgumentException(\"negative price: \" + amount);\n        }\n    }\n}",
+            "acceptedAnswers" : [
+              "Price",
+              "public Price",
+              "protected Price"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.3-03",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "The same product code goes into two sets, once wrapped in a record and once in a plain class. What does this program print?",
+            "explanation" : "A record gets `equals()`, `hashCode()` and `toString()` generated from its components, so two `Sku(\"G1\")` objects are equal and the set refuses the second one: `add` returns `false`. `Box` overrides neither method, so it inherits the versions from `Object`, which treat every object as different from every other. The second box goes in and `add` returns `true`. The generated `toString()` prints the record's name and its components in square brackets.",
+            "hint" : "What does `HashSet` ask an object before deciding that it is \"already there\", and which of the two types answers by its values?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records, coursework.html#w8d2-advanced",
+            "code" : "record Sku(String code) { }\n\nclass Box {\n    String code;\n    Box(String code) { this.code = code; }\n}\n\nvoid main() {\n    Set<Sku> skus = new HashSet<>();\n    skus.add(new Sku(\"G1\"));\n    System.out.println(skus.add(new Sku(\"G1\")));\n    Set<Box> boxes = new HashSet<>();\n    boxes.add(new Box(\"G1\"));\n    System.out.println(boxes.add(new Box(\"G1\")));\n    System.out.println(skus.size() + \" \" + boxes.size() + \" \" + new Sku(\"G1\"));\n}",
+            "expectedOutput" : "false\ntrue\n1 2 Sku[code=G1]"
+          }
+        },
+        {
+          "seedId" : "3.3-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "COLLECTIONS",
+            "prompt" : "This morning Marketing found hundreds of customers with more than one account and wants a job to merge them all automatically tonight, before the next newsletter goes out. Sunniva wants to read the list of accounts to be merged before anything runs. Meanwhile a customer has emailed asking what personal data Marrowby & Teale holds about her, and her name turns up on more than one account. What do you tell Marketing and Sunniva?",
+            "explanation" : "Merging accounts cannot easily be undone, and deciding that two accounts are the same person is the exact question this lesson is about: a rule that is too loose merges strangers, and one that is too strict misses real duplicates. Option A gives Sunniva her review, gives Marketing a clear date instead of a vague \"later\", and gets the customer a complete answer. Option B is kind to the customer, but answering a data request from one account, outside Security's process, gives her an incomplete answer. Option C is a fair compromise for Marketing and keeps the merge to the most certain matches, but it still runs a merge that cannot be undone, which Sunniva asked to read first, and it leaves the customer's request unanswered, so Security takes it as badly as D. Option D trades a newsletter deadline for a change nobody has checked, on data a customer has just asked about.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Hold the merge, build the list of likely duplicates for Sunniva, agree a review date with her and give Marketing that date, and pass the customer's request to Sunniva to answer across every account.",
+                "tier" : "BEST",
+                "securityDelta" : 1,
+                "operationsDelta" : 0,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Hold the merge until Sunniva has reviewed the list, and reply to the customer yourself tonight with everything held on the account she emailed from, so that she is not left waiting for an answer.",
+                "tier" : "GOOD",
+                "securityDelta" : -1,
+                "operationsDelta" : 0,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Run the merge tonight only for accounts whose email addresses match exactly, character for character, and leave every less certain match on a list for Sunniva to review later in the week.",
+                "tier" : "GOOD",
+                "securityDelta" : -2,
+                "operationsDelta" : 0,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Let Marketing's job merge everything tonight as planned; Sunniva can check the results first thing in the morning, and the customer will then have one tidy account to ask about.",
+                "tier" : "POOR",
+                "securityDelta" : -2,
+                "operationsDelta" : 0,
+                "managementDelta" : 0
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.3-05",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "COLLECTIONS",
+            "prompt" : "A class overrides `equals()` and `hashCode()` so that it can be used in a `HashSet` and as a `HashMap` key. Which rule must the two methods follow?",
+            "explanation" : "A `HashSet` first uses the hash code to pick the bucket where an element would live, and only then calls `equals()` on what it finds there. If two equal objects had different hash codes, they would land in different buckets, `equals()` would never be called, and the duplicate would get in. The reverse is not required: different objects may share a hash code; that only makes lookups slower. Using a field that `equals()` ignores, as option D demands, is exactly what breaks the rule.",
+            "hint" : "Think about the order in which a `HashSet` uses the two methods.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w8d2, coursework.html#w8d2-advanced",
+            "options" : [
+              {
+                "text" : "If two objects are equal by `equals()`, they must return the same `hashCode()`.",
+                "correct" : true
+              },
+              {
+                "text" : "If two objects return the same `hashCode()`, they must be equal by `equals()`.",
+                "correct" : false
+              },
+              {
+                "text" : "Every object must return a `hashCode()` that no other object returns.",
+                "correct" : false
+              },
+              {
+                "text" : "`hashCode()` must use every field, including any that `equals()` ignores.",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.3-06",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "COLLECTIONS",
+            "prompt" : "A record is only shallowly immutable: if `items` is a normal `ArrayList`, the caller can keep changing that list after creating the `Basket`, and the basket changes with it. Fill in the blank so that each basket keeps its own copy that nobody can change.",
+            "explanation" : "The record's field is final, so it always points at the same list, but that says nothing about what is inside the list. `List.copyOf` makes a new list holding the same elements, which cannot be changed: `add` or `remove` on it throws `UnsupportedOperationException`. Assigning it to the parameter `items` in the compact constructor means the copy, not the caller's list, is what ends up in the field. This matters for sets and maps too: a record whose list changes after it was added to a `HashSet` gets a new hash code, and the set can no longer find it.",
+            "hint" : "You need a `List` method that builds a new unmodifiable list from an existing collection.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w9-async-records",
+            "codeTemplate" : "record Basket(String customer, List<String> items) {\n    Basket {\n        items = List.{{blank}}(items);\n    }\n}",
+            "acceptedAnswers" : [
+              "copyOf"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.3-07",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "COLLECTIONS",
+            "prompt" : "Two sign-ups with the same email address should count as one customer in a `HashSet<Customer>`, even if they signed up at different times. The set ends up holding both. Find the faulty line and pick the fix.",
+            "explanation" : "`equals()` says two customers are the same when their emails match, but `hashCode()` also mixes in the sign-up time. Two equal customers then get different hash codes, the set looks in the wrong bucket, never calls `equals()`, and keeps both. Building the hash from `email` alone, the same field `equals()` uses, keeps the pair consistent. Options B, C and D all still give equal customers different hash codes. The `equals()` method is fine as it is: it uses the `instanceof` pattern, which checks the type and names the cast result in one step.",
+            "hint" : "List the fields `equals()` compares, then the fields `hashCode()` uses. Are they the same?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w8d2, coursework.html#w8d2-advanced",
+            "code" : "class Customer {\n    private final String email;\n    private final long signedUpAt;\n\n    Customer(String email, long signedUpAt) {\n        this.email = email;\n        this.signedUpAt = signedUpAt;\n    }\n\n    @Override\n    public boolean equals(Object o) {\n        return o instanceof Customer other && email.equals(other.email);\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(email, signedUpAt);\n    }\n}",
+            "buggyLine" : 17,
+            "fixOptions" : [
+              {
+                "text" : "`return Objects.hash(email);`",
+                "correct" : true
+              },
+              {
+                "text" : "`return Objects.hash(signedUpAt);`",
+                "correct" : false
+              },
+              {
+                "text" : "`return super.hashCode();`",
+                "correct" : false
+              },
+              {
+                "text" : "`return email.hashCode() + (int) signedUpAt;`",
+                "correct" : false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Lambdas and comparators",
+        "slug" : "lambdas-and-comparators",
+        "conceptMarkdown" : "A class can define its own natural order by implementing `Comparable<T>` and its `compareTo` method, which returns a negative number, zero or a positive number; sorting a list of that class then uses it. Any other order is a `Comparator`, written outside the class. A functional interface has a single abstract method, and a lambda such as `p -> p.price()` is a short way to supply that method. A method reference such as `Product::name` does the same when a lambda would only call one existing method. `Comparator.comparing(...)` and `Comparator.comparingInt(...)` build a sort order from a key, `thenComparing` breaks ties and `reversed()` flips it. Lists take behaviour directly: `sort`, `forEach` and `removeIf`.",
+        "metaDescription" : "A class can define its own natural order by implementing Comparable<T> and its compareTo method, which returns a negative number, zero or a positive number…",
+        "position" : 4,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "3.4-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "LAMBDAS",
+            "prompt" : "`Product` is the record `record Product(String name, int stock)`. Which of these types can the lambda `p -> p.stock() == 0` implement?",
+            "explanation" : "A lambda supplies the body of exactly one method, so it can only stand for a functional interface: an interface with a single abstract method. Option A has one. Option B has two, so Java cannot tell which one the lambda is meant to be, and option C has none to supply. Option D has one abstract method but is a class, and a lambda can never stand for a class, abstract or not.",
+            "hint" : "A lambda has one parameter list and one body. How many methods can it fill in?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w7d1, coursework.html#w9-async-records-advanced",
+            "options" : [
+              {
+                "text" : "`interface StockCheck { boolean test(Product p); }`",
+                "correct" : true
+              },
+              {
+                "text" : "`interface StockCheck { boolean test(Product p); boolean strict(Product p); }`",
+                "correct" : false
+              },
+              {
+                "text" : "`interface StockCheck { }`",
+                "correct" : false
+              },
+              {
+                "text" : "`abstract class StockCheck { abstract boolean test(Product p); }`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.4-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "LAMBDAS",
+            "prompt" : "The second `forEach` should print the same lines as the first, but with a method reference instead of a lambda. Fill in the method reference.",
+            "explanation" : "`forEach` runs the given code once for every element. The lambda does nothing except pass its argument to `System.out.println`, which is exactly the case a method reference is for: `System.out::println` means \"call `println` on `System.out` with each element\". Written as `object::method`, the method name has no brackets after it, because the reference only names the method; `forEach` calls it later.",
+            "hint" : "A method reference is written with two colons, and the method name gets no brackets.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w7d1",
+            "codeTemplate" : "List<String> lowStock = List.of(\"HOSE-15\", \"RAKE-02\");\nlowStock.forEach(code -> System.out.println(code));\nlowStock.forEach({{blank}});",
+            "acceptedAnswers" : [
+              "System.out::println"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.4-03",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "LAMBDAS",
+            "prompt" : "`Product` defines its own natural order. What does this program print?",
+            "explanation" : "`Collections.sort` with no comparator uses the natural order from `compareTo`. `Integer.compare` returns a negative number when this product has less stock, so the list goes from lowest stock to highest: 2, 7, 42. The second sort passes a `Comparator` built from a lambda that picks the name, which overrides the natural order for that one call, so the list ends up alphabetical. `toString()` returns the name, which is why only names are printed.",
+            "hint" : "The first sort has no comparator. Where does it get its order from?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d2-advanced, coursework.html#w9-async-records-advanced",
+            "code" : "class Product implements Comparable<Product> {\n    String name;\n    int stock;\n\n    Product(String name, int stock) {\n        this.name = name;\n        this.stock = stock;\n    }\n\n    @Override\n    public int compareTo(Product other) {\n        return Integer.compare(this.stock, other.stock);\n    }\n\n    @Override\n    public String toString() {\n        return name;\n    }\n}\n\nvoid main() {\n    List<Product> products = new ArrayList<>(List.of(\n            new Product(\"Gnome\", 42), new Product(\"Hose\", 2), new Product(\"Lamp\", 7)));\n    Collections.sort(products);\n    System.out.println(products);\n    products.sort(Comparator.comparing(p -> p.name));\n    System.out.println(products);\n}",
+            "expectedOutput" : "[Hose, Lamp, Gnome]\n[Gnome, Hose, Lamp]"
+          }
+        },
+        {
+          "seedId" : "3.4-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "LAMBDAS",
+            "prompt" : "Gavin wants the product list sorted \"by what matters most\" before the All-Hands. Marketing says newest products first. Barty says his crew need the lowest stock first, so they can see what to reorder. When you ask Gavin which one, he says \"both\". What do you do?",
+            "explanation" : "\"Both\" usually means two audiences with two needs. A comparator is cheap to write, so the shop and the warehouse can each have the order that suits them, and Gavin sees it before the All-Hands rather than during it. Option B is a reasonable reading of \"both\" and suits the warehouse, but the shop still does not show newest first. Option C pleases Marketing and leaves the warehouse hunting for low stock. Option D gives nobody what they asked for and tells nobody what changed.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Ask who reads each list, then build two sort orders: newest first on the shop's product pages and lowest stock first on the warehouse screen. Show Gavin both first.",
+                "tier" : "BEST",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Build one order that covers both: lowest stock first, and newest first among products with the same stock. Tell Marketing and the warehouse that it is a compromise.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Sort newest first everywhere, since the All-Hands is about the shop, and tell the warehouse crew they can scroll down the list to find the products running low.",
+                "tier" : "POOR",
+                "securityDelta" : 0,
+                "operationsDelta" : -1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Pick whichever order you think matters most, ship it without mentioning it to anyone, and wait to see whether Marketing or the warehouse crew complain about it.",
+                "tier" : "POOR",
+                "securityDelta" : 0,
+                "operationsDelta" : -1,
+                "managementDelta" : -1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.4-05",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "LAMBDAS",
+            "prompt" : "`Product` is the record `record Product(String name, int stock)`, and `products` is an `ArrayList<Product>`. Marketing's gift-guide email should list only products a customer can buy today. Complete the lambda so that `removeIf` drops every product with no stock. Its body is already written.",
+            "explanation" : "A lambda is a parameter list, an arrow, then a body. `removeIf` expects a `Predicate<Product>`, a function that takes one product and returns a `boolean`, and it removes every product for which the body returns `true`. Java works out the parameter's type from the list, so a single parameter can be written bare, without a type or brackets. Once the type is written out, the brackets are required: `Product p -> ...` does not compile.",
+            "hint" : "The body already uses the name `p`, so the lambda has to declare it. What separates a lambda's parameters from its body?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w5d1-advanced",
+            "codeTemplate" : "products.removeIf({{blank}} p.stock() == 0);",
+            "acceptedAnswers" : [
+              "p ->",
+              "p->",
+              "(p) ->",
+              "(p)->",
+              "(Product p) ->",
+              "(Product p)->",
+              "(var p) ->",
+              "(var p)->"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.4-06",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "LAMBDAS",
+            "prompt" : "Marketing's homepage banner promotes the products the shop has most of: it leaves out anything that has run out and shows the best-stocked first. What does this program print?",
+            "explanation" : "`removeIf` deletes every element for which the lambda returns `true`, so `hose` goes. `reversed()` flips the stock order to highest first, and because it comes before `thenComparing`, it flips only the stock comparison. The tie between the two items with 3 units is then settled by name, A–Z. Strings compare by character code, and every capital letter comes before every lower-case one, so `Gnome` sorts before `rake`.",
+            "hint" : "Two things to check: what `reversed()` applies to at that point in the chain, and how a capital G compares with a small r.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w5d1-advanced, coursework.html#w9-async-records-advanced",
+            "code" : "record Item(String name, int stock) { }\n\nvoid main() {\n    List<Item> items = new ArrayList<>(List.of(\n            new Item(\"rake\", 3), new Item(\"Gnome\", 3), new Item(\"hose\", 0), new Item(\"Lamp\", 7)));\n    items.removeIf(i -> i.stock() == 0);\n    items.sort(Comparator.comparingInt(Item::stock).reversed().thenComparing(Item::name));\n    items.forEach(i -> System.out.println(i.name() + \" \" + i.stock()));\n}",
+            "expectedOutput" : "Lamp 7\nGnome 3\nrake 3"
+          }
+        },
+        {
+          "seedId" : "3.4-07",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "LAMBDAS",
+            "prompt" : "`Product` is the record `record Product(String name, int launchYear)`. The shop wants the newest products first, and products from the same year in A–Z order of name. Newest first works, but each year's products come out Z–A. Find the faulty line and pick the fix.",
+            "explanation" : "`reversed()` flips everything built before it in the chain. At the end, it reverses the year order and the name tie-breaker together, so names come out Z–A. Calling it straight after `comparingInt` flips only the year, and `thenComparing` then adds the name in its normal A–Z order. Option B is oldest first. Option C sorts by name first, Z–A. Option D reverses twice, which puts the years back to oldest first and the names Z–A.",
+            "hint" : "`reversed()` returns a new comparator that reverses the one it was called on. What has been built when it is called?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-advanced",
+            "code" : "// Newest first; products from the same year in A-Z order of name\nstatic void sortForShop(List<Product> products) {\n    products.sort(Comparator.comparingInt(Product::launchYear).thenComparing(Product::name).reversed());\n}",
+            "buggyLine" : 3,
+            "fixOptions" : [
+              {
+                "text" : "`products.sort(Comparator.comparingInt(Product::launchYear).reversed().thenComparing(Product::name));`",
+                "correct" : true
+              },
+              {
+                "text" : "`products.sort(Comparator.comparingInt(Product::launchYear).thenComparing(Product::name));`",
+                "correct" : false
+              },
+              {
+                "text" : "`products.sort(Comparator.comparing(Product::name).thenComparingInt(Product::launchYear).reversed());`",
+                "correct" : false
+              },
+              {
+                "text" : "`products.sort(Comparator.comparingInt(Product::launchYear).reversed().thenComparing(Product::name).reversed());`",
+                "correct" : false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Streams",
+        "slug" : "streams",
+        "conceptMarkdown" : "A stream processes a collection as a pipeline: a source (`list.stream()`), intermediate steps (`filter`, `map`, `sorted`, `distinct`, `limit`) and one terminal step (`toList()`, `count()`, `forEach`, `collect`). Nothing runs until the terminal step, and a stream can be used only once. `mapToInt(...).sum()` adds numbers. `Collectors.groupingBy` and `Collectors.toMap` build maps, and `map.entrySet().stream()` turns a map back into a stream. Steps like `max` and `findFirst` return an `Optional`, which is unwrapped with `orElse` or `orElseThrow`, or changed with `map`, instead of risking `null`.",
+        "metaDescription" : "A stream processes a collection as a pipeline: a source (list.stream()), intermediate steps (filter, map, sorted, distinct, limit) and one terminal step…",
+        "position" : 5,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "3.5-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "STREAMS",
+            "prompt" : "In the pipeline `orders.stream().filter(o -> o.paid()).map(o -> o.region()).sorted().count()`, which step is the terminal operation, the one that makes the stream actually do its work?",
+            "explanation" : "`filter`, `map` and `sorted` are intermediate steps: each one only adds a stage to the pipeline and returns another stream, and nothing is processed yet. `count` is terminal: it asks for a result, so the elements finally flow through every stage, and it returns a `long` instead of a stream. After a terminal step the stream is used up and cannot be used again.",
+            "hint" : "Which of these returns something that is no longer a stream?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w10d1, coursework.html#w9-async-records-exercises",
+            "options" : [
+              {
+                "text" : "`filter`",
+                "correct" : false
+              },
+              {
+                "text" : "`map`",
+                "correct" : false
+              },
+              {
+                "text" : "`sorted`",
+                "correct" : false
+              },
+              {
+                "text" : "`count`",
+                "correct" : true
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.5-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "STREAMS",
+            "prompt" : "`Order` is the record `record Order(String code, int pence)`. Fill in the terminal step that collects the codes of orders over £50 into a list.",
+            "explanation" : "`filter` keeps the orders whose total is over 5,000 pence, `map` turns each remaining order into its code, and `toList()` gathers the results into a `List` that cannot be changed afterwards. Older code writes `.collect(Collectors.toList())` for the same job; it does not fit this blank, which is followed by empty brackets.",
+            "hint" : "The result is a `List`, and the method name says so.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-exercises, coursework.html#w10d1",
+            "codeTemplate" : "List<String> bigOrders = orders.stream()\n        .filter(o -> o.pence() > 5000)\n        .map(Order::code)\n        .{{blank}}();",
+            "acceptedAnswers" : [
+              "toList"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.5-03",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "STREAMS",
+            "prompt" : "What does this pipeline over a morning's scans print?",
+            "explanation" : "`distinct` drops repeats and keeps first appearances: hose, gnome, rake, lamp, trowel. `filter` removes `rake`. `map` turns each word into capitals, `sorted` puts them in alphabetical order (GNOME, HOSE, LAMP, TROWEL), and `limit(3)` keeps the first three. `toList()` collects them, and printing a list shows its elements in square brackets.",
+            "hint" : "Apply the steps one at a time, in the order written, and write down what is left after each.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w10d1, coursework.html#w9-async-records-exercises",
+            "code" : "List<String> scans = List.of(\"hose\", \"gnome\", \"rake\", \"gnome\", \"lamp\", \"hose\", \"trowel\");\nList<String> report = scans.stream()\n        .distinct()\n        .filter(s -> !s.equals(\"rake\"))\n        .map(String::toUpperCase)\n        .sorted()\n        .limit(3)\n        .toList();\nSystem.out.println(report);",
+            "expectedOutput" : "[GNOME, HOSE, LAMP]"
+          }
+        },
+        {
+          "seedId" : "3.5-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "STREAMS",
+            "prompt" : "Gavin wants the live order feed on the big screen in the Head Office lobby, in time for the All-Hands. As built, each line of the feed shows the customer's name, their postcode and what they bought. Sunniva points out that anyone walking through the lobby, visitors and couriers included, could read it. What do you do?",
+            "explanation" : "What Gavin wants on the screen is the sense that orders are flowing, and that does not need anyone's name. A stream that groups orders by hour or region and counts them gives him a livelier dashboard and shows no personal data, and showing it to both of them first means no surprises on the day. Option B keeps the deadline, but initials plus part of a postcode can still point to a real person, and Sunniva, who raised the problem, never gets to check the fix. Option C protects customers, but Gavin is left with a blank screen and a problem rather than a choice. Option D puts customers' details in front of anyone who walks in.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Change the feed to show totals instead of people: orders per hour, orders per region, failed orders. Show Gavin and Sunniva the new version before it goes up.",
+                "tier" : "BEST",
+                "securityDelta" : 1,
+                "operationsDelta" : 0,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Keep the feed as it is, but cut each name down to initials and each postcode to its first half, and put it on the lobby screen today, as Gavin asked.",
+                "tier" : "GOOD",
+                "securityDelta" : -1,
+                "operationsDelta" : 0,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Keep the lobby screen switched off until Sunniva has reviewed the whole feed line by line, and tell Gavin it may not be ready in time for the All-Hands.",
+                "tier" : "GOOD",
+                "securityDelta" : 1,
+                "operationsDelta" : 0,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Put the feed up as built; the lobby is mostly staff anyway, and watching real orders come in from real customers is the whole point of having the screen.",
+                "tier" : "POOR",
+                "securityDelta" : -2,
+                "operationsDelta" : 0,
+                "managementDelta" : 0
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.5-05",
+          "challenge" : {
+            "type" : "ORDER_LINES",
+            "position" : 5,
+            "difficulty" : 3,
+            "topic" : "STREAMS",
+            "prompt" : "`Product` is the record `record Product(String name, int stock, int pricePence)`. Put the lines in order to make a method that returns the name of the most expensive product that is in stock, or `\"nothing in stock\"` when none is. Indentation has been removed.",
+            "explanation" : "The stream first keeps only products in stock, then `max` picks the dearest of those. `max` returns an `Optional<Product>`, because the stream might be empty. `map(Product::name)` turns the product inside the `Optional`, if there is one, into its name, and `orElse` supplies the fallback text when there is none. Moving `filter` after `max` would still compile, because `Optional` has a `filter` method too, but it would answer a different question: it would find the dearest product overall and then return the fallback if that one happened to be out of stock.",
+            "hint" : "`max` ends the stream and hands back an `Optional`. Which lines only make sense on the stream, and which on the `Optional`?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w7d1, coursework.html#w7d2",
+            "lines" : [
+              "static String priciestInStock(List<Product> products) {",
+              "return products.stream()",
+              ".filter(p -> p.stock() > 0)",
+              ".max(Comparator.comparingInt(Product::pricePence))",
+              ".map(Product::name)",
+              ".orElse(\"nothing in stock\");",
+              "}"
+            ],
+            "acceptedOrders" : [ ]
+          }
+        },
+        {
+          "seedId" : "3.5-06",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "STREAMS",
+            "prompt" : "The dashboard groups orders by region. What does this program print?",
+            "explanation" : "`groupingBy(Order::region, Collectors.counting())` builds a map from each region to the number of orders in it. Both `South` orders count, even though they are identical, because the stream does not remove duplicates unless told to. The result is copied into a `TreeMap`, so the regions print in alphabetical order. The second pipeline keeps orders of at least 800 pence (1200, 800, 3000 and 800; the 450 is dropped), `mapToInt` turns them into plain `int` values, and `sum` adds them up: 5800.",
+            "hint" : "Is `>=` inclusive? And does grouping care that two orders are identical?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w9-async-records-exercises",
+            "code" : "record Order(String region, int pence) { }\n\nvoid main() {\n    List<Order> orders = List.of(\n            new Order(\"North\", 1200), new Order(\"South\", 800), new Order(\"North\", 450),\n            new Order(\"West\", 3000), new Order(\"South\", 800));\n    Map<String, Long> perRegion = new TreeMap<>(orders.stream()\n            .collect(Collectors.groupingBy(Order::region, Collectors.counting())));\n    System.out.println(perRegion);\n    int bigTotal = orders.stream()\n            .filter(o -> o.pence() >= 800)\n            .mapToInt(Order::pence)\n            .sum();\n    System.out.println(bigTotal);\n}",
+            "expectedOutput" : "{North=2, South=2, West=1}\n5800"
+          }
+        },
+        {
+          "seedId" : "3.5-07",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "STREAMS",
+            "prompt" : "`Order` is the record `record Order(String code, boolean backordered)`. The dashboard shows the code of the first order waiting for stock, or `none` when there is no such order. On a good day, with nothing waiting, the call throws an exception. Find the faulty line and pick the fix.",
+            "explanation" : "`findFirst` returns an `Optional`, which is empty when no order matches. Calling `get()` on an empty `Optional` throws `NoSuchElementException`. `map(Order::code)` turns a present order into its code and leaves an empty `Optional` empty, and `orElse(\"none\")` then supplies the text. Option B never helps, because the `Optional` itself is never `null`. Option C swaps the exception for a `NullPointerException`, and option D still calls `get()` first.",
+            "hint" : "What is inside the `Optional` on a day when no order is waiting? Look for a way to say what to use instead, without opening the `Optional` first.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w7d1, coursework.html#w7d1-cfu, coursework.html#w7d2",
+            "code" : "static String firstBackorder(List<Order> orders) {\n    Optional<Order> first = orders.stream()\n            .filter(Order::backordered)\n            .findFirst();\n    return first.get().code();\n}",
+            "buggyLine" : 5,
+            "fixOptions" : [
+              {
+                "text" : "`return first.map(Order::code).orElse(\"none\");`",
+                "correct" : true
+              },
+              {
+                "text" : "`return first == null ? \"none\" : first.get().code();`",
+                "correct" : false
+              },
+              {
+                "text" : "`return first.orElse(null).code();`",
+                "correct" : false
+              },
+              {
+                "text" : "`return first.get().code() == null ? \"none\" : first.get().code();`",
+                "correct" : false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Chapter 3 Performance Review",
+        "slug" : "chapter-3-performance-review",
+        "conceptMarkdown" : "Mixes all five lessons: lists, maps, sets and equality, lambdas and comparators, streams. Passing at 80% in order, or 90% as a test-out, restores Head Office and completes the v1 syllabus.",
+        "metaDescription" : "Mixes all five lessons: lists, maps, sets and equality, lambdas and comparators, streams. Passing at 80% in order, or 90% as a test-out, restores Head…",
+        "position" : 6,
+        "kind" : "PERFORMANCE_REVIEW",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "3.PR-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "OTHER",
+            "prompt" : "On stocktake night Barty's crew need the shelf location of a product from its code, thousands of times. Which structure fits best?",
+            "explanation" : "Looking something up by a unique code is what a map is for: `get(code)` goes straight to the shelf without checking every entry. A list has to be searched from the start until the code turns up. A set can say whether a code exists, but it stores nothing alongside it. An array indexed by catalogue position only works if every code is first turned into a position, which is a lookup of its own.",
+            "hint" : "The crew start from a code and want one piece of information that belongs to it.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-hashmaps",
+            "options" : [
+              {
+                "text" : "A `List` of \"code, shelf\" pairs, searched from the start each time",
+                "correct" : false
+              },
+              {
+                "text" : "A `Map` with the product code as the key and the shelf as the value",
+                "correct" : true
+              },
+              {
+                "text" : "A `Set` holding every product code exactly once, in any order",
+                "correct" : false
+              },
+              {
+                "text" : "An array of shelves, read at the product's position in the catalogue",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.PR-02",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "OTHER",
+            "prompt" : "The crew record what is on one aisle. What does this code print?",
+            "explanation" : "`add(1, \"gnome\")` inserts at index 1: `[hose, gnome, hose, rake]`. `remove(\"hose\")` removes only the first match: `[gnome, hose, rake]`. `set` with index `size() - 1` replaces the last element, so `rake` becomes `trowel`. The remaining `hose` is at index 1, and the list no longer contains `rake`.",
+            "hint" : "When a list holds the same value twice, which one does `remove(Object)` take?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1",
+            "code" : "List<String> aisle = new ArrayList<>(List.of(\"hose\", \"hose\", \"rake\"));\naisle.add(1, \"gnome\");\naisle.remove(\"hose\");\naisle.set(aisle.size() - 1, \"trowel\");\nSystem.out.println(aisle + \" \" + aisle.indexOf(\"hose\") + \" \" + aisle.contains(\"rake\"));",
+            "expectedOutput" : "[gnome, hose, trowel] 1 false"
+          }
+        },
+        {
+          "seedId" : "3.PR-03",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "OTHER",
+            "prompt" : "Shelves should sort by aisle number, lowest first, whenever a list of them is sorted without a comparator. Fill in the `Integer` method that compares the two aisle numbers.",
+            "explanation" : "`compareTo` defines the natural order: it returns a negative number when this shelf should come first, zero for a tie and a positive number otherwise. `Integer.compare(a, b)` returns exactly that for two `int` values, so `Collections.sort` or `list.sort(null)` puts the lowest aisle first. A record can implement an interface like any class.",
+            "hint" : "The `Integer` class has a static method that takes two numbers and returns negative, zero or positive.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d2-advanced",
+            "codeTemplate" : "record Shelf(int aisle, String code) implements Comparable<Shelf> {\n    @Override\n    public int compareTo(Shelf other) {\n        return Integer.{{blank}}(this.aisle, other.aisle);\n    }\n}",
+            "acceptedAnswers" : [
+              "compare"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.PR-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "OTHER",
+            "prompt" : "It is 11 p.m. on stocktake night at Marrowby & Teale. Every aisle in the warehouse has been counted, and all but one match the stock system; that one is a few units short. In the morning the stock dashboard goes up in front of the whole company, and Gavin, the vice president who promised a clean count, will be presenting it. The warehouse crew ask you what they should tell Barty, who runs the Depot and signs off the count. What do you advise?",
+            "explanation" : "A count late at night can be wrong, so a second count is worth half an hour; after that, the number is the number. Option A checks once and then reports what is really there, which is the only kind of dashboard worth presenting. Option B is honest, but a tired single count might show a gap that is not real, in front of the whole company. Option C checks the count but then hides an awkward number, which Gavin would rather hear about now than be asked about on stage. Option D makes every other number on the board harder to trust, and a loss hidden in the stock records tonight is still missing next week, only now nobody knows where to look.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Recount that aisle now with two people, and if it is still short, put the real number on the dashboard with a note that it was counted twice.",
+                "tier" : "BEST",
+                "securityDelta" : 1,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Put the gap on the dashboard now, exactly as it was counted, and recount the aisle in the morning, so that nothing on the board is a guess.",
+                "tier" : "GOOD",
+                "securityDelta" : 1,
+                "operationsDelta" : 0,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Recount that aisle now, and if it is still short, leave its number off the dashboard until somebody can explain where the missing units went.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Nudge the count to match the system so the whole dashboard is green by morning, and look for the missing units quietly next week.",
+                "tier" : "POOR",
+                "securityDelta" : -1,
+                "operationsDelta" : -1,
+                "managementDelta" : -1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.PR-05",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "OTHER",
+            "prompt" : "Every count should store its code trimmed and in capitals, so that `\" gnome-01\"` and `\"GNOME-01\"` count as the same product. This record does not compile. Find the faulty line and pick the fix.",
+            "explanation" : "In a compact constructor the fields are assigned automatically after the body ends, from the parameters, so the body may not assign `this.code` itself. To tidy a value, reassign the parameter: `code = ...`, and the tidied value is what lands in the field. Option B tries to assign to a method call, and option C declares a second variable called `code`, which clashes with the parameter; neither compiles. Option D compiles but throws its result away, because strings never change in place.",
+            "hint" : "A compact constructor works on its parameters. Who copies them into the fields, and when?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w9-async-records-exercises",
+            "code" : "record Count(String code, int units) {\n    Count {\n        if (units < 0) {\n            throw new IllegalArgumentException(\"negative count: \" + units);\n        }\n        this.code = code.trim().toUpperCase();\n    }\n}",
+            "buggyLine" : 6,
+            "fixOptions" : [
+              {
+                "text" : "`code = code.trim().toUpperCase();`",
+                "correct" : true
+              },
+              {
+                "text" : "`this.code() = code.trim().toUpperCase();`",
+                "correct" : false
+              },
+              {
+                "text" : "`String code = code.trim().toUpperCase();`",
+                "correct" : false
+              },
+              {
+                "text" : "`code.trim().toUpperCase();`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "3.PR-06",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "OTHER",
+            "prompt" : "The shortfall map holds how many units each product is short. What does this code print?",
+            "explanation" : "`Map.of` promises no order, but copying it into a `TreeMap` sorts the keys: gnome, hose, lamp, rake. `entrySet().stream()` turns the map into a stream of entries in that order. `filter` keeps the two products that are short, and `map` builds a text for each. The second pipeline streams just the values and counts the zeros: gnome and lamp. The report holds two entries.",
+            "hint" : "Work out the `TreeMap`'s order first; the stream sees the entries in that order.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w3-async-hashmaps",
+            "code" : "Map<String, Integer> shortfall = new TreeMap<>(Map.of(\"hose\", 2, \"gnome\", 0, \"rake\", 1, \"lamp\", 0));\nList<String> report = shortfall.entrySet().stream()\n        .filter(e -> e.getValue() > 0)\n        .map(e -> e.getKey() + \"=\" + e.getValue())\n        .toList();\nSystem.out.println(report);\nlong exact = shortfall.values().stream().filter(v -> v == 0).count();\nSystem.out.println(exact + \" \" + report.size());",
+            "expectedOutput" : "[hose=2, rake=1]\n2 2"
+          }
+        },
+        {
+          "seedId" : "3.PR-07",
+          "challenge" : {
+            "type" : "ORDER_LINES",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "OTHER",
+            "prompt" : "`Tally` is the record `record Tally(String code, String aisle, int counted, int expected)`, and a product can be counted in more than one aisle. Put the lines in order to make a method that returns, in alphabetical order, each code that came up short in at least one aisle, listing each code once. Indentation has been removed.",
+            "explanation" : "`filter` must come before `map`, because once each tally has become a code, the counts are gone. `distinct` must come after `map`: two tallies for the same code in different aisles are different records, so `distinct` before `map` would keep both and the code would appear twice. Once the stream holds codes, `distinct` and `sorted` can go in either order and give the same list. `sorted` before `map` would fail at run time, because `Tally` has no natural order.",
+            "hint" : "Ask of each step what kind of element it needs: a `Tally` or a `String`.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-exercises, coursework.html#w10d1",
+            "lines" : [
+              "static List<String> shortCodes(List<Tally> tallies) {",
+              "return tallies.stream()",
+              ".filter(t -> t.counted() < t.expected())",
+              ".map(Tally::code)",
+              ".distinct()",
+              ".sorted()",
+              ".toList();",
+              "}"
+            ],
+            "acceptedOrders" : [
+              "0,1,2,3,5,4,6,7"
+            ]
+          }
+        },
+        {
+          "seedId" : "3.PR-08",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 8,
+            "difficulty" : 3,
+            "topic" : "OTHER",
+            "prompt" : "`ShelfCount` is the record `record ShelfCount(String code, String aisle, int units)`, and gnomes are counted in more than one aisle. The method should return each code's total units across all aisles. On stocktake night it throws an `IllegalStateException`. Find the faulty line and pick the fix.",
+            "explanation" : "`Collectors.toMap` with two arguments expects every key to be unique, and throws `IllegalStateException` the moment it meets a second count for the same code. The three-argument form takes a merge function for that case, and `Integer::sum` adds the two counts together, which gives the total across aisles. Option B compiles but keeps only the first aisle's count. Option C does not compile here, because it builds a `Map<String, Long>` and counts records rather than adding units. Option D removes only identical records, and counts from different aisles are not identical, so it still throws.",
+            "hint" : "What should `toMap` do when it meets a code it already has?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w9-async-records-advanced, coursework.html#w9-async-records-exercises",
+            "code" : "static Map<String, Integer> totalsByCode(List<ShelfCount> counts) {\n    return counts.stream()\n            .collect(Collectors.toMap(ShelfCount::code, ShelfCount::units));\n}",
+            "buggyLine" : 3,
+            "fixOptions" : [
+              {
+                "text" : "`.collect(Collectors.toMap(ShelfCount::code, ShelfCount::units, Integer::sum));`",
+                "correct" : true
+              },
+              {
+                "text" : "`.collect(Collectors.toMap(ShelfCount::code, ShelfCount::units, (a, b) -> a));`",
+                "correct" : false
+              },
+              {
+                "text" : "`.collect(Collectors.groupingBy(ShelfCount::code, Collectors.counting()));`",
+                "correct" : false
+              },
+              {
+                "text" : "`.distinct().collect(Collectors.toMap(ShelfCount::code, ShelfCount::units));`",
+                "correct" : false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

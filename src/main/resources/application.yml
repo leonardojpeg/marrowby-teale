@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: marrowby-teale
+  profiles:
+    default: local
+  config:
+    # The git-ignored .env at the repository root (see .env.example) supplies the secrets.
+    import: optional:file:./.env[.properties]
+  datasource:
+    url: jdbc:mysql://${MARROWBYTEALE_DB_HOST:127.0.0.1}:${MARROWBYTEALE_DB_PORT:3307}/${MARROWBYTEALE_DB_NAME:marrowbyteale}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${MARROWBYTEALE_DB_USER:marrowbyteale}
+    password: ${MARROWBYTEALE_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    deserialization:
+      # A misspelt field is a 400, not silently ignored (design §7.3).
+      fail-on-unknown-properties: true
+
+server:
+  # Design §6.1: loopback by default in every environment; only an explicit override widens it.
+  address: ${MARROWBYTEALE_BIND_ADDRESS:127.0.0.1}
+  port: 8080
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+
+marrowbyteale:
+  auth:
+    access-token-minutes: 60
+    bcrypt-strength: 12
+    jwt-secret: ${MARROWBYTEALE_JWT_SECRET:}
+  economy:
+    registration-story-points: 100
+  demo:
+    seed: false
+    password: ${MARROWBYTEALE_DEMO_PASSWORD:}
