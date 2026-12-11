@@ -14,11 +14,17 @@ const form = document.getElementById('answer-form');
 const answerError = document.getElementById('answer-error');
 const resultEl = document.getElementById('result');
 const summaryEl = document.getElementById('summary');
+const mentorEl = document.getElementById('mentor');
+const mentorForm = document.getElementById('mentor-form');
+const mentorText = document.getElementById('mentor-text');
+const mentorLog = document.getElementById('mentor-log');
+const mentorError = document.getElementById('mentor-error');
 const LETTERS = 'ABCDEFGHIJ';
 
 let current = null;   // the ChallengeView being answered
 let collect = null;   // returns the answer object, or throws a message
 let lastResult = null;
+let lessonId = null;  // the run's lesson: the mentor keeps one conversation per lesson (design §17.2)
 
 function setText(id, value) {
   document.getElementById(id).textContent = value;
@@ -154,6 +160,9 @@ function showChallenge(run) {
   resultEl.hidden = true;
   summaryEl.hidden = true;
   challengeEl.hidden = false;
+  mentorEl.hidden = false;
+  mentorLog.textContent = '';
+  mentorError.textContent = '';
   answerError.textContent = '';
   area.textContent = '';
   setText('challenge-type', challengeType(current.type));
@@ -175,6 +184,7 @@ function showChallenge(run) {
 
 function showSummary(run) {
   challengeEl.hidden = true;
+  mentorEl.hidden = true;
   resultEl.hidden = true;
   summaryEl.hidden = false;
   const passed = run.passed === true;
@@ -192,6 +202,7 @@ function showSummary(run) {
 
 function render(run) {
   setText('lesson-title', run.lessonTitle);
+  lessonId = run.lessonId;
   setText('run-progress', `${run.mode === 'REPLAY' ? 'Replay · ' : ''}Challenge ${Math.min(run.answered + 1, run.total)} of ${run.total}`);
   if (run.current) showChallenge(run);
   else showSummary(run);
@@ -219,6 +230,7 @@ function describeCorrectAnswer(result) {
 function showResult(result) {
   lastResult = result;
   challengeEl.hidden = true;
+  mentorEl.hidden = true;
   resultEl.hidden = false;
   const scenario = result.correct === null;
   resultEl.className = `card result ${scenario || result.correct ? 'correct' : 'wrong'}`;
@@ -279,6 +291,48 @@ form.addEventListener('submit', async (event) => {
       answerError.textContent = error.message;
       button.disabled = false;
     }
+  }
+});
+
+// One entry of the mentor conversation, always as text (design §17.2 "Output handling").
+function mentorEntry(who, text, note) {
+  const li = el('li', who === 'You' ? 'you' : null);
+  li.appendChild(el('span', 'who', who));
+  li.appendChild(document.createTextNode(text));
+  if (note) li.appendChild(el('span', 'note', note));
+  mentorLog.appendChild(li);
+}
+
+mentorForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!current || lessonId == null) return;
+  const text = mentorText.value.trim();
+  if (!text) {
+    mentorError.textContent = 'Type a question first.';
+    return;
+  }
+  const button = document.getElementById('mentor-send');
+  button.disabled = true;
+  mentorError.textContent = '';
+  mentorEntry('You', text);
+  mentorText.value = '';
+  try {
+    const result = await api(`/api/me/mentor/conversations/${lessonId}/messages`, {
+      method: 'POST',
+      body: { challengeId: current.challengeId, text },
+    });
+    mentorEntry('Ruth', result.reply);
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'AI_UNAVAILABLE') {
+      // D196: Ruth's in-character line, with the plain note so testers can tell the AI is down.
+      mentorEntry('Ruth', error.problem.detail, error.problem.note);
+    } else if (error instanceof ApiError && error.problem.errors && error.problem.errors.length) {
+      mentorError.textContent = error.problem.errors.map((e) => e.message).join(' ');
+    } else {
+      mentorError.textContent = error.message;
+    }
+  } finally {
+    button.disabled = false;
   }
 });
 

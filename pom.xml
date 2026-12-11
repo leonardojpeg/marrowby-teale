@@ -24,7 +24,20 @@
     <properties>
         <java.version>25</java.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
+    <!-- Design §2, §17.4: the Spring AI BOM decides the versions of the AI modules. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <!-- Design §2: application starters. Session JDBC, mail, Spring AI, Bucket4j, commonmark, the HTML
              sanitizer and Caffeine join again with the features that need them (presentation-slice notes). -->
@@ -68,6 +81,11 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <!-- Design §17: the mentor. OpenAI only in the slice; without a key the mentor stays "unavailable" (D196, D243). -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
         <!-- Design §2: Lombok only for JPA entities; kept out of the jar. -->
         <dependency>

@@ -1,0 +1,25 @@
+meta {
+  name: An empty question to Ruth is 400
+  type: http
+  seq: 22
+}
+post {
+  url: {{baseUrl}}/api/me/mentor/conversations/{{firstLessonId}}/messages
+  body: json
+  auth: bearer
+}
+auth:bearer {
+  token: {{playerQToken}}
+}
+body:json {
+  {
+    "text": ""
+  }
+}
+tests {
+  test("status is 400 VALIDATION_FAILED on text", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().code).to.equal("VALIDATION_FAILED");
+    expect(res.getBody().errors[0].field).to.equal("text");
+  });
+}

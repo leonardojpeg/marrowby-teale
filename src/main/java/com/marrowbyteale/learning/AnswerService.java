@@ -118,7 +118,7 @@ public class AnswerService {
                 ? attempts.existsByPlayerIdAndChallengeIdAndCorrectTrueAndRunIdNot(playerId, challenge.getId(), runId)
                 : attempts.existsByPlayerIdAndChallengeIdAndRunIdNot(playerId, challenge.getId(), runId);
         boolean reducedRate = run.getMode() == RunMode.REPLAY || repeat;
-        int xp = xp(challenge, graded, firstTry, reducedRate);
+        int xp = xp(challenge, graded, firstTry, item.isMentorUsed(), reducedRate);
 
         int levelBefore = profile.getLevel();
         int levelAfter = LevelCurve.levelFor(profile.getTotalXp() + xp);
@@ -173,7 +173,8 @@ public class AnswerService {
         int answered = (int) items.stream().filter(RunItem::isAnswered).count();
         int base = graded.correct() == null ? xp : baseXp(challenge, graded);
         return new AnswerResult(graded.correct(), challenge.getExplanation(), graded.correctAnswer(),
-                new AnswerResult.Xp(xp, base, xp > 0 && firstTry && !reducedRate && challenge.isGradable(),
+                new AnswerResult.Xp(xp, base,
+                        xp > 0 && firstTry && !item.isMentorUsed() && !reducedRate && challenge.isGradable(),
                         reducedRate && xp > 0),
                 new AnswerResult.Level(levelBefore, levelAfter, LevelCurve.titleFor(levelAfter), levelStoryPoints,
                         (levelBefore - 1) / 5 != (levelAfter - 1) / 5),
@@ -241,14 +242,14 @@ public class AnswerService {
         return new Finish(true, unlocked);
     }
 
-    private int xp(Challenge challenge, Graded graded, boolean firstTry, boolean reducedRate) {
+    private int xp(Challenge challenge, Graded graded, boolean firstTry, boolean mentorUsed, boolean reducedRate) {
         if (graded.scenario() != null) {
             return XpCalculator.forScenario(graded.scenario().getTier(), reducedRate);
         }
         if (!Boolean.TRUE.equals(graded.correct())) {
             return 0;
         }
-        return XpCalculator.forCorrectAnswer(challenge.getDifficulty(), firstTry, false, false, reducedRate);
+        return XpCalculator.forCorrectAnswer(challenge.getDifficulty(), firstTry, false, mentorUsed, reducedRate);
     }
 
     private static int baseXp(Challenge challenge, Graded graded) {

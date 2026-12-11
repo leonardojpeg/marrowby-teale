@@ -37,6 +37,7 @@ public final class RouteCatalog {
             new Route("POST", "/api/me/runs", Access.PLAYER),
             new Route("GET", "/api/me/runs/{runId}", Access.PLAYER),
             new Route("POST", "/api/me/runs/{runId}/answers", Access.PLAYER),
+            new Route("POST", "/api/me/mentor/conversations/{lessonId}/messages", Access.PLAYER),
             new Route("GET", "/api/me/enhancement-quote", Access.PLAYER),
             new Route("POST", "/api/me/enhancements", Access.PLAYER),
             new Route("GET", "/api/me/enhancements", Access.PLAYER),
