@@ -1,0 +1,50 @@
+meta {
+  name: Create a order the lines challenge
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/admin/challenges
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "type": "ORDER_LINES",
+    "lessonId": {{lessonId}},
+    "position": 5,
+    "difficulty": 1,
+    "topic": "BASICS",
+    "prompt": "Bruno order the lines?",
+    "explanation": "Because the code says so.",
+    "lines": ["int a = 1;", "int b = 2;", "int c = a + b;"],
+    "acceptedOrders": ["1,0,2"]
+  }
+}
+
+script:post-response {
+  bru.setVar("olChallengeId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("type ORDER_LINES and Location", function () {
+    expect(res.getBody().type).to.equal("ORDER_LINES");
+    expect(res.getBody().contentVersion).to.equal(0);
+    expect(res.getHeader("location")).to.equal("/api/admin/challenges/" + res.getBody().id);
+  });
+
+  test("every line gets a key", function () {
+    expect(res.getBody().lines).to.have.lengthOf(3);
+    expect(res.getBody().lines[0].key).to.have.lengthOf(8);
+  });
+}

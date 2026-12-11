@@ -1,0 +1,35 @@
+meta {
+  name: A desk item offer with a material is 400
+  type: http
+  seq: 37
+}
+
+post {
+  url: {{baseUrl}}/api/admin/shop-offers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "kind": "DESK_ITEM",
+    "material": "COFFEE_BEAN",
+    "quantity": 1,
+    "price": 150,
+    "position": 99
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("problem code is VALIDATION_FAILED", function () {
+    expect(res.getBody().code).to.equal("VALIDATION_FAILED");
+  });
+}

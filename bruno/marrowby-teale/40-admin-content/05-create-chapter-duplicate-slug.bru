@@ -1,0 +1,40 @@
+meta {
+  name: A duplicate slug is 409
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/admin/chapters
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "Copy",
+    "slug": "bruno-{{runId}}",
+    "summary": "A draft chapter that the Bruno collection creates and deletes.",
+    "buildingKey": "lab",
+    "position": {{otherPosition}},
+    "status": "DRAFT"
+  }
+}
+
+tests {
+  test("status is 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("problem code is SLUG_TAKEN", function () {
+    expect(res.getBody().code).to.equal("SLUG_TAKEN");
+  });
+
+  test("the error names the slug", function () {
+    expect(res.getBody().errors[0].field).to.equal("slug");
+  });
+}

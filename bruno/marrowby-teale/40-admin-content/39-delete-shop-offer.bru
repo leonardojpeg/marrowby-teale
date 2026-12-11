@@ -1,0 +1,21 @@
+meta {
+  name: Delete the unused shop offer
+  type: http
+  seq: 39
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/shop-offers/{{offerId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

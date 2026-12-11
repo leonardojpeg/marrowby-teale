@@ -1,0 +1,46 @@
+meta {
+  name: Create a draft chapter
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/admin/chapters
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "Bruno chapter",
+    "slug": "bruno-{{runId}}",
+    "summary": "A draft chapter that the Bruno collection creates and deletes.",
+    "buildingKey": "lab",
+    "position": {{runId}},
+    "status": "DRAFT"
+  }
+}
+
+script:pre-request {
+  bru.setVar("otherPosition", Number(bru.getVar("runId")) + 1);
+}
+
+script:post-response {
+  bru.setVar("chapterId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("Location and body", function () {
+    expect(res.getHeader("location")).to.equal("/api/admin/chapters/" + res.getBody().id);
+    expect(res.getBody().slug).to.equal("bruno-" + bru.getVar("runId"));
+    expect(res.getBody().status).to.equal("DRAFT");
+  });
+}

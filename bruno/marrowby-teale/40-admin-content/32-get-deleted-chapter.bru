@@ -1,0 +1,25 @@
+meta {
+  name: A deleted chapter is 404
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/api/admin/chapters/{{chapterId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("problem code is NOT_FOUND", function () {
+    expect(res.getBody().code).to.equal("NOT_FOUND");
+  });
+}

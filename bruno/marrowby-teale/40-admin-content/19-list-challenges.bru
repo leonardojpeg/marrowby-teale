@@ -1,0 +1,27 @@
+meta {
+  name: List the lesson's challenges
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/admin/challenges?lessonId={{lessonId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("one of each type", function () {
+    const types = res.getBody().map(c => c.type).sort();
+    expect(types).to.deep.equal(["FILL_IN_THE_BLANK", "MULTIPLE_CHOICE", "ORDER_LINES", "PREDICT_OUTPUT",
+      "SPOT_THE_BUG", "WORKPLACE_SCENARIO"]);
+  });
+}

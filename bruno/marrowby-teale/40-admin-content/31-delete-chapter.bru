@@ -1,0 +1,21 @@
+meta {
+  name: Delete the chapter
+  type: http
+  seq: 31
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/chapters/{{chapterId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

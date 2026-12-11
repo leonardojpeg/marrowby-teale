@@ -1,0 +1,26 @@
+meta {
+  name: Filter the lesson's challenges by type
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/admin/challenges?lessonId={{lessonId}}&type=ORDER_LINES
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("only the order-the-lines challenge", function () {
+    expect(res.getBody()).to.have.lengthOf(1);
+    expect(res.getBody()[0].acceptedOrders).to.deep.equal(["1,0,2"]);
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: List chapters
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/admin/chapters
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the seeded chapters and this one are listed", function () {
+    const chapters = res.getBody();
+    expect(chapters.some(c => c.id === bru.getVar("chapterId"))).to.equal(true);
+    expect(chapters.some(c => c.slug === "java-fundamentals")).to.equal(true);
+  });
+}

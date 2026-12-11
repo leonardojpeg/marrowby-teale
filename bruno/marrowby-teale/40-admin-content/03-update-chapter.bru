@@ -1,0 +1,36 @@
+meta {
+  name: Update the chapter
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/admin/chapters/{{chapterId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "Bruno chapter, renamed",
+    "slug": "bruno-{{runId}}",
+    "summary": "A draft chapter that the Bruno collection creates and deletes.",
+    "buildingKey": "lab",
+    "position": {{runId}},
+    "status": "DRAFT"
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the title changed", function () {
+    expect(res.getBody().title).to.equal("Bruno chapter, renamed");
+  });
+}

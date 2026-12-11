@@ -1,0 +1,25 @@
+meta {
+  name: A deleted challenge is 404
+  type: http
+  seq: 29
+}
+
+get {
+  url: {{baseUrl}}/api/admin/challenges/{{mcChallengeId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("problem code is NOT_FOUND", function () {
+    expect(res.getBody().code).to.equal("NOT_FOUND");
+  });
+}
