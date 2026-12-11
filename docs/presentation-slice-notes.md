@@ -102,7 +102,10 @@ Branch `docs/readme`.
 
 ### Review findings (non-blocking)
 
-- none yet
+- T3-N1: Setup names `scripts/run-bruno.ps1`, `bruno/marrowby-teale/`, the `local` environment and `demoPassword`, which tier 2 creates. `docs/readme` merges after `feat/bruno-and-tests` for this reason; the final docs sync re-checks the names.
+- T3-N2: the slice class diagram is two Mermaid blocks in the README instead of `docs/diagrams/slice-class-diagram.md` with renders (see Simplifications). The final docs sync moves the blocks into `docs/diagrams/` and renders them.
+- T3-N3: there is no build/CI badge because no GitHub Actions workflow exists yet. Tier 6 adds `build.yml` and the badge together (P1-07); otherwise the badge stays Future Work.
+- T3-N4: the board URL `https://github.com/users/leonardojpeg/projects/1` has not been checked. The author opens it before the presentation and confirms the board exists and is public.
 
 ## Tier 4 — Presentation
 
