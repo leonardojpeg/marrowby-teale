@@ -1,0 +1,39 @@
+meta {
+  name: Changing a challenge's type is 400
+  type: http
+  seq: 21
+}
+
+put {
+  url: {{baseUrl}}/api/admin/challenges/{{mcChallengeId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "type": "PREDICT_OUTPUT",
+    "lessonId": {{lessonId}},
+    "position": 1,
+    "difficulty": 1,
+    "topic": "BASICS",
+    "prompt": "Now a prediction?",
+    "explanation": "Because the code says so.",
+    "code": "System.out.println(2);",
+    "expectedOutput": "2"
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("problem code is TYPE_CHANGE_NOT_ALLOWED", function () {
+    expect(res.getBody().code).to.equal("TYPE_CHANGE_NOT_ALLOWED");
+  });
+}

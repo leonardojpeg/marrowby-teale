@@ -1,0 +1,26 @@
+meta {
+  name: GET /api/me as the admin
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("an admin has no game state", function () {
+    expect(res.getBody().role).to.equal("ADMIN");
+    expect(res.getBody().player).to.equal(null);
+  });
+}

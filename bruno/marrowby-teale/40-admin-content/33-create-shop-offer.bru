@@ -1,0 +1,42 @@
+meta {
+  name: Create a shop offer
+  type: http
+  seq: 33
+}
+
+post {
+  url: {{baseUrl}}/api/admin/shop-offers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "kind": "MATERIAL",
+    "material": "COFFEE_BEAN",
+    "quantity": 2,
+    "price": 9,
+    "active": false,
+    "position": 99
+  }
+}
+
+script:post-response {
+  bru.setVar("offerId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("Location and an inactive offer", function () {
+    expect(res.getHeader("location")).to.equal("/api/admin/shop-offers/" + res.getBody().id);
+    expect(res.getBody().active).to.equal(false);
+    expect(res.getBody().material).to.equal("COFFEE_BEAN");
+  });
+}

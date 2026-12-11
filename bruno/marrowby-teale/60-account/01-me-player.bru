@@ -1,0 +1,29 @@
+meta {
+  name: GET /api/me as player P
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("P's account with the game state after shopping", function () {
+    const body = res.getBody();
+    expect(body.username).to.equal("b_" + bru.getVar("runId"));
+    expect(body.role).to.equal("PLAYER");
+    expect(body.player.level).to.equal(1);
+    expect(body.player.wallet.storyPoints).to.equal(55);
+  });
+}

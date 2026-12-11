@@ -1,0 +1,32 @@
+meta {
+  name: Log in as the demo alchemist
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/sessions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{alchemistEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("alchemistToken", res.getBody().accessToken);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("the alchemist has alchemy unlocked", function () {
+    expect(res.getBody().me.player.alchemyUnlocked).to.equal(true);
+  });
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Read a challenge with its answer key
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/admin/challenges/{{mcChallengeId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the admin view carries the answer key", function () {
+    expect(res.getBody().type).to.equal("MULTIPLE_CHOICE");
+    expect(res.getBody().options[0].correct).to.equal(true);
+  });
+}

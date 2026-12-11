@@ -1,0 +1,25 @@
+meta {
+  name: The bought offer stays, inactive
+  type: http
+  seq: 43
+}
+
+get {
+  url: {{baseUrl}}/api/admin/shop-offers/{{runOfferId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("kept for the purchase history, but inactive", function () {
+    expect(res.getBody().active).to.equal(false);
+  });
+}

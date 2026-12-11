@@ -1,0 +1,21 @@
+meta {
+  name: An unknown profile is 404
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/players/nobody_{{runId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("problem code is NOT_FOUND", function () {
+    expect(res.getBody().code).to.equal("NOT_FOUND");
+  });
+}

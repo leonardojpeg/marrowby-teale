@@ -1,0 +1,26 @@
+meta {
+  name: Player reads one purchase
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/me/purchases/{{purchaseId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("it is the Coffee Bean purchase", function () {
+    expect(res.getBody().id).to.equal(bru.getVar("purchaseId"));
+    expect(res.getBody().totalPrice).to.equal(25);
+  });
+}

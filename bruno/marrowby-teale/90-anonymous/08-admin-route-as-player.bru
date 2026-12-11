@@ -1,0 +1,25 @@
+meta {
+  name: A player token on an admin route is 403
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/admin/chapters
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+tests {
+  test("status is 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+
+  test("problem code is FORBIDDEN", function () {
+    expect(res.getBody().code).to.equal("FORBIDDEN");
+  });
+}

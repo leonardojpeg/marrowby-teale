@@ -1,0 +1,37 @@
+meta {
+  name: Registration validation is 400
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/players
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "a",
+    "email": "nope",
+    "password": "short",
+    "characterSprite": "SPRITE_1",
+    "ageConfirmed": false,
+    "termsAccepted": true
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("problem code is VALIDATION_FAILED", function () {
+    expect(res.getBody().code).to.equal("VALIDATION_FAILED");
+  });
+
+  test("four field errors", function () {
+    const fields = res.getBody().errors.map(e => e.field).sort();
+    expect(fields).to.deep.equal(["ageConfirmed", "email", "password", "username"]);
+  });
+}

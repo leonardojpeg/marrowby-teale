@@ -1,0 +1,28 @@
+meta {
+  name: Player lists purchases
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/me/purchases?page=0&size=10
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("both purchases are listed, newest first", function () {
+    const body = res.getBody();
+    expect(body.totalItems).to.equal(2);
+    expect(body.items).to.have.lengthOf(2);
+    expect(body.page).to.equal(0);
+  });
+}

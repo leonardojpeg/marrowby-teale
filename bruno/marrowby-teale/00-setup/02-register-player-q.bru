@@ -1,0 +1,32 @@
+meta {
+  name: Register player Q
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/players
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "q_{{runId}}",
+    "email": "q_{{runId}}@example.test",
+    "password": "{{playerPassword}}",
+    "characterSprite": "SPRITE_3",
+    "ageConfirmed": true,
+    "termsAccepted": true
+  }
+}
+
+script:post-response {
+  bru.setVar("playerQToken", res.getBody().accessToken);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

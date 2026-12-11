@@ -1,0 +1,36 @@
+meta {
+  name: Replace the shop offer
+  type: http
+  seq: 35
+}
+
+put {
+  url: {{baseUrl}}/api/admin/shop-offers/{{offerId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "kind": "MATERIAL",
+    "material": "COFFEE_BEAN",
+    "quantity": 2,
+    "price": 8,
+    "active": false,
+    "position": 99
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the price changed", function () {
+    expect(res.getBody().price).to.equal(8);
+  });
+}

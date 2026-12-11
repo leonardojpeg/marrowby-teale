@@ -1,0 +1,32 @@
+meta {
+  name: Registering P's email again is 409
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/players
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "b_{{runId}}",
+    "email": "b_{{runId}}@example.test",
+    "password": "{{playerPassword}}",
+    "characterSprite": "SPRITE_3",
+    "ageConfirmed": true,
+    "termsAccepted": true
+  }
+}
+
+tests {
+  test("status is 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("problem code is EMAIL_TAKEN", function () {
+    expect(res.getBody().code).to.equal("EMAIL_TAKEN");
+  });
+}

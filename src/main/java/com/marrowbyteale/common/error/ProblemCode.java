@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 public enum ProblemCode {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Invalid request"),
     TYPE_CHANGE_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "Type cannot change"),
+    ANSWER_SHAPE_MISMATCH(HttpStatus.BAD_REQUEST, "Answer does not fit the challenge"),
     UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Authentication required"),
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid credentials"),
     ACCOUNT_DISABLED(HttpStatus.UNAUTHORIZED, "Account disabled"),

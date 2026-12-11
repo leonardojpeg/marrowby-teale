@@ -1,0 +1,41 @@
+meta {
+  name: An invalid chapter is 400 with errors[]
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/admin/chapters
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "",
+    "slug": "Not A Slug",
+    "summary": "A draft chapter that the Bruno collection creates and deletes.",
+    "buildingKey": "lab",
+    "position": 0,
+    "status": "DRAFT"
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("problem code is VALIDATION_FAILED", function () {
+    expect(res.getBody().code).to.equal("VALIDATION_FAILED");
+  });
+
+  test("one error per invalid field", function () {
+    const fields = res.getBody().errors.map(e => e.field).sort();
+    expect(fields).to.deep.equal(["position", "slug", "title"]);
+  });
+}

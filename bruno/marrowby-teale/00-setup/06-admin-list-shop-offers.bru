@@ -1,0 +1,30 @@
+meta {
+  name: Admin lists shop offers
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/admin/shop-offers
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:post-response {
+  const deskOffer = res.getBody().find(o => o.kind === "DESK_ITEM");
+  bru.setVar("deskItemId", deskOffer.deskItemId);
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the seeded catalogue has desk item offers", function () {
+    expect(res.getBody().some(o => o.kind === "DESK_ITEM" && o.deskItemId > 0)).to.equal(true);
+  });
+}

@@ -1,0 +1,48 @@
+meta {
+  name: Create a multiple choice challenge
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/admin/challenges
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "type": "MULTIPLE_CHOICE",
+    "lessonId": {{lessonId}},
+    "position": 1,
+    "difficulty": 1,
+    "topic": "BASICS",
+    "prompt": "Bruno multiple choice?",
+    "explanation": "Because the code says so.",
+    "code": "int x = 1;",
+    "options": [
+      { "text": "1", "correct": true },
+      { "text": "2", "correct": false }
+    ]
+  }
+}
+
+script:post-response {
+  bru.setVar("mcChallengeId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("type MULTIPLE_CHOICE and Location", function () {
+    expect(res.getBody().type).to.equal("MULTIPLE_CHOICE");
+    expect(res.getBody().contentVersion).to.equal(0);
+    expect(res.getHeader("location")).to.equal("/api/admin/challenges/" + res.getBody().id);
+  });
+}

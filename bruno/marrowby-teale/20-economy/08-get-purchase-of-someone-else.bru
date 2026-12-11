@@ -1,0 +1,25 @@
+meta {
+  name: Another player's purchase is 404
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/me/purchases/{{purchaseId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+tests {
+  test("status is 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("problem code is NOT_FOUND", function () {
+    expect(res.getBody().code).to.equal("NOT_FOUND");
+  });
+}

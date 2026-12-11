@@ -1,0 +1,25 @@
+meta {
+  name: The demo alchemist's inventory
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/me/inventory
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alchemistToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("holds the enhanced items of the demo", function () {
+    expect(res.getBody().items.some(i => i.level >= 6)).to.equal(true);
+  });
+}

@@ -1,0 +1,43 @@
+meta {
+  name: Create a lesson
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/admin/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "chapterId": {{chapterId}},
+    "title": "Bruno lesson",
+    "slug": "bruno-lesson-{{runId}}",
+    "conceptMarkdown": "Java starts in `main`.",
+    "metaDescription": "A Bruno-made lesson that checks the admin lesson routes from end to end.",
+    "position": 1,
+    "kind": "REGULAR",
+    "status": "DRAFT"
+  }
+}
+
+script:post-response {
+  bru.setVar("lessonId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("Location and chapter", function () {
+    expect(res.getHeader("location")).to.equal("/api/admin/lessons/" + res.getBody().id);
+    expect(res.getBody().chapterId).to.equal(bru.getVar("chapterId"));
+  });
+}

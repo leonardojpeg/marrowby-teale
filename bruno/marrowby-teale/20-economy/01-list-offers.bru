@@ -1,0 +1,34 @@
+meta {
+  name: Player lists the shop offers
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/shop/offers
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+script:post-response {
+  const offers = res.getBody();
+  bru.setVar("coffeeOfferId", offers.find(o => o.material === "COFFEE_BEAN" && o.price === 5).id);
+  bru.setVar("duckOfferId", offers.find(o => o.material === "RUBBER_DUCK").id);
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("active offers include Coffee Beans at 5, a Rubber Duck at 600 and this run's offer", function () {
+    const offers = res.getBody();
+    expect(offers.some(o => o.material === "COFFEE_BEAN" && o.price === 5)).to.equal(true);
+    expect(offers.some(o => o.material === "RUBBER_DUCK" && o.price === 600)).to.equal(true);
+    expect(offers.some(o => o.id === bru.getVar("runOfferId"))).to.equal(true);
+  });
+}

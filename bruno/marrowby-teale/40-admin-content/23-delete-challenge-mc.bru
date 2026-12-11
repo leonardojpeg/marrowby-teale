@@ -1,0 +1,21 @@
+meta {
+  name: Delete the multiple choice challenge
+  type: http
+  seq: 23
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/challenges/{{mcChallengeId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

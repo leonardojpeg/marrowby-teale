@@ -1,0 +1,29 @@
+meta {
+  name: Player reads the inventory
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/me/inventory
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the starter keyboard plus the bought item, and the wallet", function () {
+    const body = res.getBody();
+    expect(body.items).to.have.lengthOf(2);
+    expect(body.items.some(i => i.slot === "KEYBOARD" && i.equipped)).to.equal(true);
+    expect(body.wallet.storyPoints).to.equal(55);
+    expect(body.wallet.coffeeBeans).to.equal(5);
+  });
+}

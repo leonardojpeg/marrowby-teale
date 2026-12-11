@@ -1,0 +1,49 @@
+meta {
+  name: Create a spot the bug challenge
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/admin/challenges
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "type": "SPOT_THE_BUG",
+    "lessonId": {{lessonId}},
+    "position": 3,
+    "difficulty": 1,
+    "topic": "BASICS",
+    "prompt": "Bruno spot the bug?",
+    "explanation": "Because the code says so.",
+    "code": "int a = 1\nint b = 2;",
+    "buggyLine": 1,
+    "fixOptions": [
+      { "text": "Add a semicolon to line 1", "correct": true },
+      { "text": "Remove int from line 2", "correct": false }
+    ]
+  }
+}
+
+script:post-response {
+  bru.setVar("sbChallengeId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("type SPOT_THE_BUG and Location", function () {
+    expect(res.getBody().type).to.equal("SPOT_THE_BUG");
+    expect(res.getBody().contentVersion).to.equal(0);
+    expect(res.getHeader("location")).to.equal("/api/admin/challenges/" + res.getBody().id);
+  });
+}

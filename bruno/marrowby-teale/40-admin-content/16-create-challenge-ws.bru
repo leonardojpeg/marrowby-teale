@@ -1,0 +1,47 @@
+meta {
+  name: Create a workplace scenario challenge
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/admin/challenges
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "type": "WORKPLACE_SCENARIO",
+    "lessonId": {{lessonId}},
+    "position": 6,
+    "difficulty": 1,
+    "topic": "BASICS",
+    "prompt": "Bruno workplace scenario?",
+    "explanation": "Because the code says so.",
+    "options": [
+      { "text": "Ask Ruth first", "tier": "BEST", "securityDelta": 1, "operationsDelta": 0, "managementDelta": 0 },
+      { "text": "Push it anyway", "tier": "POOR", "securityDelta": -1, "operationsDelta": 0, "managementDelta": 0 }
+    ]
+  }
+}
+
+script:post-response {
+  bru.setVar("wsChallengeId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("type WORKPLACE_SCENARIO and Location", function () {
+    expect(res.getBody().type).to.equal("WORKPLACE_SCENARIO");
+    expect(res.getBody().contentVersion).to.equal(0);
+    expect(res.getHeader("location")).to.equal("/api/admin/challenges/" + res.getBody().id);
+  });
+}

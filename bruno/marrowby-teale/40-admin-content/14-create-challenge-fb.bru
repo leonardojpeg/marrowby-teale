@@ -1,0 +1,49 @@
+meta {
+  name: Create a fill in the blank challenge
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/admin/challenges
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "type": "FILL_IN_THE_BLANK",
+    "lessonId": {{lessonId}},
+    "position": 4,
+    "difficulty": 1,
+    "topic": "BASICS",
+    "prompt": "Bruno fill in the blank?",
+    "explanation": "Because the code says so.",
+    "codeTemplate": "{{blank}} x = 1;",
+    "acceptedAnswers": ["int", "var"]
+  }
+}
+
+script:post-response {
+  bru.setVar("fbChallengeId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("type FILL_IN_THE_BLANK and Location", function () {
+    expect(res.getBody().type).to.equal("FILL_IN_THE_BLANK");
+    expect(res.getBody().contentVersion).to.equal(0);
+    expect(res.getHeader("location")).to.equal("/api/admin/challenges/" + res.getBody().id);
+  });
+
+  test("the blank marker reaches the server unchanged", function () {
+    expect(res.getBody().codeTemplate).to.equal("{" + "{blank}} x = 1;");
+  });
+}

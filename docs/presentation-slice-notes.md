@@ -54,25 +54,30 @@ Branch `feat/backend-core`.
 
 ## Tier 2 — Bruno collection and tests
 
-Planned (`feat/bruno-and-tests`).
+Branch `feat/bruno-and-tests`.
 
 ### Slice → tasks.md
 
 | Slice work | tasks.md |
 |---|---|
-| Level curve and XP calculator | P4-01 (planned) |
-| Graders per challenge type | P3-08 (planned) |
-| Odds calculator and the alchemy table | P5-02 (planned) |
-| Per-role security matrix and route catalogue | design §24.3 (planned) |
-| Bruno collection covering every route | P10-02 … P10-08, slice part (planned) |
+| `LevelCurve` (35 levels, `(n + 9)²`, titles by band, now the source of the public profile's title line) and `XpCalculator` with table-driven tests | P4-01 |
+| `AnswerGrader` per gradable type, `GraderRegistry`, `ANSWER_SHAPE_MISMATCH`; `SeedContentTest` grades all 120 gradable seed challenges right and wrong | P3-08 |
+| `OddsCalculator` and the validated `marrowbyteale.alchemy.levels` table (`AlchemyProperties`, `AlchemyLevel`, `FailureBand`) | P5-02 (odds part) |
+| `RouteCatalog` and `SecurityMatrixIT` (every mapping catalogued; 401, 403, expired, wrongly signed and disabled-account tokens per route; `denyAll` for unlisted routes) and `ConfigFilesTest` (no literal password or secret in `application*.yml`) | P10-02, design §24.3 |
+| `bruno/marrowby-teale` (73 requests, 143 tests: `00-setup`, `20-economy`, `40-admin-content`, `60-account`, `90-anonymous`), `scripts/run-bruno.ps1`, `BrunoCoverageTest` | P10-03, P10-05 (economy part), P10-07, P10-08 (`GET /api/me` part) |
 
 ### Simplifications
 
-- none yet
+- No Bruno folders for learning (`10-learning`, P10-04), alchemy (P10-05 alchemy part), community (P10-06), admin users (P10-08) or account teardown (P10-08): those routes do not exist in the slice. No session, refresh or logout requests, because the slice is stateless Bearer only.
+- No repeatability teardown and no rate-limit check (P10-09). Each run is repeatable because it registers fresh players named after the run's time and creates its own content, but it leaves those two players, their purchases and one inactive desk-item offer in the local database.
+- The demo password reaches Bruno through the process environment (`{{process.env.MARROWBYTEALE_DEMO_PASSWORD}}`, set by `scripts/run-bruno.ps1` from `.env`) instead of the plan's `--env-var`, so it never appears on a command line. The JSON report omits bodies and headers because they hold the password and the tokens.
+- A new player has 100 Story Points and the catalogue's desk items cost 150, so `00-setup` has the admin create a 20-point offer for a seeded desk item that player P buys; `40-admin-content` then switches it off and deletes it, which deactivates it because it has a purchase. The plan put the desk-item offer in `40-admin-content` only.
+- `XpCalculator` takes `mentorUsed` for the design's signature, but there is no mentor yet; the daily cap on reduced-rate XP (Q23) is Future Work. The level thresholds are code constants, not `marrowbyteale.levels.*` configuration.
+- Graders take stored indexes. Mapping a shuffled view's positions back to stored indexes (design §9.3) arrives with the runs of tier 5.
 
 ### Review findings (non-blocking)
 
-- none yet
+- `mvn -Punused-check verify` reports two unused parameters in tier 1 code: `SecurityConfig.writeForbidden(..., e)` (the `AccessDeniedHandler` signature) and `SeedConverter` line 182 (`reviewHeading`). The default `mvn verify` does not run this profile.
 
 ## Tier 3 — README
 

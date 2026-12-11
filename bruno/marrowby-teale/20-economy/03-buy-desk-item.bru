@@ -1,0 +1,35 @@
+meta {
+  name: Player buys a desk item
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/me/purchases
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "offerId": {{runOfferId}},
+    "quantity": 1
+  }
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("one +0 item is created and 20 Story Points are spent", function () {
+    const body = res.getBody();
+    expect(body.wallet.storyPoints).to.equal(55);
+    expect(body.items).to.have.lengthOf(1);
+    expect(body.items[0].level).to.equal(0);
+  });
+}

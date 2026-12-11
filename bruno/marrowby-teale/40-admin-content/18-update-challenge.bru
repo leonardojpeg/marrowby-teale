@@ -1,0 +1,43 @@
+meta {
+  name: Update a challenge
+  type: http
+  seq: 18
+}
+
+put {
+  url: {{baseUrl}}/api/admin/challenges/{{mcChallengeId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "type": "MULTIPLE_CHOICE",
+    "lessonId": {{lessonId}},
+    "position": 1,
+    "difficulty": 1,
+    "topic": "BASICS",
+    "prompt": "Bruno multiple choice, reworded?",
+    "explanation": "Because the code says so.",
+    "code": "int x = 1;",
+    "options": [
+      { "text": "1", "correct": true },
+      { "text": "2", "correct": false }
+    ]
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the prompt changed and the content version rose", function () {
+    expect(res.getBody().prompt).to.equal("Bruno multiple choice, reworded?");
+    expect(res.getBody().contentVersion).to.equal(1);
+  });
+}

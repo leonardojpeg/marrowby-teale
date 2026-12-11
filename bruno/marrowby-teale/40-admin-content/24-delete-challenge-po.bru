@@ -1,0 +1,21 @@
+meta {
+  name: Delete the predict the output challenge
+  type: http
+  seq: 24
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/challenges/{{poChallengeId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
