@@ -1,0 +1,40 @@
+meta {
+  name: Player Q starts the first lesson
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/me/runs
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+body:json {
+  {
+    "lessonId": {{firstLessonId}}
+  }
+}
+
+script:post-response {
+  bru.setVar("learningRunId", res.getBody().id);
+  bru.setVar("currentView", JSON.stringify(res.getBody().current));
+}
+
+tests {
+  test("status is 201 with Location", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getHeader("location")).to.equal("/api/me/runs/" + res.getBody().id);
+  });
+  test("the view has options but no answer data", function () {
+    const view = res.getBody().current;
+    expect(view.type).to.equal("MULTIPLE_CHOICE");
+    expect(view.options.length).to.be.above(1);
+    expect(view.options[0]).to.not.have.property("correct");
+    expect(view).to.not.have.property("explanation");
+  });
+}

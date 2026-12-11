@@ -1,0 +1,22 @@
+meta {
+  name: The admin may read the leaderboard but is never on it
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/leaderboards/alchemy
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200 and no own rank", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().me).to.equal(null);
+  });
+}

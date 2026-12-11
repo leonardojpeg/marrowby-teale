@@ -5,7 +5,12 @@ docs {
 
   - `00-setup` registers two fresh players (P and Q, named after the run's time) and logs in the demo admin and the
     demo alchemist; the tokens are stored as runtime variables.
-  - `20-economy` buys as P and reads the purchase history and the inventory.
+  - `10-learning` plays the first lesson as Q: roadmap, a locked lesson (403), a run, wrong answers (400, 409) and
+    seven correct answers built from the admin's answer keys matched to the shuffled view by text; the pass
+    unlocks alchemy.
+  - `20-economy` buys as P and reads the purchase history and the inventory, then enhances Q's keyboard: quote,
+    the 400 and 409 refusals, one real attempt (its outcome is the server's roll, so only its shape is checked),
+    the history, P's 403 and the leaderboard.
   - `40-admin-content` creates, reads, updates and deletes a draft chapter, a lesson, one challenge of each type
     and shop offers, with the validation and conflict answers.
   - `60-account` reads `GET /api/me` as a player and as the admin.

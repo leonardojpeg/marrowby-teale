@@ -1,0 +1,35 @@
+meta {
+  name: An answer to another challenge is 409
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/me/runs/{{learningRunId}}/answers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+body:json {
+  {
+    "challengeId": 1,
+    "contentVersion": 0,
+    "answer": { "optionId": 0 }
+  }
+}
+
+script:pre-request {
+  const view = JSON.parse(bru.getVar("currentView"));
+  req.setBody({ challengeId: view.challengeId + 1, contentVersion: 0, answer: { optionId: 0 } });
+}
+
+tests {
+  test("status is 409 NOT_CURRENT_CHALLENGE", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().code).to.equal("NOT_CURRENT_CHALLENGE");
+  });
+}

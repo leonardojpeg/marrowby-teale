@@ -1,0 +1,45 @@
+meta {
+  name: Player Q fuses the keyboard
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/me/enhancements
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+body:json {
+  {
+    "ownedItemId": {{qKeyboardId}},
+    "useLuckyCommit": false,
+    "useRubberDuck": false,
+    "expectedChanceBasisPoints": {{qChance}}
+  }
+}
+
+script:post-response {
+  bru.setVar("attemptId", res.getBody().attemptId);
+}
+
+tests {
+  test("status is 201 with Location", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getHeader("location")).to.equal("/api/me/enhancements/" + res.getBody().attemptId);
+  });
+  test("the stored result's shape; the outcome is the server's roll, so only its range is checked", function () {
+    const r = res.getBody();
+    expect(["SUCCESS", "FAILED_KEPT"]).to.include(r.outcome);
+    expect(r.item.levelBefore).to.equal(0);
+    expect(r.item.levelAfter).to.equal(r.outcome === "SUCCESS" ? 1 : 0);
+    expect(r.chanceBasisPoints).to.equal(9500);
+    expect(r.materialsUsed.coffeeBeans).to.equal(1);
+    expect(r.presentation.fullRollRequired).to.equal(false);
+    expect(r.wallet).to.have.property("coffeeBeans");
+  });
+}

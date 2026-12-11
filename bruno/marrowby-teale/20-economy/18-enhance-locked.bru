@@ -1,0 +1,29 @@
+meta {
+  name: Player P has not passed a lesson, so alchemy is 403
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/me/enhancements
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "ownedItemId": 1,
+    "expectedChanceBasisPoints": 9500
+  }
+}
+
+tests {
+  test("status is 403 ALCHEMY_LOCKED", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().code).to.equal("ALCHEMY_LOCKED");
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: The admin reads the first lesson's answer keys
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/admin/challenges?lessonId={{firstLessonId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:post-response {
+  // The answers below are built from these keys, matched by text, because the player's view is shuffled.
+  bru.setVar("answerKeys", JSON.stringify(res.getBody()));
+}
+
+tests {
+  test("status is 200 with the seven challenges of Hello, checkout", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.lengthOf(7);
+  });
+}

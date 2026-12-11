@@ -1,0 +1,22 @@
+meta {
+  name: Player Q re-reads the stored result
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/me/enhancements/{{attemptId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerQToken}}
+}
+
+tests {
+  test("status is 200 with the same attempt", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().attemptId).to.equal(Number(bru.getVar("attemptId")));
+  });
+}
