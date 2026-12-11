@@ -406,10 +406,12 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D234 | (Plan 4) **Drills live in the same file as their walkthrough**, `docs/learn/<task-id>.md`, with model answers hidden in `<details>` blocks (java-dojo's recall-first style), public with the repository. |
 
+| D235 | (Plan 5) **The offensive-words list is the English list of LDNOOBW** ("List of Dirty, Naughty, Obscene, and Otherwise Bad Words", CC BY 4.0), credited in `CREDITS.md`; admins can force-rename a player caught by mistake (D146). The common-passwords list is SecLists' 10 000 most common (MIT), as design §6.3 says. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Plan | tasks.md "Questions for the author" entries 5–12, 14–22 | Asked one at a time in chat |
+| Plan | tasks.md "Questions for the author" entries 6–12, 14–22 | Asked one at a time in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
