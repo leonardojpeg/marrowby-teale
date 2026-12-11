@@ -57,3 +57,21 @@ marrowbyteale:
   demo:
     seed: false
     password: ${MARROWBYTEALE_DEMO_PASSWORD:}
+  alchemy:
+    # Design §22.2: base chance in basis points (9500 = 95%), Coffee Beans per attempt, failure without a Rubber Duck.
+    levels:
+      - { target: 1, base-chance-basis-points: 9500, coffee-beans: 1, failure-band: KEPT }
+      - { target: 2, base-chance-basis-points: 9000, coffee-beans: 1, failure-band: KEPT }
+      - { target: 3, base-chance-basis-points: 8500, coffee-beans: 2, failure-band: KEPT }
+      - { target: 4, base-chance-basis-points: 6500, coffee-beans: 3, failure-band: RESET }
+      - { target: 5, base-chance-basis-points: 5500, coffee-beans: 5, failure-band: RESET }
+      - { target: 6, base-chance-basis-points: 4500, coffee-beans: 5, failure-band: RESET }
+      - { target: 7, base-chance-basis-points: 3800, coffee-beans: 6, failure-band: RESET }
+      - { target: 8, base-chance-basis-points: 3200, coffee-beans: 7, failure-band: RESET }
+      - { target: 9, base-chance-basis-points: 2800, coffee-beans: 8, failure-band: RESET }
+      - { target: 10, base-chance-basis-points: 2000, coffee-beans: 10, failure-band: DESTROYED }
+      - { target: 11, base-chance-basis-points: 1500, coffee-beans: 12, failure-band: DESTROYED }
+      - { target: 12, base-chance-basis-points: 1100, coffee-beans: 14, failure-band: DESTROYED }
+      - { target: 13, base-chance-basis-points: 800, coffee-beans: 16, failure-band: DESTROYED }
+      - { target: 14, base-chance-basis-points: 500, coffee-beans: 18, failure-band: DESTROYED }
+      - { target: 15, base-chance-basis-points: 300, coffee-beans: 20, failure-band: DESTROYED }
