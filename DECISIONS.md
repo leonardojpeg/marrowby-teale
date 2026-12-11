@@ -404,10 +404,12 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D233 | (Publish, Option A) **Ironhack's verbatim brief is removed from the whole git history before the first push** and kept outside the repository (author's copy: `C:\Users\leonacue\java-dojo\ironhack-final-project-brief.md`). Older entries that cite `docs/ironhack-brief.md` refer to that copy. Rewriting the history gives every commit a new id, so commit ids quoted before D233 (in chat and in this log) no longer resolve; a full backup of the pre-rewrite history is at `C:\Users\leonacue\java-dojo\destiny-before-history-rewrite.bundle`. This answer is also the author's go-ahead to create the public repository and push `main` (D232). |
 
+| D234 | (Plan 4) **Drills live in the same file as their walkthrough**, `docs/learn/<task-id>.md`, with model answers hidden in `<details>` blocks (java-dojo's recall-first style), public with the repository. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Plan | tasks.md "Questions for the author" entries 4–12, 14–22 | Asked one at a time in chat |
+| Plan | tasks.md "Questions for the author" entries 5–12, 14–22 | Asked one at a time in chat |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |
