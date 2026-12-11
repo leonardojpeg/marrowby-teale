@@ -20,6 +20,10 @@ spring:
           time_zone: UTC
   flyway:
     locations: classpath:db/migration
+  jackson:
+    deserialization:
+      # A misspelt field is a 400, not silently ignored (design §7.3).
+      fail-on-unknown-properties: true
 
 server:
   # Design §6.1: loopback by default in every environment; only an explicit override widens it.

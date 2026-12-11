@@ -1,5 +1,6 @@
 package com.marrowbyteale.account.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.marrowbyteale.common.validation.ValidPassword;
 import com.marrowbyteale.common.validation.ValidUsername;
 import com.marrowbyteale.player.CharacterSprite;
@@ -11,8 +12,9 @@ import jakarta.validation.constraints.Size;
 
 /**
  * Registration body (design §7.3). There is deliberately no role field: every registration creates a PLAYER
- * (Requirement 2.10), and an extra {@code "role"} in the JSON is ignored.
+ * (Requirement 2.10), and an extra {@code "role"} in the JSON is ignored instead of refused.
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record RegistrationRequest(
         @NotNull(message = "Required.") @ValidUsername String username,
         @NotBlank(message = "Required.") @Email(message = "Enter a valid email address.")
