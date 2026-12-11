@@ -38,11 +38,16 @@ export function clearSession() {
   try { sessionStorage.removeItem(KEY); } catch (e) { /* storage unavailable */ }
 }
 
-/** A same-site path to go back to after logging in; anything else (another origin, //host) falls back to /play. */
+/**
+ * A same-origin path to go back to after logging in; anything else falls back. The value is resolved by the URL
+ * parser itself, so tricks it would normalise to another host (//host, /\host, a tab or newline) are refused.
+ */
 export function safeNext(value, fallback) {
-  if (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')) {
-    return value;
-  }
+  if (typeof value !== 'string' || !value.startsWith('/')) return fallback;
+  try {
+    const url = new URL(value, location.origin);
+    if (url.origin === location.origin) return url.pathname + url.search + url.hash;
+  } catch (e) { /* not a URL */ }
   return fallback;
 }
 
