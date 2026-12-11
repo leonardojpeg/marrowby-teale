@@ -1,0 +1,3 @@
+# The Maven Wrapper scripts keep their own line endings on every checkout.
+/mvnw text eol=lf
+*.cmd text eol=crlf

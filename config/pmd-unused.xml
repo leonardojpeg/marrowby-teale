@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Process rule "no dead code" (tasks.md): only the unused-code rules, run by ./mvnw -Punused-check verify. -->
+<ruleset name="marrowby-teale-unused"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>Unused private fields, private methods, local variables, formal parameters and imports.</description>
+
+    <!-- PMD skips every field of a class that carries any annotation (rule description, PMD 6.50+), which would hide
+         unused fields in every Spring bean. These annotations do not read private fields, so their classes are checked. -->
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateField">
+        <properties>
+            <property name="reportForAnnotations" value="org.springframework.boot.autoconfigure.SpringBootApplication,org.springframework.context.annotation.Configuration,org.springframework.stereotype.Component,org.springframework.stereotype.Service,org.springframework.stereotype.Controller,org.springframework.web.bind.annotation.RestController,org.springframework.web.bind.annotation.ControllerAdvice,org.springframework.web.bind.annotation.RestControllerAdvice"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
+    <rule ref="category/java/bestpractices.xml/UnusedFormalParameter"/>
+    <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
+</ruleset>
