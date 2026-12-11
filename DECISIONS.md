@@ -414,10 +414,14 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D238 | (Plan 8) **All nine migrations (V1–V9) are written in the first migration task (P1-06).** Until the first release, schema mistakes are fixed inside V1–V9 as separate `solo` commits followed by `SchemaMigrationIT` and a "run `docker compose down -v`" note; after the first release every change is a new `V10+` migration marked `solo`. Note: the repository is already public (D232), so the trigger that tasks.md named (A-14, "repository goes public") is read as "the first release". |
 
+| D239 | (Plan 9, Option B; author: "no feedback from tutor just make it happen") **Building starts now; nothing waits for the tutor.** The class diagram is still published in the repository for the tutor (D229, P0-01), and any feedback is folded in when it arrives. Also unblocking Phase 1: A-01 (instructor's AI-code policy) is waived by the author ("ignore the instructor message"); A-13 (trademark checks) no longer gates anything (D232); A-04's repository exists, public (D232), and only the board remains. |
+
 ## Open
 
 | # | Question | Notes |
 |---|---|---|
-| Plan | tasks.md "Questions for the author" entries 9–12, 14–22 | Asked one at a time in chat |
+| Plan | tasks.md "Questions for the author" entries 10–12, 14–22 | Asked one at a time in chat; the plan follows each proposed answer meanwhile |
+| Docker | Docker is not installed on this machine; P1-05, P1-06 and every Testcontainers IT need it | Author action |
+| Board | Creating the GitHub Projects board needs the `project` scope on the `gh` login | Author action: `gh auth refresh -s project` |
 
 | Q25 | The other points added during the requirements draft (disabled accounts, self-delete, admin self-protection, content removal keeps progress): approve? | |

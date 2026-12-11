@@ -87,10 +87,10 @@ Only the author can do these. Each one appears again in full at the point where 
 
 | Task | What | Placed in | Blocks |
 |---|---|---|---|
-| A-01 | Confirm the instructor's policy on AI-generated code (D203) | Phase 0 | all of Phase 1 |
-| A-02 | Submit the UML class diagram to the tutor as a repository attachment and get his check (D229) | Phase 0 | all of Phase 1 |
+| A-01 | Confirm the instructor's policy on AI-generated code (D203) — **waived** by the author (D239) | Phase 0 | — |
+| A-02 | Submit the UML class diagram to the tutor as a repository attachment (D229) — **no longer blocks**: building starts without waiting for his check, feedback folded in later (D239) | Phase 0 | — |
 | A-03 | Answer the open questions Q1–Q13, Q15–Q18, Q20–Q34 — **done**: all answered as proposed (D215–D228) | Phase 0 | — |
-| A-04 | Create the GitHub repository and the Projects board (D8) | Phase 0 | A-02, P1-01, P1-07 |
+| A-04 | Create the GitHub repository and the Projects board (D8) — **repository done**, public at `leonardojpeg/marrowby-teale` (D232); the board remains | Phase 0 | P1-07 (the repository exists) |
 | A-05 | Install Blender 4.5 LTS | Phase 9 | P9-02 (the rig pilot) |
 | A-06 | Install the MCP for Blender add-on (D28) | Phase 9 | P9-03b, P9-06 to P9-08, P9-10 |
 | A-07 | Fetch a Kenney ZIP by hand when a download is refused (D205) | Phase 9 | the art task that raised it |
@@ -99,7 +99,7 @@ Only the author can do these. Each one appears again in full at the point where 
 | A-10 | Tune the roll and send the tuning JSON (D213) | any time from now, on `prototypes/enhancement-roll/`; listed after P8-11 | P8-21, and through it P8-12a, P8-12b and P8-13 (Req 28.10: tuned before the rest of the alchemy UI) |
 | A-11 | Approve and date the three blog posts (D210) | Phase 3 | P3-10, then P10-01b |
 | A-12 | Run the AI latency check on demo-class hardware, if this machine is not one | Phase 6 | P6-11 |
-| A-13 | Trademark checks of the company and payment-provider names (D186, D198) | Phase 0 (before A-04 and P1-01, so a negative result changes the name before the repository and the package take it) | A-04, P1-01, A-14 |
+| A-13 | Trademark checks of the company and payment-provider names (D186, D198) — advisable, **no longer blocks** anything (D232, D239) | any time | — |
 | A-14 | Make the repository public and submit the deliverables | Phase 10 | A-16 |
 | A-15 | Write the "About me" slides and rehearse | Phase 10 | A-16 |
 | A-16 | Present and demo | Phase 10 | — |
