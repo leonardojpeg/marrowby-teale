@@ -1,0 +1,57 @@
+-- Accounts and player state (design §4.2 view A, §4.5). Instants are UTC DATETIME(6).
+
+CREATE TABLE users (
+    id                   BIGINT       NOT NULL AUTO_INCREMENT,
+    email                VARCHAR(254) NOT NULL,
+    username             VARCHAR(20)  NOT NULL,
+    username_key         VARCHAR(20)  NOT NULL,
+    password_hash        VARCHAR(100) NOT NULL,
+    role                 VARCHAR(16)  NOT NULL,
+    enabled              BOOLEAN      NOT NULL,
+    must_change_password BOOLEAN      NOT NULL,
+    age_confirmed_at     DATETIME(6)  NULL,
+    terms_accepted_at    DATETIME(6)  NULL,
+    created_at           DATETIME(6)  NOT NULL,
+    CONSTRAINT pk_users PRIMARY KEY (id),
+    CONSTRAINT uq_users_email UNIQUE (email),
+    CONSTRAINT uq_users_username_key UNIQUE (username_key),
+    CONSTRAINT ck_users_role CHECK (role IN ('PLAYER', 'ADMIN'))
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+CREATE TABLE player_profiles (
+    user_id                  BIGINT      NOT NULL,
+    subject_key              BINARY(16)  NOT NULL,
+    sprite                   VARCHAR(16) NOT NULL,
+    total_xp                 BIGINT      NOT NULL DEFAULT 0,
+    level                    INT         NOT NULL DEFAULT 1,
+    current_streak           INT         NOT NULL DEFAULT 0,
+    longest_streak           INT         NOT NULL DEFAULT 0,
+    last_active_day          DATE        NULL,
+    daily_goal               VARCHAR(16) NOT NULL,
+    failstacks               INT         NOT NULL DEFAULT 0,
+    leaderboard_opt_out      BOOLEAN     NOT NULL DEFAULT FALSE,
+    placement                VARCHAR(16) NULL,
+    onboarding_step          VARCHAR(24) NOT NULL,
+    alchemy_unlocked         BOOLEAN     NOT NULL DEFAULT FALSE,
+    alchemy_tutorial_done    BOOLEAN     NOT NULL DEFAULT FALSE,
+    record_enhancement_level INT         NOT NULL DEFAULT 0,
+    record_item_name         VARCHAR(60) NULL,
+    record_reached_at        DATETIME(6) NULL,
+    story_points             BIGINT      NOT NULL DEFAULT 0,
+    coffee_beans             INT         NOT NULL DEFAULT 0,
+    lucky_commits            INT         NOT NULL DEFAULT 0,
+    rubber_ducks             INT         NOT NULL DEFAULT 0,
+    reputation_security      INT         NOT NULL DEFAULT 0,
+    reputation_operations    INT         NOT NULL DEFAULT 0,
+    reputation_management    INT         NOT NULL DEFAULT 0,
+    -- The foreign key to titles is added by V4, which creates that table.
+    equipped_title_id        BIGINT      NULL,
+    CONSTRAINT pk_player_profiles PRIMARY KEY (user_id),
+    CONSTRAINT fk_player_profiles_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT uq_player_profiles_subject_key UNIQUE (subject_key),
+    CONSTRAINT ck_player_profiles_story_points CHECK (story_points >= 0),
+    CONSTRAINT ck_player_profiles_coffee_beans CHECK (coffee_beans >= 0),
+    CONSTRAINT ck_player_profiles_lucky_commits CHECK (lucky_commits >= 0),
+    CONSTRAINT ck_player_profiles_rubber_ducks CHECK (rubber_ducks >= 0),
+    CONSTRAINT ck_player_profiles_failstacks CHECK (failstacks >= 0)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
