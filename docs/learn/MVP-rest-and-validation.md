@@ -65,7 +65,7 @@
 
 **`contentVersion`.** `ChallengeAdminService.update` refuses a type change with `TYPE_CHANGE_NOT_ALLOWED`. It compares the admin view before and after the edit without the position, the hint and the bookkeeping fields (`gradedPart`), and calls `bumpContentVersion()` only when something a player sees or a grader reads has changed.
 
-**Not in the MVP yet:** no request size limit (`ContentLengthFilter`, §6.9), no paging on the admin lists, no structural content rules on publish (part of P3-02), no audit log of admin actions (P2-13). Content rule failures are `VALIDATION_FAILED` rather than the design's `CONTENT_INVALID`, which belongs to the structural rules.
+**Not in the MVP yet:** no request size limit (`ContentLengthFilter`, §6.9), no paging on the admin lists, no structural content rules on publish (part of P3-02), no audit log of admin actions (P2-13). The design answers `400 CONTENT_INVALID` when `ContentValidator` rules fail (§7.3, §7.4); the MVP answers `400 VALIDATION_FAILED` instead.
 
 ## 2. Why it is done this way
 

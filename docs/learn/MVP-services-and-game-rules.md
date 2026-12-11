@@ -7,7 +7,7 @@
 
 ## 1. What the code does
 
-**Layers.** Each feature package (`account`, `player`, `content`, `learning`, `progression`, `reward`, `economy`, `alchemy`, `admin`) has the same inner layers. A controller only translates HTTP. A `*Service` holds the rules and the transaction (`@Transactional`, `readOnly = true` for reads). A `*Repository` is a Spring Data JPA interface. Pure rule classes have no Spring dependencies at all: they take plain values and return plain values. Shared pieces sit in `common`: `GameClock`, `RandomSource`, the error types and the validators.
+**Layers.** Each feature package (`account`, `player`, `content`, `learning`, `progression`, `reward`, `economy`, `alchemy`, `admin`) has the same inner layers. A controller only translates HTTP. A `*Service` holds the rules and the transaction (`@Transactional`, `readOnly = true` for reads). A `*Repository` is a Spring Data JPA interface. Pure rule classes hold plain logic that needs no Spring context to test: they take plain values and return plain values. `LevelCurve` and `XpCalculator` are static utility classes; `OddsCalculator` and the graders are `@Component` beans only so they can be injected. Shared pieces sit in `common`: `GameClock`, `RandomSource`, the error types and the validators.
 
 **Services on `main`, and the rules each one owns:**
 
@@ -50,7 +50,7 @@
 | Choice | Design section and decisions | Alternative rejected, and why |
 |---|---|---|
 | Rules and transactions in services; controllers only translate HTTP | §3.2 | Logic in controllers or entities: the rubric's "logic in services" row would fail, and rules could not be reused by the seeder |
-| Pure rule classes with no Spring (`LevelCurve`, `XpCalculator`, `OddsCalculator`, the graders) | §3.2, §24.1, D57 | Rules inside services with repositories: every test would need a Spring context and a database |
+| Pure rule classes whose logic needs no Spring context (`LevelCurve`, `XpCalculator`, `OddsCalculator`, the graders) | §3.2, §24.1, D57 | Rules inside services with repositories: every test would need a Spring context and a database |
 | Graders as beans in `learning.grading`, not methods on the entities | §4.3 | `challenge.isCorrect(answer)`: grading logic inside JPA entities, against the rubric's "logic in services", and graders could not be unit tested without JPA |
 | Order-the-lines compares texts, not keys | §9.4 | Comparing keys: two identical `}` lines swapped would count as wrong |
 | Lock the player's profile row first in every money-moving transaction | §3.3, §4.6 | No lock: two parallel purchases could both pass the balance check and spend the same Story Points twice |
@@ -189,7 +189,7 @@ An instructor asks: where is the business logic, and how do you test it?
 
 <details><summary>Model answer</summary>
 
-In services, never in controllers or entities. A service method is one player action and one transaction, for example `ShopService.purchase`. The pure rules, the level curve, the XP calculator, the alchemy odds and the answer graders, are plain classes with no Spring in them, so they have fast unit tests with tables of inputs and expected results (`@ParameterizedTest` with `@CsvSource`). The services are tested through the real API against MySQL in the `*IT` tests. This matches `docs/prep/qa.md` Q21 and Q22.
+In services, never in controllers or entities. A service method is one player action and one transaction, for example `ShopService.purchase`. The pure rules, the level curve, the XP calculator, the alchemy odds and the answer graders, are plain logic that needs no Spring context (`OddsCalculator` and the graders are `@Component` beans only so they can be injected, and their tests build them with `new`), so they have fast unit tests with tables of inputs and expected results (`@ParameterizedTest` with `@CsvSource`). The services are tested through the real API against MySQL in the `*IT` tests. This matches `docs/prep/qa.md` Q21 and Q22.
 
 </details>
 

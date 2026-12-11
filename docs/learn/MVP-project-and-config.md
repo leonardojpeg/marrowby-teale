@@ -37,7 +37,7 @@ The order in which things happen, from building the project to the first request
 | Lombok only on entities (`@Getter`, protected no-args constructor), on `annotationProcessorPaths` | §2 | `@Data`: its generated `equals`/`hashCode` touch lazy associations and break Hibernate. Boot 4 no longer adds Lombok to the processor path by itself |
 | Surefire for `*Test`, Failsafe for `*IT` | §24.1, §24.2 | One test phase: `mvn test` would then need MySQL, and the fast rule tests could not run anywhere |
 | `local` is the default profile; `test` is chosen by the tests | §21.1 | Asking for `--spring.profiles.active` on every run: easy to forget, and the demo seed would not run |
-| Secrets come from `.env` through placeholders with no default | §6.8, D25, D232 | Literal passwords in `application.yml`: the repository is public on GitHub (D232) |
+| Secrets come from `.env` through placeholders whose default is empty or absent | §6.8, D25, D232 | Literal passwords in `application.yml`: the repository is public on GitHub (D232) |
 | One property, `server.address`, controls the bind, loopback by default | §6.1 | Binding `0.0.0.0`: anyone on the same network could reach a developer's app |
 | A private MySQL on `127.0.0.1:3307`, started by a script, data outside the repository | §6.1, slice notes tier 1 | Docker Compose (§21.2): Docker is not installed on the build machine, so it is Future Work (P1-05) |
 | Flyway owns the schema; Hibernate only validates | §4.7 | `ddl-auto: update`: Hibernate would change tables silently, cannot write the `CHECK` constraints, and leaves no history |
