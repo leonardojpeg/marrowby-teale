@@ -2,6 +2,7 @@ package com.marrowbyteale.player;
 
 import com.marrowbyteale.account.User;
 import com.marrowbyteale.progression.DailyGoal;
+import com.marrowbyteale.reward.Title;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -10,6 +11,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -106,6 +108,10 @@ public class PlayerProfile {
 
     @Embedded
     private Reputation reputation;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "equipped_title_id")
+    private Title equippedTitle;
 
     private PlayerProfile(User user, byte[] subjectKey, CharacterSprite sprite, long startingStoryPoints) {
         this.user = user;
