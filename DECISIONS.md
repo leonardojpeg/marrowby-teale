@@ -416,6 +416,12 @@ Resolved by the agent from earlier decisions (author may veto any):
 
 | D239 | (Plan 9, Option B; author: "no feedback from tutor just make it happen") **Building starts now; nothing waits for the tutor.** The class diagram is still published in the repository for the tutor (D229, P0-01), and any feedback is folded in when it arrives. Also unblocking Phase 1: A-01 (instructor's AI-code policy) is waived by the author ("ignore the instructor message"); A-13 (trademark checks) no longer gates anything (D232); A-04's repository exists, public (D232), and only the board remains. |
 
+## Presentation (2026-12, presenting the next day)
+
+| # | Decision |
+|---|---|
+| D240 | The presentation's **"Big Mistake" slide is the name clash**: the first company name, "Hollowell & Finch", was almost identical to a real online store (the author caught it himself), and the payment provider's first name, "PayPlume", was a live website. Lesson: check names against the real world before building on them. The author rejected "designing too much" as a mistake: the brief only needs an MVP and the full design was intended to go beyond it. |
+
 ## Open
 
 | # | Question | Notes |
