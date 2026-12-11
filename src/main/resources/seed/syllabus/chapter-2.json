@@ -1,0 +1,1456 @@
+{
+  "chapter" : {
+    "title" : "Object-oriented programming",
+    "slug" : "object-oriented-programming",
+    "summary" : "Modelling the world as objects: classes, constructors, encapsulation, inheritance, polymorphism, interfaces, enums, exceptions and exact money maths. By the end the player can read a small class hierarchy and say which method runs.",
+    "buildingKey" : "depot",
+    "position" : 2,
+    "status" : "PUBLISHED"
+  },
+  "lessons" : [
+    {
+      "lesson" : {
+        "title" : "Classes and objects",
+        "slug" : "classes-and-objects",
+        "conceptMarkdown" : "A class is a blueprint; `new` creates an object from it, with its own copy of the fields. A constructor sets the object up and has no return type. If a class declares no constructor, Java provides an empty one, and as soon as it declares any, that free one disappears. A class may have several constructors with different parameter lists, so an order can be created with or without a delivery note. `this` refers to the current object and tells a field apart from a parameter with the same name. Variables of class type hold references, which can be `null`. Objects work together: an `Order` can hold a `Customer` in a field and call its methods. That link is composition, a \"has-a\", as opposed to the \"is-a\" link of inheritance in lesson 2.3. Overriding `toString()` controls how an object prints.",
+        "metaDescription" : "A class is a blueprint; new creates an object from it, with its own copy of the fields. A constructor sets the object up and has no return type. If a class…",
+        "position" : 1,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "2.1-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "OOP",
+            "prompt" : "In the Depot's new code, every `Order` keeps the `Customer` who placed it and asks that customer for an email address when the receipt goes out. What kind of link between the two classes is this?",
+            "explanation" : "`Order` holds a `Customer` in a field and calls one of its methods. That is composition, a \"has-a\" link: an order has a customer. Inheritance (`extends`, lesson 2.3) would claim that an order is a customer, which is false. Overloading means several methods sharing one name, and encapsulation means keeping fields private; neither describes how these two classes are connected.",
+            "hint" : "Look at the field at the top of `Order`. What does an order keep, and is an order itself one of those?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1-advanced",
+            "code" : "public class Order {\n    private Customer customer;\n\n    public Order(Customer customer) {\n        this.customer = customer;\n    }\n\n    public String receiptAddress() {\n        return customer.getEmail();\n    }\n}",
+            "options" : [
+              {
+                "text" : "Inheritance: an order is a special kind of customer",
+                "correct" : false
+              },
+              {
+                "text" : "Overloading: the order reuses one of the customer's method names",
+                "correct" : false
+              },
+              {
+                "text" : "Composition: an order has a customer as one of its parts",
+                "correct" : true
+              },
+              {
+                "text" : "Encapsulation: the order hides the customer's email from everyone",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.1-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 1,
+            "topic" : "OOP",
+            "prompt" : "Elsewhere in the code, a gift card is created from a code and a balance in pence. Fill in the blank so that the block below is the constructor that runs when that happens.",
+            "explanation" : "A constructor is named exactly like its class and declares no return type, not even `void`. `public void GiftCard(...)` would compile, but as an ordinary method that happens to share the class's name; `new GiftCard(\"GC-1\", 2500)` would then find no matching constructor and fail to compile. Because this class declares a constructor, Java no longer supplies the empty one, so `new GiftCard()` would not compile either.",
+            "hint" : "A constructor is not named like a method. What name must it have?",
+            "beyondNotes" : false,
+            "sourceRef" : "precourse.html#lesson-6",
+            "codeTemplate" : "public class GiftCard {\n    private String code;\n    private int balancePence;\n\n    public {{blank}}(String code, int balancePence) {\n        this.code = code;\n        this.balancePence = balancePence;\n    }\n\n    public int getBalancePence() {\n        return balancePence;\n    }\n}",
+            "acceptedAnswers" : [
+              "GiftCard"
+            ]
+          }
+        },
+        {
+          "seedId" : "2.1-03",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "OOP",
+            "prompt" : "`Van` does not override `toString()`. What does the last line print?",
+            "explanation" : "Every class inherits `toString()` from `Object`. Unless a class overrides it, printing an object shows the class name, an `@` and the object's hash code in hexadecimal, and the number can differ from one run to the next. The bracketed form with field names is what a record prints (lesson 3.3). To print the registration and capacity, override `toString()` and build the text yourself.",
+            "hint" : "Which class does `Van` inherit `toString()` from when it does not write its own?",
+            "beyondNotes" : true,
+            "sourceRef" : "standard Java",
+            "code" : "public class Van {\n    private String registration;\n    private int capacity;\n\n    public Van(String registration, int capacity) {\n        this.registration = registration;\n        this.capacity = capacity;\n    }\n\n    public static void main(String[] args) {\n        Van van = new Van(\"MT 24 VAN\", 120);\n        System.out.println(van);\n    }\n}",
+            "options" : [
+              {
+                "text" : "`Van[registration=MT 24 VAN, capacity=120]`",
+                "correct" : false
+              },
+              {
+                "text" : "`Van@` and a hexadecimal number, for example `Van@1b6d3586`",
+                "correct" : true
+              },
+              {
+                "text" : "`MT 24 VAN 120`, the field values in declaration order",
+                "correct" : false
+              },
+              {
+                "text" : "Nothing: it does not compile until `Van` has a `toString()`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.1-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "OOP",
+            "prompt" : "Barty catches you by the loading bay. \"Gavin's promised upstairs digital gift cards by Friday. Sent by email, no box. Copy the order class and change what you need, like everyone else does. I know, I know.\" You open the order class. Building gift cards as a proper class of their own would take until the middle of next week. You also notice that the order class writes the full number of every gift card it handles into the log file, so a copy would do the same.",
+            "explanation" : "A gift card is a new kind of thing, so it deserves its own class rather than a copy of a class that already does too much. Telling Gavin about Wednesday now gives him a date he can repeat upstairs, and a gift card number in a log is as good as the card itself to anyone who reads the log, which is why Sunniva needs to hear about it whichever way the code goes. Copying to make Friday keeps Barty and Gavin happy for a week, and removing the logging from the copy helps; leaving it in spreads the leak. Refusing to start protects the logs but leaves everyone else stuck.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Copy the order class so Friday holds, but strip the card-number logging out of the copy and book time next week to replace the copy with a proper class.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Tell Barty and Gavin today that gift cards will be ready on Wednesday, as their own small class with the number masked, and tell Sunniva what gets logged.",
+                "tier" : "BEST",
+                "securityDelta" : 2,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Copy the order class as it is, card-number logging included, so that Friday holds, and raise the logging with Sunniva once the launch is safely out of the way.",
+                "tier" : "POOR",
+                "securityDelta" : -2,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Refuse to start on gift cards until Sunniva has been through everything the order class writes to its logs, however long that takes, and tell Barty why.",
+                "tier" : "POOR",
+                "securityDelta" : 1,
+                "operationsDelta" : -1,
+                "managementDelta" : -1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.1-05",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "OOP",
+            "prompt" : "Every parcel created with this constructor has a weight of 0, whatever weight is passed in. Find the faulty line and pick the fix.",
+            "explanation" : "Inside the constructor, the parameter `weightGrams` hides the field with the same name, so line 7 copies the parameter into itself and the field keeps its default value of 0. `this.weightGrams` names the field of the object being built, which is where the value has to go. `weightGrams = this.weightGrams;` copies the field into the parameter, `this.weightGrams = this.weightGrams;` copies the field into itself, and `int weightGrams = weightGrams;` does not compile, because a parameter called `weightGrams` already exists.",
+            "hint" : "Inside the constructor, which `weightGrams` is the field and which is the parameter? How could Java tell them apart?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1-cfu",
+            "code" : "public class Parcel {\n    private String label;\n    private int weightGrams;\n\n    public Parcel(String label, int weightGrams) {\n        this.label = label;\n        weightGrams = weightGrams;\n    }\n\n    public int getWeightGrams() {\n        return weightGrams;\n    }\n}",
+            "buggyLine" : 7,
+            "fixOptions" : [
+              {
+                "text" : "`weightGrams = this.weightGrams;`",
+                "correct" : false
+              },
+              {
+                "text" : "`this.weightGrams = weightGrams;`",
+                "correct" : true
+              },
+              {
+                "text" : "`this.weightGrams = this.weightGrams;`",
+                "correct" : false
+              },
+              {
+                "text" : "`int weightGrams = weightGrams;`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.1-06",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "OOP",
+            "prompt" : "What does this program print?",
+            "explanation" : "A variable of class type holds a reference to an object, not the object itself. Both orders refer to the same `Customer`, so renaming `ada` shows up in both. `copy = first` copies the reference, so `copy` and `first` are one order, and setting `copy.note` changes `first`. The two-argument constructor gives `first` its \"no note\" default, which is then replaced. `later` refers to no object at all, and `println` prints a `null` reference as the word `null`; calling a method on it, such as `later.toString()`, would throw a `NullPointerException`.",
+            "hint" : "Count the objects that `new` actually creates. How many customers and how many orders are there?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d1-advanced",
+            "code" : "class Customer {\n    String name;\n\n    Customer(String name) {\n        this.name = name;\n    }\n}\n\nclass Order {\n    String id;\n    Customer customer;\n    String note;\n\n    Order(String id, Customer customer) {\n        this.id = id;\n        this.customer = customer;\n        this.note = \"no note\";\n    }\n\n    Order(String id, Customer customer, String note) {\n        this.id = id;\n        this.customer = customer;\n        this.note = note;\n    }\n\n    @Override\n    public String toString() {\n        return id + \" for \" + customer.name + \" (\" + note + \")\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Customer ada = new Customer(\"Ada\");\n        Order first = new Order(\"A-1\", ada);\n        Order second = new Order(\"A-2\", ada, \"leave at door\");\n        Order copy = first;\n        Order later = null;\n        ada.name = \"Ada L.\";\n        copy.note = \"fragile\";\n        System.out.println(first);\n        System.out.println(second);\n        System.out.println(later);\n    }\n}",
+            "expectedOutput" : "A-1 for Ada L. (fragile)\nA-2 for Ada L. (leave at door)\nnull"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Encapsulation and static members",
+        "slug" : "encapsulation-and-static-members",
+        "conceptMarkdown" : "Encapsulation keeps fields `private` and lets other code reach them only through methods that can check what comes in, such as a setter that rejects a negative price; a constructor can call that setter so the check also applies at creation. A getter for a `boolean` field is usually named `isPaid()` rather than `getPaid()`. Access modifiers set who can see a member: `private` (the class), package-private (no keyword, the package), `protected` (package and subclasses) and `public` (everyone). Marking a field `static` gives the class one copy instead of one per object: a count of orders created can live on `Order` itself, and every order sees the same number. A `static` method runs without any object, so it has no `this` and can only reach an instance field through an object it is handed. `final` stops a variable from being reassigned, and a `static final` field is a constant shared by the whole class, named in capitals by convention (`MAX_ITEMS`).",
+        "metaDescription" : "Encapsulation keeps fields private and lets other code reach them only through methods that can check what comes in, such as a setter that rejects a…",
+        "position" : 2,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "2.2-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "OOP",
+            "prompt" : "`recalculateTotal()` is only ever called by other methods inside `Order`, and no other class should be able to call it. Which access modifier should replace the comment?",
+            "explanation" : "Pick the narrowest access that still works. `private` limits the method to the `Order` class itself, which is exactly who calls it. Leaving the modifier out opens it to every class in the same package, `protected` adds subclasses in other packages, and `public` opens it to everyone. Each of those would let other code call a method that is only meant to be a step inside `Order`.",
+            "hint" : "List every class that needs to call this method. Which modifier allows that list and nobody else?",
+            "beyondNotes" : false,
+            "sourceRef" : "precourse.html#lesson-7",
+            "code" : "public class Order {\n    private int totalPence;\n\n    public void addItem(int pricePence) {\n        totalPence += pricePence;\n        recalculateTotal();\n    }\n\n    /* modifier? */ void recalculateTotal() {\n        // applies any discounts to totalPence\n    }\n}",
+            "options" : [
+              {
+                "text" : "`public`",
+                "correct" : false
+              },
+              {
+                "text" : "`protected`",
+                "correct" : false
+              },
+              {
+                "text" : "no modifier at all (package-private)",
+                "correct" : false
+              },
+              {
+                "text" : "`private`",
+                "correct" : true
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.2-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "OOP",
+            "prompt" : "`MAX_ITEMS` should be a constant: one value for the whole `Basket` class that no code anywhere can reassign. Fill in the missing keyword.",
+            "explanation" : "`static` gives the class one shared copy of the field instead of one per basket, and `final` stops that copy from ever being reassigned. Together they make a constant, which by convention is named in capitals. Without `final`, any class could write `Basket.MAX_ITEMS = 5000;` and every basket would change its limit at once.",
+            "hint" : "One keyword is already there to make the field shared. Which one stops a variable from being given a new value?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2-async-lab",
+            "codeTemplate" : "public class Basket {\n    public static {{blank}} int MAX_ITEMS = 20;\n\n    private int itemCount;\n\n    public boolean canAdd() {\n        return itemCount < MAX_ITEMS;\n    }\n}",
+            "acceptedAnswers" : [
+              "final"
+            ]
+          }
+        },
+        {
+          "seedId" : "2.2-03",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 3,
+            "difficulty" : 1,
+            "topic" : "OOP",
+            "prompt" : "Mid-morning in the Depot. Sunniva has found that the order total is a public field: any code anywhere can set it, even to a negative number. She wants every deploy frozen until it is fixed. Gavin wants the spring sale banner live today, and it is in the release Sunniva wants frozen. They both turn to you.",
+            "explanation" : "The public total is a real hole, and the fix is small: a private field and a setter that refuses a negative amount. Doing it first and letting Sunniva review it answers her worry, and a firm time for the banner is something Gavin can plan around. A full freeze is safe but costs Gavin his launch for longer than needed. Shipping the banner without asking may well be harmless, but it means going around the person who just found the problem.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Back Sunniva's freeze in full: fix the public fields first, and tell Gavin that the banner waits until the fix is in, however long that takes.",
+                "tier" : "GOOD",
+                "securityDelta" : 2,
+                "operationsDelta" : 0,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Ship the banner now, since it never touches orders, and start on the public fields straight afterwards, before anyone else finds the hole.",
+                "tier" : "POOR",
+                "securityDelta" : -2,
+                "operationsDelta" : 0,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Fix the total first, as a private field with a check, ask Sunniva to review it, and give Gavin a firm time this afternoon for the banner.",
+                "tier" : "BEST",
+                "securityDelta" : 2,
+                "operationsDelta" : 0,
+                "managementDelta" : 1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.2-04",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 4,
+            "difficulty" : 2,
+            "topic" : "OOP",
+            "prompt" : "One of the four methods in `Basket` does not compile. Which one?",
+            "explanation" : "A `static` method belongs to the class and runs without any basket, so it has no `this`, and `itemCount` belongs to each basket separately. `isEmpty()` asks for \"the\" item count without saying whose, which the compiler rejects. `isFull` is static too, but it reads the field through the basket it is handed, which is allowed; being inside `Basket`, it can even see the private field. `isPaid()` is the usual name for the getter of a `boolean` field.",
+            "hint" : "For each static method, ask: which basket's `itemCount` is it reading?",
+            "beyondNotes" : false,
+            "sourceRef" : "precourse.html#lesson-7",
+            "code" : "public class Basket {\n    private int itemCount;\n    private boolean paid;\n\n    public boolean isPaid() {\n        return paid;\n    }\n\n    public static boolean isFull(Basket basket) {\n        return basket.itemCount >= 20;\n    }\n\n    public static boolean isEmpty() {\n        return itemCount == 0;\n    }\n\n    public void markPaid() {\n        paid = true;\n    }\n}",
+            "options" : [
+              {
+                "text" : "`isPaid()`",
+                "correct" : false
+              },
+              {
+                "text" : "`isFull(Basket basket)`",
+                "correct" : false
+              },
+              {
+                "text" : "`isEmpty()`",
+                "correct" : true
+              },
+              {
+                "text" : "`markPaid()`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.2-05",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "OOP",
+            "prompt" : "`setPricePence(-500)` is rejected, yet `new Product(\"Lamp\", -500)` happily creates a lamp with a negative price. Find the faulty line and pick the fix.",
+            "explanation" : "The check lives in the setter, but line 7 writes the field directly, so the constructor skips it. Calling the setter from the constructor puts every new product through the same check. `setPricePence(this.pricePence);` passes the field's current value (still 0) instead of the parameter, so every product would cost nothing; `pricePence = this.pricePence;` copies the field into the parameter and also leaves the price at 0; `this.pricePence = setPricePence(pricePence);` does not compile, because the setter returns nothing. In a class that others extend, make such a setter `final` so a subclass cannot change what the constructor relies on.",
+            "hint" : "Which line of the class contains the check? Does the constructor ever go through it?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d1-exercises",
+            "code" : "public class Product {\n    private String name;\n    private int pricePence;\n\n    public Product(String name, int pricePence) {\n        this.name = name;\n        this.pricePence = pricePence;\n    }\n\n    public void setPricePence(int pricePence) {\n        if (pricePence < 0) {\n            throw new IllegalArgumentException(\"Price cannot be negative\");\n        }\n        this.pricePence = pricePence;\n    }\n\n    public int getPricePence() {\n        return pricePence;\n    }\n}",
+            "buggyLine" : 7,
+            "fixOptions" : [
+              {
+                "text" : "`setPricePence(this.pricePence);`",
+                "correct" : false
+              },
+              {
+                "text" : "`pricePence = this.pricePence;`",
+                "correct" : false
+              },
+              {
+                "text" : "`setPricePence(pricePence);`",
+                "correct" : true
+              },
+              {
+                "text" : "`this.pricePence = setPricePence(pricePence);`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.2-06",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "OOP",
+            "prompt" : "What does this program print?",
+            "explanation" : "`created` is `static`, so all orders share one counter, and each constructor call adds one to it. Each order copies the counter's value at that moment into its own `final` field `number`, which can be set once and never changed. `a.items` becomes 5 before `c` is created, so `c` gets 5 items. `b.created` reads the same shared counter as `Order.created`; Java allows it, but writing the class name makes it clear that the value is not `b`'s own.",
+            "hint" : "How many copies of `created` exist, and how many of `number`?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d2",
+            "code" : "class Order {\n    static int created = 0;\n    final int number;\n    int items;\n\n    Order(int items) {\n        created++;\n        number = created;\n        this.items = items;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Order a = new Order(2);\n        Order b = new Order(5);\n        a.items += 3;\n        Order c = new Order(a.items);\n        System.out.println(a.number + \" \" + b.number + \" \" + c.number);\n        System.out.println(Order.created + \" \" + c.items);\n        System.out.println(b.created);\n    }\n}",
+            "expectedOutput" : "1 2 3\n3 5\n3"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Inheritance",
+        "slug" : "inheritance",
+        "conceptMarkdown" : "`extends` makes a subclass that inherits the fields and methods of its superclass, and Java allows only one superclass. In the classic form, a subclass constructor calls a superclass constructor with `super(...)` as its first statement, or Java inserts a call to the no-argument one there. Construction then runs parent first: the parent's constructor completes, then the child's field initialisers (and any instance initialiser blocks) run, then the rest of the child's constructor body. Java 25 relaxes the first-statement rule: statements may come before `super(...)`, such as a check on an argument, as long as they do not use the object being built. They may not read its fields, call its methods or use `this`; the only thing they may do to the object is assign one of its own fields that has no initialiser. The order then becomes: the statements before `super(...)`, the parent constructor, the child's field initialisers, the rest of the child's body. Overriding replaces an inherited instance method with the same signature; `@Override` asks the compiler to check that it really does, and `super.method()` calls the parent's version. Static methods are not overridden. A static method with the same signature in the subclass hides the parent's, and which one runs depends on the type the call is written against, not on the object. Private members are not visible to subclasses, so they cannot be overridden. Every class ultimately extends `Object`.",
+        "metaDescription" : "extends makes a subclass that inherits the fields and methods of its superclass, and Java allows only one superclass. In the classic form, a subclass…",
+        "position" : 3,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "2.3-01",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "INHERITANCE",
+            "prompt" : "What does this program print?",
+            "explanation" : "`Lamp`'s constructor has no `super(...)` call, so Java inserts `super()` at its start, and the `Product` part of the object is set up first. Only then does the rest of the `Lamp` constructor run. Construction always works from the parent down to the child.",
+            "hint" : "Before a lamp can be a lamp, what else does it have to be?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d2",
+            "code" : "class Product {\n    Product() {\n        System.out.println(\"Product set up\");\n    }\n}\n\nclass Lamp extends Product {\n    Lamp(String colour) {\n        System.out.println(colour + \" lamp set up\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new Lamp(\"Green\");\n        System.out.println(\"Done\");\n    }\n}",
+            "expectedOutput" : "Product set up\nGreen lamp set up\nDone"
+          }
+        },
+        {
+          "seedId" : "2.3-02",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "INHERITANCE",
+            "prompt" : "What happens when this code is compiled?",
+            "explanation" : "A private method is visible only inside its own class, so `Lamp` does not inherit it and has nothing to override. `@Override` asks the compiler to confirm that the method really overrides something, and here the check fails. Without the annotation the code compiles, and `Lamp` simply gains a new, unrelated method, which is how such mistakes slip through unnoticed. The same check catches a misspelt name or a wrong parameter list.",
+            "hint" : "Can `Lamp` see `Product`'s `discountPercent()` at all? What does `@Override` ask the compiler to check?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d2-cfu",
+            "code" : "class Product {\n    private int discountPercent() {\n        return 0;\n    }\n}\n\nclass Lamp extends Product {\n    @Override\n    int discountPercent() {\n        return 10;\n    }\n}",
+            "options" : [
+              {
+                "text" : "It compiles, and a lamp's `discountPercent()` returns 10 wherever it is called",
+                "correct" : false
+              },
+              {
+                "text" : "It does not compile: `Lamp` inherits no `discountPercent()` that it could override",
+                "correct" : true
+              },
+              {
+                "text" : "It compiles, but `Product`'s version still runs, because a private method takes priority",
+                "correct" : false
+              },
+              {
+                "text" : "It does not compile: a method that overrides a private one has to be private as well",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.3-03",
+          "challenge" : {
+            "type" : "ORDER_LINES",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "INHERITANCE",
+            "prompt" : "`GiftCard` extends `Product`, which has a `label()` method that returns the product's name. Put the lines of `GiftCard`'s own `label()` in order: it overrides the parent's method, starts from the parent's label and adds the email address when the card has one.",
+            "explanation" : "`@Override` goes directly above the method it marks. `super.label()` runs the parent's version, so the gift card reuses the name instead of repeating that code. When there is no email the method returns the plain label early; otherwise the last line adds the address. Swapping the two `return` lines would still compile, but would print \"(sent to null)\" for a card without an email.",
+            "hint" : "Which line can only come first, and which value do both `return` lines need before they can run?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-lab",
+            "lines" : [
+              "@Override",
+              "public String label() {",
+              "String base = super.label();",
+              "if (email == null) {",
+              "return base;",
+              "}",
+              "return base + \" (sent to \" + email + \")\";",
+              "}"
+            ],
+            "acceptedOrders" : [ ]
+          }
+        },
+        {
+          "seedId" : "2.3-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "INHERITANCE",
+            "prompt" : "A contractor Barty hired last year has added `PartnerOrderManager`, a subclass of `OrderManager2_FINAL`. Its overridden `refund()` no longer calls `super.refund()`, so it skips the parent's check that a refund cannot be larger than what the customer paid. Gavin has already approved the change (\"he's very senior\"). You are the second reviewer, and it cannot merge without you.",
+            "explanation" : "An override replaces the parent's method completely unless it calls `super`, so a check the parent made silently disappears. A second review exists to catch exactly that, and the refund check is what stops refunds larger than the payment. That cap is a Security control, the same kind of hole as the public order total you have just closed for Sunniva. Saying so in the review and telling Gavin in person keeps him from being surprised. Rejecting with a rebuke reaches the same code outcome but embarrasses him in writing; waiting for a walkthrough is careful but delays the point; approving lets the hole through.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Approve it, since Gavin already has and the contractor is senior, and leave a comment suggesting the refund check be put back in a later change.",
+                "tier" : "POOR",
+                "securityDelta" : -2,
+                "operationsDelta" : -1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Ask the contractor to walk you through the refund change on a call before you decide either way, and leave the review open until then.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Hold your approval, write down what the override skips and ask for a call to `super.refund()`; tell Gavin first, and warn Barty's refunds team.",
+                "tier" : "BEST",
+                "securityDelta" : 1,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Reject it, with a note in the review saying that it should never have been approved in the first place, and that Gavin missed the problem.",
+                "tier" : "GOOD",
+                "securityDelta" : 1,
+                "operationsDelta" : 1,
+                "managementDelta" : -2
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.3-05",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "INHERITANCE",
+            "prompt" : "What does this program print?",
+            "explanation" : "`describe()` is an instance method that `Lamp` overrides, so the actual object, a lamp, decides which version runs. `category()` is static: `Lamp`'s version hides `Product`'s rather than overriding it, and a static call is fixed by the type it is written against. `p` is declared as `Product`, so `p.category()` runs `Product.category()`. Calling a static method through a variable is legal but misleading; writing `Product.category()` says what actually happens.",
+            "hint" : "One method belongs to each object, the other to a class. Which type does the compiler see for `p`?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d2",
+            "code" : "class Product {\n    static String category() {\n        return \"product\";\n    }\n\n    String describe() {\n        return \"a product\";\n    }\n}\n\nclass Lamp extends Product {\n    static String category() {\n        return \"lamp\";\n    }\n\n    @Override\n    String describe() {\n        return \"a lamp\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Product p = new Lamp();\n        System.out.println(p.describe() + \", \" + p.category());\n    }\n}",
+            "options" : [
+              {
+                "text" : "`a lamp, lamp`",
+                "correct" : false
+              },
+              {
+                "text" : "`a product, product`",
+                "correct" : false
+              },
+              {
+                "text" : "`a lamp, product`",
+                "correct" : true
+              },
+              {
+                "text" : "`a product, lamp`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.3-06",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "INHERITANCE",
+            "prompt" : "This Java 25 code does not compile. Find the faulty line and pick the fix that keeps the value check ahead of the call to `super(...)`.",
+            "explanation" : "Since Java 25, statements may come before `super(...)`, so checking `valuePence` there is fine. What they may not do is use the object being built: its `Product` part has not been set up yet, so line 18 cannot call `getName()` on it. The parameter `name` already holds the same text and belongs to no object. `this.getName()` and `super.getName()` still call the method on the unfinished object, and `this.name` uses the unfinished object too (and the field is private to `Product` anyway). In the classic form, the check would move below `super(name)`.",
+            "hint" : "Before `super(name)` has run, which values can the constructor use without touching the object being built?",
+            "beyondNotes" : true,
+            "sourceRef" : "standard Java",
+            "code" : "class Product {\n    private final String name;\n\n    Product(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n}\n\nclass GiftCard extends Product {\n    private final int valuePence;\n\n    GiftCard(String name, int valuePence) {\n        if (valuePence <= 0) {\n            throw new IllegalArgumentException(\"No value for \" + getName());\n        }\n        super(name);\n        this.valuePence = valuePence;\n    }\n}",
+            "buggyLine" : 18,
+            "fixOptions" : [
+              {
+                "text" : "`throw new IllegalArgumentException(\"No value for \" + this.getName());`",
+                "correct" : false
+              },
+              {
+                "text" : "`throw new IllegalArgumentException(\"No value for \" + super.getName());`",
+                "correct" : false
+              },
+              {
+                "text" : "`throw new IllegalArgumentException(\"No value for \" + this.name);`",
+                "correct" : false
+              },
+              {
+                "text" : "`throw new IllegalArgumentException(\"No value for \" + name);`",
+                "correct" : true
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.3-07",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "INHERITANCE",
+            "prompt" : "This program uses Java 25's statements before `super(...)`. What does it print?",
+            "explanation" : "The statements before `super(...)` run first; they use only the parameter, which is allowed. Then the parent's constructor runs. Only after it has finished does the child set up its own fields, so the initialiser `note = makeNote()` runs next, even though it is written above the constructor. Finally the rest of the child's constructor body runs, and by then `note` has its value. Without the statements before `super(...)`, the order is the same, minus the first line: parent constructor, field initialisers, then the rest of the body.",
+            "hint" : "The field initialiser is written first in the class, but can a child's fields be set up before its parent part exists?",
+            "beyondNotes" : true,
+            "sourceRef" : "standard Java",
+            "code" : "class Product {\n    Product(String name) {\n        System.out.println(\"Product constructor: \" + name);\n    }\n}\n\nclass GiftCard extends Product {\n    private String note = makeNote();\n\n    GiftCard(int valuePence) {\n        System.out.println(\"Checking \" + valuePence);\n        if (valuePence <= 0) {\n            throw new IllegalArgumentException(\"No value\");\n        }\n        super(\"Gift card\");\n        System.out.println(\"GiftCard body, note is \" + note);\n    }\n\n    private String makeNote() {\n        System.out.println(\"Field initialiser runs\");\n        return \"by email\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new GiftCard(2500);\n    }\n}",
+            "expectedOutput" : "Checking 2500\nProduct constructor: Gift card\nField initialiser runs\nGiftCard body, note is by email"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Polymorphism and abstract classes",
+        "slug" : "polymorphism-and-abstract-classes",
+        "conceptMarkdown" : "A variable of a parent type can hold any subclass object, so one array or list can hold lamps, pans and gift cards together. The declared type decides which methods can be called; the object's actual type decides which version runs, at run time. `instanceof` checks the actual type, and a cast then gives access to the subclass's own methods. The modern form, shown alongside, does both in one step with a pattern: `if (p instanceof GiftCard g)`. Some parents only make sense as a starting point: the shop sells lamps, pans and gift cards, never a plain \"product\". Marking `Product` as `abstract` makes `new Product()` a compile error, and an `abstract` method (a signature with no body) is a promise the compiler holds each concrete subclass to.",
+        "metaDescription" : "A variable of a parent type can hold any subclass object, so one array or list can hold lamps, pans and gift cards together. The declared type decides which…",
+        "position" : 4,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "2.4-01",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "INHERITANCE",
+            "prompt" : "The shop sells lamps, pans and gift cards, never a plain \"product\". Fill in the keyword that turns `new Product(\"thing\")` into a compile error while still letting `Lamp`, `Pan` and `GiftCard` extend `Product`.",
+            "explanation" : "An `abstract` class cannot be created with `new`; it exists only to be extended, and its constructor still runs through `super(...)` when a lamp is built. An abstract class may also declare abstract methods, signatures without a body such as `public abstract int shippingPence();`, and the compiler then requires every concrete subclass to supply the body. `final` would do the opposite: it stops a class from being extended at all.",
+            "hint" : "The class should be a starting point for other classes and never an object of its own. Which keyword says that?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d2-cfu",
+            "codeTemplate" : "public {{blank}} class Product {\n    private final String name;\n\n    protected Product(String name) {\n        this.name = name;\n    }\n\n    public String getName() {\n        return name;\n    }\n}",
+            "acceptedAnswers" : [
+              "abstract"
+            ]
+          }
+        },
+        {
+          "seedId" : "2.4-02",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "INHERITANCE",
+            "prompt" : "What does this program print?",
+            "explanation" : "The array's type is `Product`, so it can hold any subclass. Each call `p.label()` is decided at run time by the actual object: the lamp and the gift card run their own overrides. `Pan` does not override `label()`, so it inherits `Product`'s version and prints \"product\".",
+            "hint" : "For each object in the array, does its own class write `label()`?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w2d2",
+            "code" : "class Product {\n    String label() {\n        return \"product\";\n    }\n}\n\nclass Lamp extends Product {\n    @Override\n    String label() {\n        return \"lamp\";\n    }\n}\n\nclass Pan extends Product {\n}\n\nclass GiftCard extends Product {\n    @Override\n    String label() {\n        return \"gift card\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Product[] basket = { new Lamp(), new Pan(), new GiftCard() };\n        for (Product p : basket) {\n            System.out.println(p.label());\n        }\n    }\n}",
+            "expectedOutput" : "lamp\nproduct\ngift card"
+          }
+        },
+        {
+          "seedId" : "2.4-03",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 3,
+            "difficulty" : 1,
+            "topic" : "INHERITANCE",
+            "prompt" : "Gavin is running a whiteboard workshop in the Depot about `OrderManager2_FINAL`. He caps his pen. \"What if we had one class that handles every product? Like a Swiss army knife. One place for everything.\" Barty looks at you. Ruth looks at Gerald.",
+            "explanation" : "Gavin's wish for \"one place\" is reasonable; what fails is putting every product's special case in that one place. A parent class gives him the single starting point, and subclasses keep each product's differences apart, which is the design the Depot needs anyway. Showing it in his own workshop lets him own the idea. Taking it offline is fair but loses the moment; the fridge box is true but makes him look silly in front of the room; agreeing and then doing something else saves the meeting and costs his trust later.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Say it's a great idea to keep the workshop moving, then quietly build separate classes for each product afterwards without mentioning it to him.",
+                "tier" : "POOR",
+                "securityDelta" : 0,
+                "operationsDelta" : 0,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Agree with the goal, one place to start from, and sketch it: a `Product` parent that every product extends, each kind in its own small class.",
+                "tier" : "BEST",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Point out, kindly, that `OrderManager2_FINAL` already is a Swiss army knife, and that it once shipped a gift card in a box the size of a fridge.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Suggest taking it offline: you, Ruth and Barty will think it through after the workshop and bring him a written proposal later in the week.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : 1,
+                "managementDelta" : 0
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.4-04",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 4,
+            "difficulty" : 2,
+            "topic" : "INHERITANCE",
+            "prompt" : "What happens with this code?",
+            "explanation" : "The declared type of the variable decides which methods may be called, and the compiler checks that before the program ever runs. `p` is a `Product`, and `Product` has no `getEmail()`, so the call is a compile error even though the object is a gift card. To reach it, check the actual type first: `if (p instanceof GiftCard) { GiftCard g = (GiftCard) p; ... }`, or in one step with a pattern, `if (p instanceof GiftCard g) { ... }`.",
+            "hint" : "Which type does the compiler see when it reads `p.getEmail()`?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d2",
+            "code" : "abstract class Product {\n    abstract int shippingPence();\n}\n\nclass GiftCard extends Product {\n    @Override\n    int shippingPence() {\n        return 0;\n    }\n\n    String getEmail() {\n        return \"ada@example.com\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Product p = new GiftCard();\n        System.out.println(p.getEmail());\n    }\n}",
+            "options" : [
+              {
+                "text" : "It prints `ada@example.com`, because the object is a gift card",
+                "correct" : false
+              },
+              {
+                "text" : "It compiles, then throws a `ClassCastException` when it runs",
+                "correct" : false
+              },
+              {
+                "text" : "It prints `null`, because `Product` has no email field to read",
+                "correct" : false
+              },
+              {
+                "text" : "It does not compile: `Product` has no `getEmail()` method",
+                "correct" : true
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.4-05",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 5,
+            "difficulty" : 3,
+            "topic" : "INHERITANCE",
+            "prompt" : "This program prints one email line and then crashes with a `ClassCastException`. Find the faulty line and pick the fix.",
+            "explanation" : "The e-book is a `DigitalProduct` too, so it passes the check on line 23 and then fails the cast to `GiftCard` on the next line. A cast is only safe when the `instanceof` test names the same type you cast to. Testing for `Product`, testing that the item is not a `Lamp`, or adding a `null` check all still let the e-book through. The pattern form `if (p instanceof GiftCard card)` tests and casts in one step, so the two can never drift apart; with it, the separate cast line would go.",
+            "hint" : "Is every `DigitalProduct` a `GiftCard`? Walk the e-book through the loop.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d2",
+            "code" : "abstract class Product {\n}\n\nclass DigitalProduct extends Product {\n}\n\nclass GiftCard extends DigitalProduct {\n    String getEmail() {\n        return \"ada@example.com\";\n    }\n}\n\nclass EBook extends DigitalProduct {\n}\n\nclass Lamp extends Product {\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Product[] basket = { new Lamp(), new GiftCard(), new EBook() };\n        for (Product p : basket) {\n            if (p instanceof DigitalProduct) {\n                GiftCard card = (GiftCard) p;\n                System.out.println(\"Email to \" + card.getEmail());\n            }\n        }\n    }\n}",
+            "buggyLine" : 23,
+            "fixOptions" : [
+              {
+                "text" : "`if (p instanceof Product) {`",
+                "correct" : false
+              },
+              {
+                "text" : "`if (p instanceof GiftCard) {`",
+                "correct" : true
+              },
+              {
+                "text" : "`if (!(p instanceof Lamp)) {`",
+                "correct" : false
+              },
+              {
+                "text" : "`if (p instanceof DigitalProduct && p != null) {`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.4-06",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "INHERITANCE",
+            "prompt" : "What does this program print?",
+            "explanation" : "`summary()` is written once in `Product`, but its call to `shippingPence()` runs the version of the actual object, so the floor lamp reports 998. `FloorLamp` has no constructor, so Java gives it one that calls `Lamp()`, which names it \"Lamp\". The gift card's override reuses the parent's summary through `super.summary()`. The pattern `p instanceof Lamp lamp` is true for the floor lamp as well, because a floor lamp is a lamp, so the total is 499 + 998.",
+            "hint" : "Which class's `shippingPence()` runs inside `summary()` for the third object?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d2-cfu",
+            "code" : "abstract class Product {\n    private final String name;\n\n    Product(String name) {\n        this.name = name;\n    }\n\n    abstract int shippingPence();\n\n    String summary() {\n        return name + \": \" + shippingPence();\n    }\n}\n\nclass Lamp extends Product {\n    Lamp() {\n        super(\"Lamp\");\n    }\n\n    @Override\n    int shippingPence() {\n        return 499;\n    }\n}\n\nclass GiftCard extends Product {\n    GiftCard() {\n        super(\"Gift card\");\n    }\n\n    @Override\n    int shippingPence() {\n        return 0;\n    }\n\n    @Override\n    String summary() {\n        return super.summary() + \" (by email)\";\n    }\n}\n\nclass FloorLamp extends Lamp {\n    @Override\n    int shippingPence() {\n        return super.shippingPence() * 2;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Product[] basket = { new Lamp(), new GiftCard(), new FloorLamp() };\n        int lampShipping = 0;\n        for (Product p : basket) {\n            System.out.println(p.summary());\n            if (p instanceof Lamp lamp) {\n                lampShipping += lamp.shippingPence();\n            }\n        }\n        System.out.println(\"Lamp shipping: \" + lampShipping);\n    }\n}",
+            "expectedOutput" : "Lamp: 499\nGift card: 0 (by email)\nLamp: 998\nLamp shipping: 1497"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Interfaces and enums",
+        "slug" : "interfaces-and-enums",
+        "conceptMarkdown" : "An interface says what a class can do without saying how: a `PaymentProvider` interface might list `charge` and `refund`, and each provider class writes its own versions. A class may implement any number of interfaces while still extending at most one class. An interface method without a body is implicitly `public` and `abstract`. A `default` method adds a body that implementing classes inherit, and since Java 9 a `private` method with a body can hold helper code for those defaults. A private method therefore always needs a body: no implementing class could see it to supply one. Interface methods are either public or private; a `protected` one does not compile. To choose between the two, ask whether the types share data. If they share fields and set-up code, an abstract class can hold them; if they only share an ability, an interface lets types from different families sign up to it. Interfaces are a common way to plug parts in: handler classes implement one interface and register themselves, the main code hands each request to the handler that matches, and one class can implement both a reader and a writer interface to load and save the same data. An `enum` names every allowed value of a type, such as `OrderStatus.PAID` and `OrderStatus.SHIPPED`. Each constant is an object, so an enum can carry data per constant (a display label, say) and define methods. Its constructor is implicitly `private`, because only the constants themselves may call it, and marking it `public` does not compile; its fields need not be `final`, though they usually should be. A `switch` can branch on an enum, and `values()` returns the constants in the order they are declared.",
+        "metaDescription" : "An interface says what a class can do without saying how: a PaymentProvider interface might list charge and refund, and each provider class writes its own…",
+        "position" : 5,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "2.5-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "INTERFACES",
+            "prompt" : "`Lamp`, `Pan` and `GiftCard` already extend `Product`. Marketing now wants some of them, and the unrelated `Customer` class too, to accept a discount through one method, `applyDiscount(int percent)`. The classes share no fields. What should `Discountable` be?",
+            "explanation" : "The products already have a superclass and Java allows only one, so none of them could also extend an abstract `Discountable`; `Customer` belongs to a different family altogether. An interface is a promise any class can make alongside its superclass, which is what a shared ability with no shared data needs. An abstract class is the better fit when the types also share fields and set-up code.",
+            "hint" : "How many classes can one class extend, and how many interfaces can it implement?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d1",
+            "options" : [
+              {
+                "text" : "An abstract class that all four classes extend",
+                "correct" : false
+              },
+              {
+                "text" : "An interface that all four classes implement",
+                "correct" : true
+              },
+              {
+                "text" : "An enum with one constant for each of the four classes",
+                "correct" : false
+              },
+              {
+                "text" : "A concrete class that checks each type with `if` statements",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.5-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "INTERFACES",
+            "prompt" : "Every payment provider should get `chargeWithReceipt` without writing it. Fill in the blank so that this interface method can have a body that implementing classes inherit.",
+            "explanation" : "A `default` method gives an interface method a body, and every implementing class inherits it unless it overrides it. Both providers write only `charge`, and `chargeWithReceipt` works on either, calling whichever `charge` the object has. A `private` method could also have a body, but implementing classes could not call it; a `static` one would belong to the interface rather than to each provider.",
+            "hint" : "Interface methods normally have no body. Which keyword marks one that does, for implementing classes to use?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d1",
+            "codeTemplate" : "public interface PaymentProvider {\n    String charge(int pence);\n\n    {{blank}} String chargeWithReceipt(int pence) {\n        return charge(pence) + \", receipt sent\";\n    }\n}\n\nclass CardDesk implements PaymentProvider {\n    public String charge(int pence) {\n        return \"CardDesk took \" + pence + \"p\";\n    }\n}\n\nclass OldBank implements PaymentProvider {\n    public String charge(int pence) {\n        return \"OldBank took \" + pence + \"p\";\n    }\n}",
+            "acceptedAnswers" : [
+              "default",
+              "public default",
+              "default public"
+            ]
+          }
+        },
+        {
+          "seedId" : "2.5-03",
+          "challenge" : {
+            "type" : "ORDER_LINES",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "INTERFACES",
+            "prompt" : "Each handler class implements `Handler`, which has `canHandle(String request)` and `handle(String request)`. Put the lines of `dispatch` in order: it passes the request to the first handler that can deal with it, and reports when none can.",
+            "explanation" : "The loop asks each handler in turn whether it can take the request, and the first one that says yes handles it and ends the method. Only when the loop finishes without a match does the last `return` run. Placed inside the loop, that `return` would leave the method with no return after the loop, which does not compile; placed before `return h.handle(request)`, it would make that line unreachable. This is the plug-in shape: adding a handler means writing a new class, not editing `dispatch`.",
+            "hint" : "Which `return` should only be reached after every handler has been asked?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d1-advanced",
+            "lines" : [
+              "static String dispatch(Handler[] handlers, String request) {",
+              "for (Handler h : handlers) {",
+              "if (h.canHandle(request)) {",
+              "return h.handle(request);",
+              "}",
+              "}",
+              "return \"No handler for \" + request;",
+              "}"
+            ],
+            "acceptedOrders" : [ ]
+          }
+        },
+        {
+          "seedId" : "2.5-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "INTERFACES",
+            "prompt" : "The Depot is adding a second courier, Parcel Pigeon, next to the current one. Barty wants both couriers handled the same way, so the warehouse never has to care which van turns up. Sunniva asks where each courier's access key will be kept. And Gavin has already told Parcel Pigeon \"Monday\".",
+            "explanation" : "One interface gives Barty his wish: the warehouse code talks to \"a courier\" and never needs to know which one. Access keys belong in a store Sunniva controls, not in code or a shared settings file. Splitting the work lets Gavin keep a smaller Monday promise instead of breaking a big one, and telling him today means he can tell the courier himself. A copied class meets the date but doubles the code Barty has to look after. Pasting the key into the shared file as well leaves Gavin's Monday resting on a risk nobody has told him about, so it wins him nothing.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Make Monday by copying the current courier's class for Parcel Pigeon, and paste the new access key into the same settings file as the first.",
+                "tier" : "POOR",
+                "securityDelta" : -2,
+                "operationsDelta" : -1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Make Monday with a quick copy of the courier class, but ask Sunniva to set up proper storage for both access keys before anything goes live.",
+                "tier" : "GOOD",
+                "securityDelta" : 1,
+                "operationsDelta" : -1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Do it properly, behind one interface with both keys stored where Sunniva says, and tell Gavin it will be ready on the Wednesday after.",
+                "tier" : "GOOD",
+                "securityDelta" : 1,
+                "operationsDelta" : 1,
+                "managementDelta" : 0
+              },
+              {
+                "text" : "Use one `Courier` interface and Sunniva's key store, and tell Gavin today what Monday can hold: labels Monday, live tracking a week later.",
+                "tier" : "BEST",
+                "securityDelta" : 1,
+                "operationsDelta" : 1,
+                "managementDelta" : 1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.5-05",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "INTERFACES",
+            "prompt" : "Exactly one of these declarations compiles. Which one?",
+            "explanation" : "Interface methods are either public or private, so the `protected` method does not compile. A private interface method is a helper for the interface's own default methods, so it must have a body: no implementing class can see it to supply one, which is why the `private abstract` method does not compile. An enum's constructor is implicitly private, because only the constants may call it, so the enum with a `public` constructor does not compile. The private helper with a body is legal since Java 9.",
+            "hint" : "For each one, ask who could ever see or call the method or constructor.",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d1-cfu",
+            "options" : [
+              {
+                "text" : "`interface Courier { protected String prefix() { return \"C-\"; } }`",
+                "correct" : false
+              },
+              {
+                "text" : "`interface Courier { private abstract String prefix(); }`",
+                "correct" : false
+              },
+              {
+                "text" : "`interface Courier { private String prefix() { return \"C-\"; } }`",
+                "correct" : true
+              },
+              {
+                "text" : "`enum Courier { VAN; public Courier() { } }`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.5-06",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "INTERFACES",
+            "prompt" : "This program does not compile. Find the faulty line and pick the fix.",
+            "explanation" : "A method declared in an interface without a body is implicitly `public` and `abstract`, even though line 2 does not say so. An implementing class may not give that method less access than the interface promised, and leaving the modifier out on line 6 makes it package-private. Only `public` keeps the promise; `protected` and `private` are narrower still, and a `static` method cannot implement an instance method at all.",
+            "hint" : "What access does line 2 really have, even with nothing written in front of it?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d1-cfu",
+            "code" : "interface Courier {\n    String book(String parcelId);\n}\n\nclass ParcelPigeon implements Courier {\n    String book(String parcelId) {\n        return \"Pigeon booked \" + parcelId;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Courier courier = new ParcelPigeon();\n        System.out.println(courier.book(\"P-301\"));\n    }\n}",
+            "buggyLine" : 6,
+            "fixOptions" : [
+              {
+                "text" : "`protected String book(String parcelId) {`",
+                "correct" : false
+              },
+              {
+                "text" : "`private String book(String parcelId) {`",
+                "correct" : false
+              },
+              {
+                "text" : "`public String book(String parcelId) {`",
+                "correct" : true
+              },
+              {
+                "text" : "`static String book(String parcelId) {`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.5-07",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "INTERFACES",
+            "prompt" : "What does this program print?",
+            "explanation" : "`values()` returns the constants in the order they are declared. Printing a constant shows its name, such as `NEW`. Each constant is an object with its own `label`, set through the constructor. `next()` switches on the constant it is called on, and both `SHIPPED` and `DELIVERED` fall to `default`, so each of them is followed by `DELIVERED` and its label \"Delivered\".",
+            "hint" : "The left side of each line is the constant itself; the right side is the label of the constant that `next()` returns.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w3d1",
+            "code" : "enum OrderStatus {\n    NEW(\"Awaiting payment\"),\n    PAID(\"Paid\"),\n    SHIPPED(\"On its way\"),\n    DELIVERED(\"Delivered\");\n\n    private final String label;\n\n    OrderStatus(String label) {\n        this.label = label;\n    }\n\n    String label() {\n        return label;\n    }\n\n    OrderStatus next() {\n        switch (this) {\n            case NEW:\n                return PAID;\n            case PAID:\n                return SHIPPED;\n            default:\n                return DELIVERED;\n        }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        for (OrderStatus s : OrderStatus.values()) {\n            System.out.println(s + \" -> \" + s.next().label());\n        }\n    }\n}",
+            "expectedOutput" : "NEW -> Paid\nPAID -> On its way\nSHIPPED -> Delivered\nDELIVERED -> Delivered"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Exceptions and money",
+        "slug" : "exceptions-and-money",
+        "conceptMarkdown" : "An exception interrupts normal flow when something goes wrong. `try` wraps risky code, `catch` handles a matching exception type, and `finally` runs either way. Catch blocks are checked top to bottom, so specific types must come before general ones, and one block can catch several unrelated types: `catch (NumberFormatException | ArithmeticException e)`. An exception that a method does not catch travels up to its caller, and every `finally` on the way still runs. Checked exceptions (such as `IOException`) must be caught or declared with `throws`; unchecked ones (`RuntimeException` and its subclasses) need not be. `throw` raises an exception. Code that validates its input throws `IllegalArgumentException` for a bad argument, and `Objects.requireNonNull` throws a `NullPointerException` straight away for a missing one. A custom exception is a class that extends `Exception` or `RuntimeException`, and it can carry extra data such as the order number. When one exception causes another, pass the original along as the cause, `new PaymentException(\"Charge failed\", e)`, so the trail is not lost. When a later step fails, undo the earlier ones (refund the charge) before passing the error on. An empty `catch` hides the problem instead of handling it.\n\nMoney is the other half of the lesson. A `double` stores binary fractions, so `0.1 + 0.2` prints `0.30000000000000004` and totals drift by fractions of a penny. `BigDecimal` keeps exact decimals. Create it from a `String`, `new BigDecimal(\"0.10\")`, not from a `double`, which brings the binary error in with it. It is an object, so `+` and `*` do not work: use `add`, `subtract`, `multiply`, `divide` and `negate` (for a refund). Round with `setScale(2, RoundingMode.HALF_UP)`, and compare with `compareTo`, because `equals` also compares the number of decimal places: `2.0` and `2.00` are not `equals`. `divide` throws `ArithmeticException` when the exact result never ends, as with 1 divided by 3, unless it is given a scale and a rounding mode. Dividing an `int` by zero throws the same exception.",
+        "metaDescription" : "An exception interrupts normal flow when something goes wrong. try wraps risky code, catch handles a matching exception type, and finally runs either way.…",
+        "position" : 6,
+        "kind" : "REGULAR",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "2.6-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "Which of these exceptions must a method either catch or declare with `throws`?",
+            "explanation" : "`IOException` is a checked exception: the compiler makes every method that can throw it either catch it or say `throws IOException`, because a missing or locked file is something a program should plan for. The other three extend `RuntimeException`, which makes them unchecked; they usually signal a bug in the code, and the compiler does not insist that they are caught or declared.",
+            "hint" : "Which of these comes from the world outside the program rather than from a mistake in the code?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3-async-files",
+            "options" : [
+              {
+                "text" : "`IllegalArgumentException`, thrown when an argument is not acceptable",
+                "correct" : false
+              },
+              {
+                "text" : "`NullPointerException`, thrown when a reference turns out to be `null`",
+                "correct" : false
+              },
+              {
+                "text" : "`ArithmeticException`, thrown when an `int` is divided by zero",
+                "correct" : false
+              },
+              {
+                "text" : "`IOException`, thrown when reading or writing a file goes wrong",
+                "correct" : true
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.6-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "`PaymentException` carries the order number and keeps the exception that caused it, so the trail back to the real problem is not lost. Fill in the blank so the parent class receives both the message and the cause.",
+            "explanation" : "`Exception` has a constructor that takes a message and a cause, and `super(message, cause)` passes both up to it. Later, `getMessage()` returns the message and `getCause()` returns the original exception, so a log shows \"Charge failed\" together with the underlying error. The extra field `orderId` is what makes this exception more useful than a plain one. Because it extends `Exception` rather than `RuntimeException`, it is checked.",
+            "hint" : "The parent class, `Exception`, already knows how to store a message and a cause. How does a constructor hand values to its parent?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d2-exercises",
+            "codeTemplate" : "public class PaymentException extends Exception {\n    private final String orderId;\n\n    public PaymentException(String message, String orderId, Throwable cause) {\n        {{blank}};\n        this.orderId = orderId;\n    }\n\n    public String getOrderId() {\n        return orderId;\n    }\n}",
+            "acceptedAnswers" : [
+              "super(message, cause)",
+              "super(message,cause)"
+            ]
+          }
+        },
+        {
+          "seedId" : "2.6-03",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "What does this program print?",
+            "explanation" : "The lamp goes through every step. For the pan, `reserve` throws, so \"ship\" is skipped. `checkout` has no `catch`, so the exception travels up to `main`, but `checkout`'s `finally` still runs on the way out. `main` catches it, which also means the rug is never checked out, and `main`'s own `finally` runs last. Note that the pan was charged and never refunded: a real checkout would undo the charge before passing the error on.",
+            "hint" : "Follow the pan: which blocks does the exception pass through on its way to `main`, and which of them still run?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d2-cfu",
+            "code" : "public class Main {\n    static void reserve(String item, int quantity) {\n        System.out.println(\"reserve \" + quantity + \" \" + item);\n        if (quantity <= 0) {\n            throw new IllegalArgumentException(\"bad quantity \" + quantity);\n        }\n    }\n\n    static void checkout(String item, int quantity) {\n        System.out.println(\"charge\");\n        try {\n            reserve(item, quantity);\n            System.out.println(\"ship\");\n        } finally {\n            System.out.println(\"checkout done\");\n        }\n    }\n\n    public static void main(String[] args) {\n        try {\n            checkout(\"lamp\", 2);\n            checkout(\"pan\", 0);\n            checkout(\"rug\", 1);\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"failed: \" + e.getMessage());\n        } finally {\n            System.out.println(\"till closed\");\n        }\n    }\n}",
+            "expectedOutput" : "charge\nreserve 2 lamp\nship\ncheckout done\ncharge\nreserve 0 pan\ncheckout done\nfailed: bad quantity 0\ntill closed"
+          }
+        },
+        {
+          "seedId" : "2.6-04",
+          "challenge" : {
+            "type" : "ORDER_LINES",
+            "position" : 4,
+            "difficulty" : 2,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "Put the lines of `addToBasket` in order. Text that is not a number gets the \"Not a number\" reply, and a number that is zero or less gets the \"Rejected\" reply. Remember that `NumberFormatException` is a subclass of `IllegalArgumentException`.",
+            "explanation" : "Catch blocks are checked from the top, so the more specific `NumberFormatException` must come before its parent `IllegalArgumentException`. The other way round, the second block could never be reached and the compiler rejects it. The parse has to sit inside `try` so its exception is caught, and the quantity check has to come before the success `return`, or it would be unreachable.",
+            "hint" : "If the parent type's catch came first, what would be left for the child type's catch to do?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w3d2",
+            "lines" : [
+              "static String addToBasket(String sku, String quantityText) {",
+              "try {",
+              "int quantity = Integer.parseInt(quantityText);",
+              "if (quantity <= 0) throw new IllegalArgumentException(\"quantity must be at least 1\");",
+              "return \"Added \" + quantity + \" x \" + sku;",
+              "} catch (NumberFormatException e) {",
+              "return \"Not a number: \" + quantityText;",
+              "} catch (IllegalArgumentException e) {",
+              "return \"Rejected: \" + e.getMessage();",
+              "}",
+              "}"
+            ],
+            "acceptedOrders" : [ ]
+          }
+        },
+        {
+          "seedId" : "2.6-05",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 5,
+            "difficulty" : 1,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "Forty customers were charged twice last week. A payment call timed out, the code caught the error without a word and tried again, and the first charge had in fact gone through. Barty's team has the list of orders. Gavin wants \"a name\" for Monday's post-mortem. You wrote part of the code involved, though not the empty `catch` itself.",
+            "explanation" : "The double charges came from a `catch` that hid a failure, and a name will not stop the next one; asking how it got through review might. Saying early which part you wrote is what Sunniva and Gavin both value, and the forty refunds are the work that matters to customers and to Barty's team. Taking all the blame owns more than your part and teaches nobody anything; fixing quietly helps customers but leaves Gavin without the story he has to tell; naming a colleague gives him what he asked for and makes the next silent `catch` more likely to be hidden.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Give Gavin the name of the colleague who wrote the empty `catch`, since that is the line that actually failed, and leave the rest to the post-mortem.",
+                "tier" : "POOR",
+                "securityDelta" : -1,
+                "operationsDelta" : -1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Tell Gavin now which part you wrote, suggest the post-mortem asks how a silent `catch` passed review, and help Barty's team refund the forty.",
+                "tier" : "BEST",
+                "securityDelta" : 1,
+                "operationsDelta" : 2,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Say nothing about names for now: fix the code, work through the refunds with Barty's team, and leave the question of blame for Monday.",
+                "tier" : "GOOD",
+                "securityDelta" : -1,
+                "operationsDelta" : 1,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Own up straight away and offer to take all of the blame on your own, so that Monday's meeting can move on quickly to talking about the fix.",
+                "tier" : "GOOD",
+                "securityDelta" : 1,
+                "operationsDelta" : 0,
+                "managementDelta" : 0
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.6-06",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 6,
+            "difficulty" : 2,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "Prices arrive from the old catalogue feed as `double` values in pounds, and this method turns a basket into whole pence. For a basket of £19.99 and £0.29 it returns 2026 instead of 2028. Find the faulty line and pick the fix.",
+            "explanation" : "A `double` stores binary fractions, so neither 19.99 nor 0.29 is held exactly: `19.99 * 100` comes out as 1998.9999999999998 and `0.29 * 100` as 28.999999999999996. The `(int)` cast drops the decimals instead of rounding, which loses a penny on each item. `Math.round` rounds to the nearest whole number first. Multiplying by `100.0` is the same calculation, and casting the price before multiplying, or multiplying by 10 first, throws pence away. The lasting fix is to keep money in `BigDecimal`, made from text, or in whole pence from the start.",
+            "hint" : "Work out `0.29 * 100` the way a `double` does, then apply the cast.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w3d2",
+            "code" : "static int totalPence(double[] prices) {\n    int total = 0;\n    for (double price : prices) {\n        total += (int) (price * 100);\n    }\n    return total;\n}",
+            "buggyLine" : 4,
+            "fixOptions" : [
+              {
+                "text" : "`total += (int) price * 100;`",
+                "correct" : false
+              },
+              {
+                "text" : "`total += (int) (price * 100.0);`",
+                "correct" : false
+              },
+              {
+                "text" : "`total += (int) (price * 10) * 10;`",
+                "correct" : false
+              },
+              {
+                "text" : "`total += (int) Math.round(price * 100);`",
+                "correct" : true
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.6-07",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "The receipt for a £19.99 lamp with £4.99 delivery shows a total with dozens of decimal places. Find the faulty line and pick the fix.",
+            "explanation" : "`new BigDecimal(4.99)` starts from the `double` 4.99, which is already a binary approximation, and copies that approximation exactly, all 49 decimal places of it. Built from the text \"4.99\", the value is exact. Adding `.setScale(2)` throws an `ArithmeticException`, because cutting the long value to two places needs a rounding mode; the `(float)` version starts from an even rougher value; `499 / 100` divides two `int` values first and gets 4. `BigDecimal.valueOf(4.99)` would also work, but making money from text is the safer habit.",
+            "hint" : "When you pass a `double` to `new BigDecimal(...)`, what value does it actually receive?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d2",
+            "code" : "static BigDecimal basketTotal() {\n    BigDecimal lamp = new BigDecimal(\"19.99\");\n    BigDecimal delivery = new BigDecimal(4.99);\n    return lamp.add(delivery);\n}",
+            "buggyLine" : 3,
+            "fixOptions" : [
+              {
+                "text" : "`BigDecimal delivery = new BigDecimal(4.99).setScale(2);`",
+                "correct" : false
+              },
+              {
+                "text" : "`BigDecimal delivery = new BigDecimal((float) 4.99);`",
+                "correct" : false
+              },
+              {
+                "text" : "`BigDecimal delivery = new BigDecimal(\"4.99\");`",
+                "correct" : true
+              },
+              {
+                "text" : "`BigDecimal delivery = new BigDecimal(499 / 100);`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.6-08",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 8,
+            "difficulty" : 3,
+            "topic" : "EXCEPTIONS",
+            "prompt" : "What does this program print?",
+            "explanation" : "8.33 × 3 is exactly 24.99, and 15% of it is 3.7485; cutting that to two places with `HALF_UP` gives 3.75. `equals` compares the number of decimal places as well as the value, so 2.0 and 2.00 are not equal, while `compareTo` returns 0 because the amounts are the same. One divided by three never ends, so `divide` without a scale throws `ArithmeticException`, which the multi-catch handles; with a scale and a rounding mode it gives 0.33. `negate()` turns the total into a refund amount.",
+            "hint" : "Which of the two comparisons cares about how many decimal places each number was written with?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w3d2-cfu",
+            "code" : "import java.math.BigDecimal;\nimport java.math.RoundingMode;\n\npublic class Main {\n    public static void main(String[] args) {\n        BigDecimal price = new BigDecimal(\"8.33\");\n        BigDecimal total = price.multiply(new BigDecimal(\"3\"));\n        BigDecimal discount = total.multiply(new BigDecimal(\"0.15\"))\n                .setScale(2, RoundingMode.HALF_UP);\n        System.out.println(total + \" - \" + discount + \" = \" + total.subtract(discount));\n\n        BigDecimal a = new BigDecimal(\"2.0\");\n        BigDecimal b = new BigDecimal(\"2.00\");\n        System.out.println(a.equals(b) + \" \" + (a.compareTo(b) == 0));\n\n        try {\n            System.out.println(BigDecimal.ONE.divide(new BigDecimal(\"3\")));\n        } catch (ArithmeticException | NumberFormatException e) {\n            System.out.println(\"cannot split exactly\");\n        }\n        System.out.println(BigDecimal.ONE.divide(new BigDecimal(\"3\"), 2, RoundingMode.HALF_UP));\n        System.out.println(total.negate());\n    }\n}",
+            "expectedOutput" : "24.99 - 3.75 = 21.24\nfalse true\ncannot split exactly\n0.33\n-24.99"
+          }
+        }
+      ]
+    },
+    {
+      "lesson" : {
+        "title" : "Chapter 2 Performance Review",
+        "slug" : "chapter-2-performance-review",
+        "conceptMarkdown" : "Mixes all six lessons: classes and objects, encapsulation and static, inheritance, polymorphism and abstract classes, interfaces and enums, exceptions and money. Passing at 80% in order, or 90% as a test-out, restores the Depot and unlocks chapter 3.",
+        "metaDescription" : "Mixes all six lessons: classes and objects, encapsulation and static, inheritance, polymorphism and abstract classes, interfaces and enums, exceptions and…",
+        "position" : 7,
+        "kind" : "PERFORMANCE_REVIEW",
+        "status" : "PUBLISHED"
+      },
+      "challenges" : [
+        {
+          "seedId" : "2.PR-01",
+          "challenge" : {
+            "type" : "MULTIPLE_CHOICE",
+            "position" : 1,
+            "difficulty" : 1,
+            "topic" : "OTHER",
+            "prompt" : "Other classes must be able to read a gift card's balance, but never set it directly; only the card's own `spend()` method may change it. What is the usual way to arrange that?",
+            "explanation" : "A private field can only be changed by the class's own code, such as `spend()`, and a public getter lets everyone else read it. A `final` field could not be changed by `spend()` either. `static` would give every card the same balance. `protected` still lets subclasses, and every class in the same package, set the field directly.",
+            "hint" : "Reading and writing need different rules. Which part of the class can allow one without the other?",
+            "beyondNotes" : false,
+            "sourceRef" : "precourse.html#lesson-5",
+            "options" : [
+              {
+                "text" : "Make `balancePence` public and `final`, so nobody can change it",
+                "correct" : false
+              },
+              {
+                "text" : "Make `balancePence` private and add a public `getBalancePence()`",
+                "correct" : true
+              },
+              {
+                "text" : "Make `balancePence` static, so all cards share one balance",
+                "correct" : false
+              },
+              {
+                "text" : "Make `balancePence` protected, so only subclasses can set it",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.PR-02",
+          "challenge" : {
+            "type" : "FILL_IN_THE_BLANK",
+            "position" : 2,
+            "difficulty" : 2,
+            "topic" : "OTHER",
+            "prompt" : "A gift card is a `Product`, and it can also be sent by email like anything else that is `Emailable`. Fill in the blank in the class header.",
+            "explanation" : "A class names its one superclass with `extends` and then any number of interfaces with `implements`, in that order. `GiftCard` must then supply the abstract method from `Product` and the method from `Emailable`; the second is `public` because interface methods are. Writing `extends Product, Emailable` would not compile, because a class can extend only one class.",
+            "hint" : "A class `extends` its parent class. Which keyword signs it up to an interface?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d1",
+            "codeTemplate" : "interface Emailable {\n    String emailAddress();\n}\n\nabstract class Product {\n    abstract int shippingPence();\n}\n\nclass GiftCard extends Product {{blank}} Emailable {\n    private final String email;\n\n    GiftCard(String email) {\n        this.email = email;\n    }\n\n    @Override\n    int shippingPence() {\n        return 0;\n    }\n\n    @Override\n    public String emailAddress() {\n        return email;\n    }\n}",
+            "acceptedAnswers" : [
+              "implements"
+            ]
+          }
+        },
+        {
+          "seedId" : "2.PR-03",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 3,
+            "difficulty" : 2,
+            "topic" : "OTHER",
+            "prompt" : "What does this program print?",
+            "explanation" : "`first` keeps a reference to the customer object, so renaming that object shows up in the order. Pointing the variable `c` at a new customer afterwards changes only the variable: the order still refers to the original object. Joining `null` to a string gives the text \"null\", so the second order prints without an error.",
+            "hint" : "When `c` is reassigned, which object does `first` still refer to?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d1-advanced",
+            "code" : "class Customer {\n    String name;\n\n    Customer(String name) {\n        this.name = name;\n    }\n\n    @Override\n    public String toString() {\n        return name;\n    }\n}\n\nclass Order {\n    Customer buyer;\n\n    Order(Customer buyer) {\n        this.buyer = buyer;\n    }\n\n    @Override\n    public String toString() {\n        return \"Order for \" + buyer;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Customer c = new Customer(\"Priya\");\n        Order first = new Order(c);\n        c.name = \"Priya S.\";\n        c = new Customer(\"Tom\");\n        Order second = new Order(null);\n        System.out.println(first);\n        System.out.println(c);\n        System.out.println(second);\n    }\n}",
+            "expectedOutput" : "Order for Priya S.\nTom\nOrder for null"
+          }
+        },
+        {
+          "seedId" : "2.PR-04",
+          "challenge" : {
+            "type" : "WORKPLACE_SCENARIO",
+            "position" : 4,
+            "difficulty" : 1,
+            "topic" : "OTHER",
+            "prompt" : "It is 4 p.m. on a Friday at Marrowby & Teale. The switch-over to TallyBird, the company's new payment provider, is ready. \"Upstairs\", the leadership team, has just rung Gavin, the VP of Digital Commerce, asking for it to go live before the weekend. Gavin had agreed earlier that a Friday go-live was a bad idea, and now he is wobbling. Barty, who runs the Depot, wants to wait until next Thursday evening, when his whole team is in. Sunniva, who heads security, still has one check to finish on how TallyBird's access keys are stored. Gavin asks what you would recommend before he decides.",
+            "explanation" : "This is advice, and Gavin makes the call. A new payment provider going live with half the team away and a security check unfinished puts the weekend's payments at risk, which is the case for Thursday. Giving Gavin the words for upstairs helps him hold the line he agreed to earlier. A Friday launch with a way back and someone on call reduces the risk without removing it, and leaving Gavin to explain the delay alone makes the right call harder for him to make.",
+            "beyondNotes" : false,
+            "sourceRef" : "standard Java",
+            "options" : [
+              {
+                "text" : "Recommend waiting until Thursday, and leave it to Gavin to explain to upstairs why the go-live has moved, since it is his call to make.",
+                "tier" : "GOOD",
+                "securityDelta" : 1,
+                "operationsDelta" : 1,
+                "managementDelta" : -1
+              },
+              {
+                "text" : "Recommend going live tonight only if the old provider stays ready to switch back to, Sunniva's check is finished first, and you are on call.",
+                "tier" : "GOOD",
+                "securityDelta" : 0,
+                "operationsDelta" : -1,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Recommend giving upstairs what it asked for and going live tonight; anything that breaks over the weekend can be fixed first thing on Monday.",
+                "tier" : "POOR",
+                "securityDelta" : -1,
+                "operationsDelta" : -2,
+                "managementDelta" : 1
+              },
+              {
+                "text" : "Recommend next Thursday, with Barty's team in and Sunniva's check done, and offer Gavin a short note for upstairs on why Thursday is safer.",
+                "tier" : "BEST",
+                "securityDelta" : 1,
+                "operationsDelta" : 2,
+                "managementDelta" : 1
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.PR-05",
+          "challenge" : {
+            "type" : "ORDER_LINES",
+            "position" : 5,
+            "difficulty" : 2,
+            "topic" : "OTHER",
+            "prompt" : "Put the lines of `payAndReserve` in order. It charges the customer, then reserves the stock. If the stock is not there, it refunds the charge and reports the failure, with the original exception as its cause. On success it returns the receipt. `reserve` declares `throws OutOfStockException`.",
+            "explanation" : "The charge happens before `try`, so `receipt` is still in scope inside `catch`, where the refund needs it. In the `catch`, the refund must come before `throw`, because nothing after a `throw` can run. Passing `e` to `CheckoutException` keeps the original cause. `return receipt;` can go either after the whole `try`/`catch` or straight after `reserve` inside the `try`: both versions compile and behave the same, so both orders are accepted.",
+            "hint" : "Which line has to happen before anything can be undone, and what does the `catch` block need from it?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d2-advanced",
+            "lines" : [
+              "static String payAndReserve(String orderId) throws CheckoutException {",
+              "String receipt = charge(orderId);",
+              "try {",
+              "reserve(orderId);",
+              "} catch (OutOfStockException e) {",
+              "refund(receipt);",
+              "throw new CheckoutException(orderId, e);",
+              "}",
+              "return receipt;",
+              "}"
+            ],
+            "acceptedOrders" : [
+              "0,1,2,3,8,4,5,6,7,9"
+            ]
+          }
+        },
+        {
+          "seedId" : "2.PR-06",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 6,
+            "difficulty" : 3,
+            "topic" : "OTHER",
+            "prompt" : "This Java 25 code does not compile. Find the faulty line and pick the fix.",
+            "explanation" : "The check before `super(...)` is valid Java 25: it uses only the parameter `watts`. The problem is line 20: `Product` has only a constructor that takes a name, so `super()` with no arguments matches nothing. Deleting the line would fail the same way, because Java would insert `super()` itself. `this(name)` looks for a one-argument `Lamp` constructor, `super(name, watts)` for a two-argument `Product` one, and neither exists; `Product(name)` is not how a constructor is called.",
+            "hint" : "Which constructors does `Product` actually have?",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w2d2-cfu",
+            "code" : "abstract class Product {\n    private final String name;\n\n    protected Product(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n}\n\nclass Lamp extends Product {\n    private final int watts;\n\n    Lamp(String name, int watts) {\n        if (watts <= 0) {\n            throw new IllegalArgumentException(\"watts must be positive\");\n        }\n        super();\n        this.watts = watts;\n    }\n}",
+            "buggyLine" : 20,
+            "fixOptions" : [
+              {
+                "text" : "`this(name);`",
+                "correct" : false
+              },
+              {
+                "text" : "`super(name);`",
+                "correct" : true
+              },
+              {
+                "text" : "`super(name, watts);`",
+                "correct" : false
+              },
+              {
+                "text" : "`Product(name);`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.PR-07",
+          "challenge" : {
+            "type" : "SPOT_THE_BUG",
+            "position" : 7,
+            "difficulty" : 3,
+            "topic" : "OTHER",
+            "prompt" : "A gift card with a balance of 25.00 is spent in full: `cardStatus(new BigDecimal(\"25.00\"), new BigDecimal(\"25.00\"))`. It returns \"0.00 left\" instead of \"used up\". Find the faulty line and pick the fix.",
+            "explanation" : "`25.00 - 25.00` is `0.00`, with two decimal places, while `BigDecimal.ZERO` is `0` with none, and `BigDecimal.equals` treats those as different. `compareTo` looks only at the amount, so it returns 0 for any zero. `==` compares references, not amounts, and comparing with `new BigDecimal(\"0\")` or with the text \"0\" repeats the decimal-places problem in another form.",
+            "hint" : "Print `remaining` and `BigDecimal.ZERO` side by side. Do they look the same?",
+            "beyondNotes" : false,
+            "sourceRef" : "coursework.html#w3d2-exercises",
+            "code" : "static String cardStatus(BigDecimal balance, BigDecimal spent) {\n    BigDecimal remaining = balance.subtract(spent);\n    if (remaining.equals(BigDecimal.ZERO)) {\n        return \"used up\";\n    }\n    return remaining + \" left\";\n}",
+            "buggyLine" : 3,
+            "fixOptions" : [
+              {
+                "text" : "`if (remaining == BigDecimal.ZERO) {`",
+                "correct" : false
+              },
+              {
+                "text" : "`if (remaining.equals(new BigDecimal(\"0\"))) {`",
+                "correct" : false
+              },
+              {
+                "text" : "`if (remaining.compareTo(BigDecimal.ZERO) == 0) {`",
+                "correct" : true
+              },
+              {
+                "text" : "`if (remaining.toString().equals(\"0\")) {`",
+                "correct" : false
+              }
+            ]
+          }
+        },
+        {
+          "seedId" : "2.PR-08",
+          "challenge" : {
+            "type" : "PREDICT_OUTPUT",
+            "position" : 8,
+            "difficulty" : 3,
+            "topic" : "OTHER",
+            "prompt" : "What does this program print?",
+            "explanation" : "`pick` tries the shipping methods in declaration order and returns the first that can carry the item: the lamp fits the post, the rug only the van. `Product` implements `Shippable` without writing `weightGrams()`, which is fine because it is abstract; each concrete product supplies it. The sofa is too heavy for both, so `pick` throws the custom exception. The exception happens while the line is still being built, so nothing from the `try` is printed, and the `catch` prints the message instead.",
+            "hint" : "For each product, walk through `ShippingMethod.values()` in order and stop at the first one that can carry it.",
+            "beyondNotes" : true,
+            "sourceRef" : "coursework.html#w3d1-exercises",
+            "code" : "interface Shippable {\n    int weightGrams();\n}\n\nenum ShippingMethod {\n    POST(2000),\n    VAN(30000);\n\n    private final int maxGrams;\n\n    ShippingMethod(int maxGrams) {\n        this.maxGrams = maxGrams;\n    }\n\n    boolean canCarry(Shippable item) {\n        return item.weightGrams() <= maxGrams;\n    }\n}\n\nclass TooHeavyException extends Exception {\n    TooHeavyException(int grams) {\n        super(\"too heavy at \" + grams + \"g\");\n    }\n}\n\nabstract class Product implements Shippable {\n    private final String name;\n\n    Product(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n}\n\nclass Lamp extends Product {\n    Lamp() {\n        super(\"Lamp\");\n    }\n\n    @Override\n    public int weightGrams() {\n        return 1500;\n    }\n}\n\nclass Rug extends Product {\n    Rug() {\n        super(\"Rug\");\n    }\n\n    @Override\n    public int weightGrams() {\n        return 4000;\n    }\n}\n\nclass Sofa extends Product {\n    Sofa() {\n        super(\"Sofa\");\n    }\n\n    @Override\n    public int weightGrams() {\n        return 45000;\n    }\n}\n\npublic class Main {\n    static ShippingMethod pick(Shippable item) throws TooHeavyException {\n        for (ShippingMethod m : ShippingMethod.values()) {\n            if (m.canCarry(item)) {\n                return m;\n            }\n        }\n        throw new TooHeavyException(item.weightGrams());\n    }\n\n    public static void main(String[] args) {\n        Product[] order = { new Lamp(), new Rug(), new Sofa() };\n        for (Product p : order) {\n            try {\n                System.out.println(p.getName() + \" -> \" + pick(p));\n            } catch (TooHeavyException e) {\n                System.out.println(p.getName() + \" -> \" + e.getMessage());\n            }\n        }\n    }\n}",
+            "expectedOutput" : "Lamp -> POST\nRug -> VAN\nSofa -> too heavy at 45000g"
+          }
+        }
+      ]
+    }
+  ]
+}
