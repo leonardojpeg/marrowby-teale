@@ -53,6 +53,14 @@ class AuthFlowIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value(name))
                 .andExpect(jsonPath("$.email").value(name + "@example.test"));
+
+        mvc.perform(get("/api/me/inventory").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.wallet.storyPoints").value(100))
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].slot").value("KEYBOARD"))
+                .andExpect(jsonPath("$.items[0].level").value(0))
+                .andExpect(jsonPath("$.items[0].equipped").value(true));
     }
 
     @Test
