@@ -81,21 +81,31 @@ Branch `feat/bruno-and-tests`.
 
 ## Tier 3 — README
 
-Planned (`docs/readme`).
+Branch `docs/readme`.
 
 ### Slice → tasks.md
 
 | Slice work | tasks.md |
 |---|---|
-| README with every section of the course brief, licence and badges | P10-11 (slice part), P10-12, P10-13 (planned) |
+| `README.md` with the brief's nine sections in its order (Description, Class Diagram, Setup, Technologies Used, Controllers and Routes structure, Extra links, Future Work, Resources, Team members) plus License; badges for the MIT licence, Java 25, Spring Boot 4.2.0 and MySQL 8.4 | P10-12, P10-13 (slice part) |
+| Class Diagram section: design views A, B and D embedded from `docs/diagrams/rendered/`, views C and E and the use case diagram linked, two Mermaid diagrams of exactly the entities and embeddables on `main`, and the inheritance justification | P10-11 (slice part) |
+| Routes tables: one per controller, 31 rows (the 30 `@*Mapping` methods on `main` plus Actuator's `GET /health`) with method, path, role, request, success and errors | P10-13 (slice part) |
+| Technologies table with a one-line reason per choice; Future Work with every simplification and every `tasks.md` task not done on `main`, grouped by phase; Kenney CC0 credits from `CREDITS.md` | P10-12, P10-13 (slice part) |
+| `LICENSE`: the MIT licence from tier 1's skeleton commit, checked and kept unchanged | P10-13 (licence) |
 
 ### Simplifications
 
-- none yet
+- The plan's separate slice diagram (`docs/diagrams/slice-class-diagram.md` and its renders) is not a file of its own: this branch may only touch `README.md`, `LICENSE` and this notes file, so the slice's class diagram is two Mermaid blocks inside the README (GitHub renders them; both were checked with mermaid-cli 12.2.0). `docs/diagrams/README.md` is unchanged. The final docs sync can move the blocks into `docs/diagrams/` and render them.
+- No CI badge: the GitHub Actions workflow does not exist yet. Tier 6 adds the workflow and the badge together (P1-07); if tier 6 does not land, the CI badge stays Future Work.
+- The README describes `main` after the merge of tiers 2–4: the routes tables list only the routes on `main` now, while Setup names `scripts/run-bruno.ps1` and `bruno/marrowby-teale/` (tier 2), and Extra links point at `docs/presentation/slides.pdf`, `slides.md` and `demo-script.md` (tier 4, present on branch `docs/presentation`). Future Work leaves out tier 2's and tier 4's task ids for the same reason, and lists tiers 5 and 6 under "Planned for the slice, not on `main` yet" so the final docs sync can drop what lands.
+- The project board link is `https://github.com/users/leonardojpeg/projects/1`, taken from `docs/prep/rubric-map.md`; it was not opened from here (the board may be private to the author's login).
 
 ### Review findings (non-blocking)
 
-- none yet
+- T3-N1: Setup names `scripts/run-bruno.ps1`, `bruno/marrowby-teale/`, the `local` environment and `demoPassword`, which tier 2 creates. `docs/readme` merges after `feat/bruno-and-tests` for this reason; the final docs sync re-checks the names.
+- T3-N2: the slice class diagram is two Mermaid blocks in the README instead of `docs/diagrams/slice-class-diagram.md` with renders (see Simplifications). The final docs sync moves the blocks into `docs/diagrams/` and renders them.
+- T3-N3: there is no build/CI badge because no GitHub Actions workflow exists yet. Tier 6 adds `build.yml` and the badge together (P1-07); otherwise the badge stays Future Work.
+- T3-N4: the board URL `https://github.com/users/leonardojpeg/projects/1` has not been checked. The author opens it before the presentation and confirms the board exists and is public.
 
 ## Tier 4 — Presentation
 
