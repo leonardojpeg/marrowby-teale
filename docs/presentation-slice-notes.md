@@ -176,19 +176,30 @@ Built on `feat/gameplay-pages`.
 
 ## Tier 6 — CI and mentor
 
-Planned (`feat/ci-mentor`), only if time remains.
+Done on `feat/ci-mentor`.
 
 ### Slice → tasks.md
 
 | Slice work | tasks.md |
 |---|---|
-| GitHub Actions CI workflow | P1-07 (planned) |
-| AI mentor through OpenAI, or "unavailable" without a key | P6-07, P6-09 partial (planned) |
+| GitHub Actions CI workflow `.github/workflows/build.yml` (merged earlier as `ci(P1-07)`): Temurin 25, a MySQL 8.4 service container on the runner's loopback, `./mvnw -B verify`; the build badge is on the README | P1-07 (done; recent runs on `main` are green in `gh run list --workflow build.yml`) |
+| Spring AI 2.1.0 BOM and the OpenAI starter; `MARROWBYTEALE_AI_PROVIDER` (`none` default, or `openai`) also drives `spring.ai.model.chat`, so with `none` no OpenAI bean exists and no key is needed; `openai` without `OPENAI_API_KEY` stops the start with a clear message; 60 s timeout, no retries, 400 output tokens | P6-07 partial (done) |
+| `POST /api/me/mentor/conversations/{lessonId}/messages` (`MentorController`, `MentorService`, `MentorPrompt`, `prompts/mentor-system.txt`): 200 `{reply}` or 503 `AI_UNAVAILABLE` with Ruth's line and the note "AI tutor unavailable" (D196); the prompt holds the persona, the lesson concept and the current challenge rendered from `ChallengeViewMapper` output only; asking about a challenge gives up its first-try bonus, and a failed call gives it back | P6-09 partial (done) |
+| The "Ask Ruth" panel on the run page | P8-07 partial (done) |
+| Tests: `MentorPromptTest` (all 140 seed challenges: no hidden value in the rendered prompt, persona keeps its hard limits), `MentorIT` (stub `ChatModel`: prompt contents, memory, bonus forfeited, 503 on a model failure, refusals never reach the model), `MentorUnavailableIT` (provider `none`: 503 with the in-character line); Bruno `10-learning/21-mentor-message` (200 or 503) and `22-mentor-empty-text` (400); `RouteCatalog` row | P10-04 (done for the mentor) |
 
 ### Simplifications
 
-- none yet
+- OpenAI only: no Ollama, no Docker (Ollama stays the design's default for the future Docker demo, D25, D243).
+- Chat memory is Spring AI's `MessageWindowChatMemory` (last 20 messages per player and lesson) in the JVM: it is lost on restart, and there is no `JpaChatMemoryRepository`, no 7-day retention job and no account-deletion purge.
+- No tool calling (`MentorTools`), no daily quota of 20 messages, no burst limit, no `GET /api/me/mentor/conversations/{lessonId}` availability check and no 30-second "unavailable" cache; the panel learns that Ruth is away from the first `503`.
+- The model is called through `ChatModel` with a plain `Prompt` (system, history, user) instead of `ChatClient`, so no text is run through a template engine, and the persona is plain text in `prompts/mentor-system.txt` rather than an `.st` template.
+- No wrong attempts are sent: in the slice a run item takes exactly one answer, so the current challenge never has a wrong attempt in the run yet (review runs, which would have them, are Future Work).
+- On this development machine `api.openai.com` does not resolve (DNS), so a run with `MARROWBYTEALE_AI_PROVIDER=openai` and the key answered `503 AI_UNAVAILABLE` in 0.8 s with one `WARN` line, as designed; a real reply was not observed here. On a network that reaches OpenAI the same build answers `200`.
 
 ### Review findings (non-blocking)
 
-- none yet
+- Fixed (blocking, T6-1): the mentor's transaction read the open run with a plain read before taking the run lock, so under MySQL's REPEATABLE READ it kept a snapshot from before a concurrent answer and could write the answered item back as unanswered (a second payout). It now reads only the run id outside the transaction and starts the transaction with the run's `FOR UPDATE` lock by primary key, as the answer path does; `MentorIT` holds an answer open while a message waits and checks that `first_answer_correct` survives.
+- T6-2: there is no per-player burst limit on model calls (design ?17.2 step 1, 5 per minute). It matters only with `MARROWBYTEALE_AI_PROVIDER=openai`: a logged-in player can send unlimited calls at the author's cost, each capped at 400 output tokens. Future Work with the daily quota (P6-09).
+- T6-3: when two messages about the same challenge run in parallel and the first one's model call fails after the second one's succeeds, the first-try bonus comes back although the player got help. This needs parallel requests plus a model failure, and the impact is one ?1.5 bonus.
+- Found while building: when a route has both a constrained path variable and a validated body (for example `POST /api/me/runs/{runId}/answers`), Spring reports body errors through `HandlerMethodValidationException`, and `ProblemDetailsAdvice` named the field `request` instead of the body field. It now uses the field name of a `FieldError`.

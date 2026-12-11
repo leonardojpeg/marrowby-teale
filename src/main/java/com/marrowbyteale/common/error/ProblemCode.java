@@ -32,6 +32,7 @@ public enum ProblemCode {
     ALREADY_ANSWERED(HttpStatus.CONFLICT, "Already answered"),
     CHALLENGE_CHANGED(HttpStatus.CONFLICT, "Challenge changed"),
     CONFLICT(HttpStatus.CONFLICT, "Conflict"),
+    AI_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI tutor unavailable"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error");
 
     private final HttpStatus status;

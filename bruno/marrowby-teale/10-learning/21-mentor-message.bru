@@ -1,0 +1,32 @@
+meta {
+  name: Player Q asks Ruth about the passed lesson
+  type: http
+  seq: 21
+}
+post {
+  url: {{baseUrl}}/api/me/mentor/conversations/{{firstLessonId}}/messages
+  body: json
+  auth: bearer
+}
+auth:bearer {
+  token: {{playerQToken}}
+}
+body:json {
+  {
+    "text": "Why does the first line of a Java program need a class?"
+  }
+}
+tests {
+  // The app answers 200 when MARROWBYTEALE_AI_PROVIDER=openai and the key works, otherwise 503 (D196).
+  test("status is 200 with a reply, or 503 with Ruth's in-character line", function () {
+    const status = res.getStatus();
+    expect([200, 503]).to.include(status);
+    if (status === 200) {
+      expect(res.getBody().reply).to.be.a("string").and.not.equal("");
+    } else {
+      expect(res.getBody().code).to.equal("AI_UNAVAILABLE");
+      expect(res.getBody().detail).to.equal("Ruth is in a meeting. Gerald is available, if you want to talk it through with him.");
+      expect(res.getBody().note).to.equal("AI tutor unavailable");
+    }
+  });
+}

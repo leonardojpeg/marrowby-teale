@@ -61,6 +61,25 @@ public class RunItem {
         return firstAnswerCorrect != null;
     }
 
+    /**
+     * Asking the mentor about this challenge forfeits its first-try bonus (design §17.2 step 2, Q2). It is set before
+     * the model call, so an answer sent while the reply is being written gets no bonus either.
+     *
+     * @return whether the mentor had already been used on this item
+     */
+    public boolean markMentorUsed() {
+        boolean before = mentorUsed;
+        mentorUsed = true;
+        return before;
+    }
+
+    /** The model gave no reply, so the player got no help: the bonus is back if the item is still unanswered. */
+    public void undoMentorUsed() {
+        if (!isAnswered()) {
+            mentorUsed = false;
+        }
+    }
+
     /** A workplace scenario has no wrong answer; it is recorded as answered "correctly" and left out of the score. */
     public void recordFirstAnswer(boolean correct) {
         this.firstAnswerCorrect = correct;

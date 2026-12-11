@@ -139,6 +139,13 @@ tr.me td { background: #2b2a1c; }
   border-radius: 6px; padding: 4px 8px; }
 .order-list code { flex: 1; border: 0; background: none; white-space: pre; }
 .order-list button { padding: 2px 8px; }
+.mentor h2 { margin-top: 0; }
+.mentor-log { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.mentor-log li { background: #10141c; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; white-space: pre-wrap; }
+.mentor-log li.you { border-color: #2f5b78; }
+.mentor-log .who { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.mentor-log .note { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+.mentor textarea { min-height: 60px; font-family: inherit; }
 .result.correct { border-color: #3d6b4a; }
 .result.wrong { border-color: #7a3a4c; }
 .result h2 { margin-top: 0; }

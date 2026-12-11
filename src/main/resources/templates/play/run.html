@@ -21,6 +21,20 @@
       </div>
     </form>
   </section>
+  <section class="card mentor" id="mentor" hidden aria-labelledby="mentor-title">
+    <h2 id="mentor-title">Ask Ruth</h2>
+    <p class="muted">Ruth answers with a question or a pointer, never with the answer. Asking her about this challenge gives up its first-try bonus.</p>
+    <ol class="mentor-log" id="mentor-log" aria-live="polite"></ol>
+    <form id="mentor-form" novalidate>
+      <label>Your question
+        <textarea id="mentor-text" maxlength="500" rows="2"></textarea>
+      </label>
+      <p class="field-error" id="mentor-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" id="mentor-send">Ask Ruth</button>
+      </div>
+    </form>
+  </section>
   <section class="card result" id="result" hidden aria-live="polite">
     <h2 id="result-title"></h2>
     <p id="result-correct-answer"></p>

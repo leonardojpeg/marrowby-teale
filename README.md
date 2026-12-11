@@ -325,6 +325,8 @@ The application runs on Windows with a private MySQL server that needs no admin 
 
    The script reads the demo password from `.env`, passes it to the Bruno CLI as a variable (it is not stored in the collection) and exits with Bruno's exit code. In the Bruno app, open the `bruno/marrowby-teale` folder, select the `local` environment and set `demoPassword`.
 
+   **Optional, the AI mentor:** add `MARROWBYTEALE_AI_PROVIDER=openai` and `OPENAI_API_KEY=<your key>` to `.env` and restart. Without them Ruth stays "in a meeting" (`503 AI_UNAVAILABLE`) and everything else works. The tests and the CI build never call a real model.
+
 7. **Stop MySQL** when you are done:
 
    ```powershell
@@ -346,6 +348,7 @@ The application runs on Windows with a private MySQL server that needs no admin 
 | Jakarta Bean Validation (Hibernate Validator) | managed by Boot | Field rules on every request record, path variable and query parameter; `ContentValidator` adds the rules across fields (exactly one correct option, one `{{blank}}`, valid line orders). |
 | RFC 9457 problem details | Spring `ProblemDetail` | One error shape for every failure, with a stable `code` and, on `400`, an `errors[]` list of field messages a client can show next to each input. |
 | Lombok | managed by Boot | Only `@Getter` and a protected no-argument constructor on entities, so entities expose no setters by default; DTOs are records and need no Lombok. |
+| Spring AI with the OpenAI starter | 2.1.0 | The mentor talks to the model through Spring AI's `ChatModel` and keeps the last 20 messages per player and lesson in `MessageWindowChatMemory`; with the provider `none` no model bean exists, so the app starts and runs without a key. |
 | Spring Boot Actuator | managed by Boot | Only `/health`, without details, for start-up checks. |
 | JUnit 5, AssertJ, MockMvc, Spring Security Test | managed by Boot | Unit tests for rules and validation, integration tests that call the real HTTP layer with real tokens against MySQL. |
 | Bruno | CLI 4.4.0 | The API testing tool: the collection is plain text in the repository, reviewed and versioned with the code, and runs from the command line. |
@@ -439,6 +442,14 @@ Answers are graded on the server. Options, fix options and lines are sent in an 
 | POST | `/api/me/runs` | Player | `{lessonId}` | `201` `{id, lessonId, lessonTitle, mode, status, answered, total, scorePercent, passed, current}`, `Location: /api/me/runs/{id}`; `200` with the open run when one exists; `mode` is `REPLAY` for a passed lesson | `400`, `403 LESSON_LOCKED`, `404` |
 | GET | `/api/me/runs/{runId}` | Player | none | `200` run with its current challenge view (`null` when finished) | `404` (unknown or someone else's) |
 | POST | `/api/me/runs/{runId}/answers` | Player | `{challengeId, contentVersion, answer}`; `answer` is `{optionId}`, `{text}`, `{lineNumber, fixOptionId}` or `{lineKeys}` by type | `200` `{correct, explanation, correctAnswer, xp, level, storyPoints, materials, reputation, run}` | `400 ANSWER_SHAPE_MISMATCH`, `404`, `409 NOT_CURRENT_CHALLENGE` / `ALREADY_ANSWERED` / `CHALLENGE_CHANGED` (with the fresh view in `current`) |
+
+### `MentorController` (package `mentor`)
+
+Ruth, the mentor, is an OpenAI model behind Spring AI. Her prompt holds the lesson's concept and the current challenge as the player sees it, never the answer key. Asking about a challenge gives up its first-try bonus. Without `MARROWBYTEALE_AI_PROVIDER=openai` and a key, or when the model does not answer, the route answers `503` with Ruth's in-character line.
+
+| Method | Path | Role | Request | Success | Errors |
+|---|---|---|---|---|---|
+| POST | `/api/me/mentor/conversations/{lessonId}/messages` | Player | `{challengeId, text}`; `challengeId` (optional) is the current challenge of the open run of that lesson, `text` is 1–500 characters | `200` `{reply}` (plain text, at most 2 000 characters) | `400` (blank or long text, a challenge of another lesson), `403 LESSON_LOCKED`, `404` (unknown lesson, or not the current challenge of your open run), `503 AI_UNAVAILABLE` with `detail` "Ruth is in a meeting. Gerald is available, if you want to talk it through with him." and `note` "AI tutor unavailable" |
 
 ### `EnhancementController` (package `alchemy`)
 
