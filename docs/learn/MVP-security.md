@@ -2,7 +2,7 @@
 
 - **Feature task:** presentation slice tier 1, branch `feat/backend-core`, merged in `957f08e`; `tasks.md` P2-04, P2-05, P2-06, P2-09 (`GET /api/me`), P5-07 (public profile route)
 - **Design sections:** §6 (intro), §6.1, §6.2, §6.3, §6.5, §6.7, §6.8, §23, §24.3
-- **Decisions:** D22, D25, D78, D79, D232
+- **Decisions:** D22, D25, D79, D232
 - **Status:** walkthrough written
 
 ## 1. What the code does
@@ -49,7 +49,7 @@
 | Spring Security's `NimbusJwtEncoder` and `NimbusJwtDecoder`; no token code by hand | §6 intro, §6.2 | Parsing or signing tokens ourselves: credential code with nobody maintaining it, which the security policy rules out |
 | No role in the token; the role is read from the database on every request | §6.2 | A role claim: a demotion or a disable would only apply when the token expires |
 | A custom converter whose principal is `MarrowbyTealePrincipal` | §6.2 | Spring's `JwtAuthenticationConverter`: its principal is the `Jwt`, so `@AuthenticationPrincipal MarrowbyTealePrincipal` would be `null` |
-| One URL rule table that ends in `denyAll()` | §6.5, §4.6 | `@PreAuthorize` on each method: rules spread over many files, and a new controller would be open until someone remembered |
+| Two roles, `PLAYER` and `ADMIN`, in one URL rule table that ends in `denyAll()` | §6.5, §4.6, D22 | `@PreAuthorize` on each method: rules spread over many files, and a new controller would be open until someone remembered |
 | 401 for "who are you?", 403 for "your role may not" | §6.5, §23 | One status for both: the client could not tell "log in again" from "not allowed" |
 | Someone else's row is 404 | §6.5, §4.6 | 403: it would confirm that the id exists |
 | Registration has no role field and ignores unknown fields | §6.3, slice notes tier 1 | Reading a role from the body: anyone could sign up as admin. Refusing unknown fields here: a body with `"role":"ADMIN"` would get a 400 instead of simply creating a player |
@@ -57,7 +57,7 @@
 | BCrypt strength 12, passwords 10–64 characters and at most 72 bytes | §6.3, D79 | Composition rules: NIST advice is length, not symbols. Allowing more than 72 bytes: BCrypt ignores the rest |
 | The resolver ignores the header on anonymous routes | §6.2 "Stale tokens on public routes" | Reading it everywhere: an expired header would turn a login or a public profile into a 401 |
 | CSRF off | §6.7 | CSRF tokens: the API is authenticated only by the `Authorization` header, which a browser never adds to a cross-site request |
-| JWT key from the environment, random per start if unset | §6.8 | A key in the repository: the repository is public (D232), so anyone could forge tokens |
+| JWT key from the environment, random per start if unset | §6.8, D25 | A key in the repository: the repository is public (D232), so anyone could forge tokens |
 | Loopback bind for the app and the database | §6.1 | Listening on all interfaces: the app and MySQL would be reachable from the network |
 
 ## 3. What breaks if it changes

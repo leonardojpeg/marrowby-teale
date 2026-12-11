@@ -2,7 +2,7 @@
 
 - **Feature task:** presentation slice tier 1, branch `feat/backend-core`, merged in `957f08e`; `tasks.md` P2-01, P3-01, P4-06 (catalogue and owned items), P5-01 (shop tables)
 - **Design sections:** §4.3, §4.4, §4.5, §4.6, §4.7, §3.3
-- **Decisions:** D18, D22, D32, D54, D78, D116
+- **Decisions:** D18, D22, D32, D54, D78
 - **Status:** walkthrough written
 
 ## 1. What the code does
@@ -30,7 +30,7 @@ That makes 19 tables plus Flyway's `flyway_schema_history`.
 
 | From → To | Mapping | How the other direction is read |
 |---|---|---|
-| `PlayerProfile → User` | `@MapsId @OneToOne(LAZY)`, shared key | `playerProfileRepository.findById(userId)` |
+| `PlayerProfile → User` | `@MapsId @OneToOne(LAZY)`, shared key | `PlayerProfileRepository.findById(userId)` |
 | `PlayerProfile → Title` (`equippedTitle`) | `@ManyToOne(LAZY)`, nullable | not needed |
 | `Lesson → Chapter` | `@ManyToOne(LAZY)`, required | `LessonRepository.findByChapterIdOrderByPosition` |
 | `Challenge → Lesson` | `@ManyToOne(LAZY)`, nullable | `ChallengeRepository.findByLessonIdOrderByPosition` |
@@ -162,7 +162,7 @@ public class DeskItem extends Reward {
 }
 ```
 
-The points that must be in it: `JOINED` on the abstract parent; the subclass has its own table whose key `reward_id` is also the foreign key to `rewards`; `slot` can be `NOT NULL` because only desk items have that table. Loading a `DeskItem` joins `rewards` and `desk_items` on the key.
+The constructors are left out. The points that must be in it: `JOINED` on the abstract parent; the subclass has its own table whose key `reward_id` is also the foreign key to `rewards`; `slot` can be `NOT NULL` because only desk items have that table. Loading a `DeskItem` joins `rewards` and `desk_items` on the key.
 
 </details>
 
@@ -202,7 +202,7 @@ Do you have any bidirectional relationships? How do you get a chapter's lessons?
 
 <details><summary>Model answer</summary>
 
-No. Every association is declared once, on the side that holds the foreign key, as a lazy `@ManyToOne` or `@OneToOne` (§4.4). `Chapter` has no list of lessons. To get them, the service asks the repository: `lessonRepository.findByChapterIdOrderByPosition(chapterId)`, a derived query that Spring Data writes from the method name. That keeps each foreign key owned in one place, avoids the rubric's "unneeded bidirectional relationships", and avoids loading big collections by accident. Compositions are the exception that is meant to be loaded with its parent: the embedded wallet and reputation, and the element collections of a challenge (`docs/prep/qa.md` Q13 and Q14).
+No. Every association is declared once, on the side that holds the foreign key, as a lazy `@ManyToOne` or `@OneToOne` (§4.4). `Chapter` has no list of lessons. To get them, the service asks the repository: `LessonRepository.findByChapterIdOrderByPosition(chapterId)`, a derived query that Spring Data writes from the method name. That keeps each foreign key owned in one place, avoids the rubric's "unneeded bidirectional relationships", and avoids loading big collections by accident. Compositions are the exception that is meant to be loaded with its parent: the embedded wallet and reputation, and the element collections of a challenge (`docs/prep/qa.md` Q13 and Q14).
 
 </details>
 

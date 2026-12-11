@@ -2,7 +2,7 @@
 
 - **Feature task:** presentation slice tier 1, branch `feat/backend-core`, merged in `957f08e`; `tasks.md` P1-01, P1-02 (local part), P1-03, and the V1–V5 migrations of P2-01, P3-01, P4-06 and P5-01
 - **Design sections:** §2, §3.2, §3.3, §4.7, §6.1, §6.8, §21.1, §24.1, §24.2
-- **Decisions:** D11, D25, D36, D131, D232, D238
+- **Decisions:** D25, D36, D131, D232, D238
 - **Status:** walkthrough written
 
 ## 1. What the code does
@@ -108,7 +108,7 @@ server:
   port: 8080
 ```
 
-The points that must be in it: the password placeholder has no default, so no secret is in git (§6.8); the bind address defaults to loopback (§6.1); `validate`, not `update` (§4.7); open session in view off (§3.3); UTC for stored times.
+Other keys of the file are left out. The points that must be in it: the password placeholder has no default, so no secret is in git (§6.8); the bind address defaults to loopback (§6.1); `validate`, not `update` (§4.7); open session in view off (§3.3); UTC for stored times.
 
 </details>
 

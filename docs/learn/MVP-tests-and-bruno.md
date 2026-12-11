@@ -119,6 +119,7 @@ script:pre-request {
     bru.setVar("runId", String(Math.floor(Date.now() / 1000)));
   }
 }
+
 script:post-response {
   bru.setVar("playerToken", res.getBody().accessToken);
 }
@@ -156,7 +157,7 @@ class AuthFlowIT {
 }
 ```
 
-The points that must be in it: the whole application with the `test` profile; MockMvc, so the request passes through the real security filters; a real player registered through the API, which returns a real token; the check on both the status and the problem `code`.
+The other fields and tests of the class are left out; `bearer` is `TestApi.bearer`, imported statically. The points that must be in it: the whole application with the `test` profile; MockMvc, so the request passes through the real security filters; a real player registered through the API, which returns a real token; the check on both the status and the problem `code`.
 
 </details>
 

@@ -74,7 +74,7 @@
 | `/api` with no version segment | §7.1 | `/api/v1`: there is one client, shipped with the server, so a version adds only noise; a breaking change can add `/api/v2` later |
 | Every route is a noun plus a method; login is `POST /api/sessions` | §7.1 | Verbs in paths like `/api/login`: the brief asks for RESTful routes |
 | 201 with `Location` on creates; 201 without `Location` on login | §7.1 (Q1) | 200 for creates: the client would not learn where the new resource lives. A session has no URL here to point at |
-| `PUT` replaces the whole resource; `PATCH` only flips `active` | §7.1, §7.3 | `PUT` for the switch: the admin would have to send the whole offer to turn it off |
+| `PUT` replaces the whole resource; `PATCH` only flips `active` | §7.1, §7.3, D50 | `PUT` for the switch: the admin would have to send the whole offer to turn it off |
 | Request bodies are records with Bean Validation, checked by `@Valid` | §6.9, §7.3 | `if` checks in controllers: rules spread out, and the 400 bodies would differ from route to route |
 | Cross-field rules in `ContentValidator`, run on admin saves and on seeding | §7.3 | Custom class-level annotations: harder to read, and the seed would need a second copy |
 | A service pre-check gives a clean 409; the unique index is the backstop | §4.5, §4.6 | Only the index: the answer would be a bare `CONFLICT` without the field name |
