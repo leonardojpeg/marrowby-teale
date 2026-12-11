@@ -1,0 +1,40 @@
+meta {
+  name: Player buys 5 Coffee Beans
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/me/purchases
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "offerId": {{coffeeOfferId}},
+    "quantity": 5
+  }
+}
+
+script:post-response {
+  bru.setVar("purchaseId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("25 Story Points spent, 5 beans credited", function () {
+    const body = res.getBody();
+    expect(body.totalPrice).to.equal(25);
+    expect(body.wallet.storyPoints).to.equal(75);
+    expect(body.wallet.coffeeBeans).to.equal(5);
+    expect(res.getHeader("location")).to.equal("/api/me/purchases/" + body.id);
+  });
+}

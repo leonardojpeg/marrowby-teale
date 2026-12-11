@@ -1,0 +1,32 @@
+meta {
+  name: Player cannot afford a Rubber Duck
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/me/purchases
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "offerId": {{duckOfferId}},
+    "quantity": 1
+  }
+}
+
+tests {
+  test("status is 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("problem code is INSUFFICIENT_STORY_POINTS", function () {
+    expect(res.getBody().code).to.equal("INSUFFICIENT_STORY_POINTS");
+  });
+}
