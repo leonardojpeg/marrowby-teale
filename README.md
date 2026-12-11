@@ -1,5 +1,6 @@
 # Marrowby & Teale
 
+[![build](https://github.com/leonardojpeg/marrowby-teale/actions/workflows/build.yml/badge.svg)](https://github.com/leonardojpeg/marrowby-teale/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Java 25](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
 [![Spring Boot 4.2.0](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
