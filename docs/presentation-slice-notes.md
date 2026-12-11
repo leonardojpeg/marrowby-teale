@@ -49,6 +49,8 @@ Branch `feat/backend-core`.
 
 - `GET /health` answers `{"groups":["liveness","readiness"],"status":"UP"}`: the probe group names are listed, though no details or components are.
 - The 401 `WWW-Authenticate` header carries Spring Security 7's `resource_metadata` link to `/.well-known/oauth-protected-resource`, which the slice does not serve.
+- `demo_alchemist` owns three desk items: the equipped +0 starter keyboard from registration plus the seeded +6 keyboard and +9 mug, so its inventory shows two keyboards. Raising the starter keyboard to +6 instead of adding a second one would tidy this.
+- A login password longer than 128 characters gets a 400 length error instead of 401 `INVALID_CREDENTIALS`, which contradicts the `LoginRequest` class comment. The response reveals nothing about any account.
 
 ## Tier 2 — Bruno collection and tests
 
