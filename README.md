@@ -18,16 +18,21 @@ What runs on `main` today is a vertical slice of that design, built first so tha
 
 - **REST API** under `/api` with full CRUD (GET, POST, PUT, PATCH, DELETE) on four admin resources: chapters, lessons, challenges and shop offers. Every request body, path variable and query parameter is validated on the server, and every error is an RFC 9457 problem detail with a stable `code`.
 - **Two JPA inheritance hierarchies**: `Challenge` with six subclasses (`SINGLE_TABLE`) and `Reward` with `Badge`, `Title` and `DeskItem` (`JOINED`).
-- **MySQL 8.4** with the schema owned by five Flyway migrations; Hibernate only validates it.
+- **MySQL 8.4** with the schema owned by seven Flyway migrations (`V1` to `V7`); Hibernate only validates it.
 - **Bearer authentication** with Spring Security: registration and login return a signed JWT, every protected route needs `Authorization: Bearer <token>`, and two roles (`PLAYER`, `ADMIN`) decide who may call what.
 - **Game rules in services**: registration gives 100 Story Points and a starter keyboard; the shop spends Story Points in one locked transaction, so two parallel purchases can never overspend a wallet.
+- **Lessons graded on the server**: a player starts a run of a lesson, answers its challenges one by one, and the server grades each answer and pays XP, levels and Story Points. The browser only ever gets a shuffled view without the answer key.
+- **The enhancement roll**: in the alchemy room the server decides each roll with `SecureRandom` in the same transaction that spends the materials and stores the result; the page then plays the roll animation ported from the approved prototype. An alchemy leaderboard ranks the best items.
+- **Game pages** in Thymeleaf: landing, registration and login, the player panel with the roadmap as a list, lesson play for all six challenge types, the shop, the alchemy room, the leaderboard and two admin pages.
+- **AI mentor (optional)**: Ruth answers questions about the current lesson through Spring AI and OpenAI when an `OPENAI_API_KEY` is set; without one she answers with an in-character "in a meeting" message and the game works as before.
 - **Seed data**: the approved syllabus (3 chapters, 20 lessons, 140 challenges) is converted from the Markdown in [`docs/syllabus.md`](docs/syllabus.md) and [`docs/challenges/`](docs/challenges/) and loaded at the first start, together with the reward catalogue, the shop offers and three local demo accounts.
+- **Tests and CI**: JUnit unit and integration tests, a Bruno collection that calls every API route, and a GitHub Actions workflow that runs `mvn verify` against MySQL on every push.
 
 What each tier of the slice delivered, and every simplification made against the design, is listed in [`docs/presentation-slice-notes.md`](docs/presentation-slice-notes.md) and summarised under [Future Work](#future-work).
 
 ## Class Diagram
 
-The UML class diagram is in [`docs/diagrams/class-diagram.md`](docs/diagrams/class-diagram.md): five views by package, drawn before the code (task P0-01). The slice implements views A, B and D below (accounts, content and the reward and economy part); views C (learning runs) and E (community, blog, mentor, audit) belong to later phases. The use case diagram is in [`docs/diagrams/use-case-diagram.md`](docs/diagrams/use-case-diagram.md), and [`docs/diagrams/README.md`](docs/diagrams/README.md) explains how to regenerate the images.
+The UML class diagram is in [`docs/diagrams/class-diagram.md`](docs/diagrams/class-diagram.md): five views by package, drawn before the code (task P0-01). The slice implements views A, B and D below (accounts, content, and rewards, economy and alchemy) and the `Run`, `RunItem`, `Attempt` and `LessonProgress` classes of view C (learning progress); the rest of view C and all of view E (community, blog, the stored mentor conversations, audit) belong to later phases. The use case diagram is in [`docs/diagrams/use-case-diagram.md`](docs/diagrams/use-case-diagram.md), and [`docs/diagrams/README.md`](docs/diagrams/README.md) explains how to regenerate the images.
 
 **View A: accounts and player state**
 
@@ -135,6 +140,20 @@ classDiagram
     long totalPrice
     Instant createdAt
   }
+  class EnhancementAttempt {
+    Long id
+    String itemName
+    int startLevel
+    int targetLevel
+    int coffeeBeansUsed
+    boolean luckyCommitUsed
+    boolean rubberDuckUsed
+    int failstacksBefore
+    int chanceBasisPoints
+    EnhancementOutcome outcome
+    boolean forced
+    Instant createdAt
+  }
   PlayerProfile "0..1" --> "1" User : user (MapsId)
   PlayerProfile *-- "1" Wallet : wallet
   PlayerProfile *-- "1" Reputation : reputation
@@ -147,6 +166,8 @@ classDiagram
   ShopOffer "*" --> "0..1" DeskItem : deskItem
   Purchase "*" --> "1" PlayerProfile : player
   Purchase "*" --> "1" ShopOffer : offer
+  EnhancementAttempt "*" --> "0..1" PlayerProfile : player
+  EnhancementAttempt "*" --> "0..1" OwnedDeskItem : item
 ```
 
 ```mermaid
@@ -233,6 +254,39 @@ classDiagram
     Mastery mastery
     LocalDate firstProficientDay
   }
+  class Run {
+    Long id
+    byte[] subjectKey
+    RunMode mode
+    RunStatus status
+    long shuffleSeed
+    LocalDate day
+    Instant startedAt
+    Instant lastActivityAt
+    Integer scorePercent
+    Boolean passed
+  }
+  class RunItem {
+    Long id
+    int position
+    Boolean firstAnswerCorrect
+    boolean practiceDone
+    boolean hintRevealed
+    boolean mentorUsed
+  }
+  class Attempt {
+    Long id
+    byte[] subjectKey
+    AttemptContext context
+    String answerJson
+    int challengeContentVersion
+    Boolean correct
+    boolean scored
+    boolean firstTry
+    boolean hintUsed
+    int xpAwarded
+    Instant createdAt
+  }
   class PlayerProfile
   Lesson "*" --> "1" Chapter : chapter
   Challenge "*" --> "0..1" Lesson : lesson
@@ -248,6 +302,13 @@ classDiagram
   WorkplaceScenarioChallenge *-- "2..4" ScenarioOption : options
   LessonProgress "*" --> "1" PlayerProfile : player
   LessonProgress "*" --> "1" Lesson : lesson
+  Run "*" --> "0..1" PlayerProfile : player
+  Run "*" --> "1" Lesson : lesson
+  RunItem "*" --> "1" Run : run
+  RunItem "*" --> "1" Challenge : challenge
+  Attempt "*" --> "0..1" PlayerProfile : player
+  Attempt "*" --> "1" Challenge : challenge
+  Attempt "*" --> "0..1" Run : run
 ```
 
 ### Why these inheritance strategies
@@ -297,7 +358,7 @@ The application runs on Windows with a private MySQL server that needs no admin 
    mvn spring-boot:run
    ```
 
-   On the first start Flyway applies `V1` to `V5`, and the seeders load the reward catalogue, the shop offers, the syllabus (3 chapters, 20 lessons, 140 challenges) and the demo accounts. The API is at `http://127.0.0.1:8080/api`, and `GET http://127.0.0.1:8080/health` answers `200` with `"status":"UP"`.
+   On the first start Flyway applies `V1` to `V7`, and the seeders load the reward catalogue, the shop offers, the syllabus (3 chapters, 20 lessons, 140 challenges) and the demo accounts. The game is at `http://127.0.0.1:8080/`, the API at `http://127.0.0.1:8080/api`, and `GET http://127.0.0.1:8080/health` answers `200` with `"status":"UP"`.
 
 4. **Log in** with a demo account. The password of all three is `MARROWBYTEALE_DEMO_PASSWORD` from your `.env`.
 
@@ -350,12 +411,13 @@ The application runs on Windows with a private MySQL server that needs no admin 
 | Lombok | managed by Boot | Only `@Getter` and a protected no-argument constructor on entities, so entities expose no setters by default; DTOs are records and need no Lombok. |
 | Spring AI with the OpenAI starter | 2.1.0 | The mentor talks to the model through Spring AI's `ChatModel` and keeps the last 20 messages per player and lesson in `MessageWindowChatMemory`; with the provider `none` no model bean exists, so the app starts and runs without a key. |
 | Spring Boot Actuator | managed by Boot | Only `/health`, without details, for start-up checks. |
+| Thymeleaf | managed by Boot | Server-rendered HTML shells for the game pages; each page's own script fetches its data from the API with the Bearer token, so the API stays the only authority. |
+| Phaser | 3.90.0 (vendored) | The game framework the approved roll prototype was built and tested with, so the port keeps its scene and timing unchanged. |
+| GitHub Actions | `build.yml` | Runs `./mvnw -B verify` on every push and pull request with Temurin 25 and a MySQL 8.4 service container; the build badge shows the result. |
 | JUnit 5, AssertJ, MockMvc, Spring Security Test | managed by Boot | Unit tests for rules and validation, integration tests that call the real HTTP layer with real tokens against MySQL. |
 | Bruno | CLI 4.4.0 | The API testing tool: the collection is plain text in the repository, reviewed and versioned with the code, and runs from the command line. |
 | Marp | CLI 4.5.1 | Slides written in Markdown in the repository and exported to PDF. |
 | Mermaid | mermaid-cli 12.2.0 | Diagrams as text next to the code; GitHub renders them and the CLI exports PNG and SVG. |
-
-Thymeleaf is already a dependency for the server-rendered game pages; the pages themselves come in a later tier (see [Future Work](#future-work)).
 
 ## Controllers and Routes structure
 
@@ -501,6 +563,7 @@ src/main/java/com/marrowbyteale/
   economy/      wallet, shop, purchases, admin shop offers
   leaderboard/  the alchemy leaderboard
   learning/     runs, answers, unlock rules, roadmap, lesson progress, graders
+  mentor/       AI provider settings, Ruth's prompt, the mentor route
   player/       player profile, wallet and reputation, public profile
   progression/  level curve, XP calculator, daily goal
   reward/       the reward hierarchy, owned desk items, inventory
@@ -508,6 +571,7 @@ src/main/java/com/marrowbyteale/
   web/          public and player pages
 src/main/resources/
   db/migration/ Flyway V1__accounts … V7__alchemy
+  prompts/      mentor-system.txt, Ruth's persona and hard limits
   seed/         catalog.json and syllabus/chapter-1..3.json
   templates/    Thymeleaf pages (layout, public, play, admin, error)
   static/       css, js (lib, pages, scenes: the ported roll), images, sounds, vendor/phaser-3.90.0
@@ -542,45 +606,84 @@ These are deliberate shortcuts against the design, each to be replaced by the de
 - Stateless JWT Bearer tokens only: no session cookie, no refresh or logout routes, no session filter chain and no page guard (design §6.2). Access tokens therefore live 60 minutes and carry no session id, and the user is read from the database on every request instead of from a cache.
 - No Docker or Compose demo stack (P1-05) and no Testcontainers: the integration tests use the local `marrowbyteale_test` database from `scripts/local-mysql.ps1`.
 - One database user runs both the migrations and the application; the design wants a separate Flyway user.
-- Five slice migrations (`V1` to `V5`) instead of the design's full `V1` to `V9` set.
+- Seven slice migrations (`V1` to `V7`) instead of the design's full `V1` to `V9` set.
 - The demo password comes from `.env` instead of a documented literal, because no secret may be in git.
 - The 15 desk item names and descriptions in `seed/catalog.json` are placeholders until the content names them.
-- The CI build badge arrives with the GitHub Actions workflow (P1-07).
-- Gameplay: no Phaser campus (the roadmap is an HTML list), no practice round, test-out, review sessions, hints, mentor, story beats, run expiry, mastery, streaks, daily goal or daily caps; a replay pays XP at ×0.25 and no Story Points; no rate limit on answers and rolls, no presenter switch, no announcements, and the leaderboard is ranked per request without the 10-second cache. The weekly XP board is not built.
+- Gameplay: no Phaser campus (the roadmap is an HTML list), no practice round, test-out, review sessions, hints, story beats, run expiry, mastery, streaks, daily goal or daily caps; a replay pays XP at ×0.25 and no Story Points; no rate limit on answers and rolls, no presenter switch, no announcements, and the leaderboard is ranked per request without the 10-second cache. The weekly XP board is not built.
 - Pages are public HTML shells that send the visitor to `/login` in JavaScript when no token is stored, because there is no session cookie.
-
-### Planned for the slice, not on `main` yet
-
-These are the last tier of the slice; the notes file says whether they landed.
-
-- **P1-07** Continuous integration workflow
-- **P6-07** AI provider configuration and chat memory; **P6-09** Mentor service, routes and retention (OpenAI only, or the in-character "unavailable" answer)
+- The alchemy box draws mugs with Kenney's mug render and every other item as the code-drawn keyboard until the desk-item renders exist (P9-10); the prototype's tuning panel is not ported.
+- Mentor: OpenAI only (no Ollama, no Docker); the chat memory is the last 20 messages per player and lesson in the JVM, lost on restart, with no 7-day retention job; no tool calling, no daily quota of 20 messages and no per-minute burst limit, so with a key set a logged-in player can make unlimited model calls (each capped at 400 output tokens).
 
 ### Started in the slice, still to finish
 
+**Phase 1, foundation**
+
 - **P1-02** Configuration files for every profile: only the `local` and `test` profiles exist.
 - **P1-06** Flyway schema V1–V9 and the Testcontainers base: see the simplifications above.
+
+**Phase 2, accounts and security**
+
 - **P2-02** Username and password policies: the length, byte and reserved-name rules are in; the common-password and offensive-word lists are not.
 - **P2-03** Security filter chains, URL rules and route catalogues: the URL rules are in; the session chain is not.
 - **P2-04** Access tokens, sessions and their filters, and **P2-06** Login, refresh and logout: access tokens and login are in; sessions, refresh and logout are not.
 - **P2-09** Account settings: me, email and password: `GET /api/me` is in; email and password changes are not.
+- **P2-11** Site layout, theme and error pages: the layout, the stylesheet and the 404, 4xx and 5xx pages are in; `PageMeta` and the unread-notification badge are not.
+- **P2-12** Auth pages and the API client: the register and login pages and `api.js`/`auth.js` with the `next` check are in; the password-reset pages and the refresh on `401` are not.
+
+**Phase 3, content and seed**
+
 - **P3-02** Content requests and ContentValidator: field and per-record rules are in; the structural rules checked on publish are not.
+
+**Phase 4, learning engine and progression**
+
+- **P4-04** Learning entities and repositories: runs, run items, attempts and lesson progress are in; chapter progress, the review pool, problem reports and seen story beats are not.
 - **P4-06** Reward entities and milestones, and **P4-07** Catalog: the reward entities, the catalogue and the shop offers are in; milestones and granting badges and titles are not.
 - **P4-08** Desk, inventory and the starter keyboard: reading the inventory and the starter keyboard are in; equipping items is not.
+- **P4-09** Progression service and reputation: XP, levels, level-up Story Points and the scenario reputation (first answer only, clamped to ±100) are in; streaks, the daily goal and the title-band items are not.
+- **P4-10** Roadmap: chapters and lessons with their states are in; test-out availability, building stages, the Review node, the `continue` target and pending beats are not.
+- **P4-11** Run start, resume, expiry and hints: start and resume are in; expiry and hints are not.
+- **P4-12** Answer submission: the locks, the current-item and version checks, grading and payouts are in; the rate limit, expiry on the answer route and the first rows of the day are not.
+- **P4-13** Lesson results, pass rewards and test-out effects: the score, the pass mark and the first-pass rewards are in; mastery, replay rewards and test-out are not.
 - **P4-17** Profile edits and the player part of `GET /api/me`: the player part is in; profile edits are not.
+
+**Phase 5, economy, alchemy, leaderboards, profiles and the blog backend**
+
+- **P5-02** Odds and outcome rules: the odds table, failstacks, the Lucky Commit, the Rubber Duck rule and the outcome bands are in; the 200 000-roll statistical test is not.
+- **P5-03** Enhancement quote, attempt and history: quote, attempt, history and detail are in; announcements after a roll are not.
+- **P5-05** Leaderboards and the announcement feed: the alchemy board is in; the weekly XP board and the feed are not.
+
+**Phase 6, community challenges and AI**
+
+- **P6-07** AI provider configuration and chat memory: the OpenAI provider, the `none` default, the timeout and the 20-message window are in; Ollama and the database-backed chat memory are not.
+- **P6-08** Mentor context, tools and prompt: Ruth's persona, the lesson concept and the current challenge as the player sees it are in the prompt; tool calling and past attempts are not.
+- **P6-09** Mentor service, routes and retention: the message route, the first-try bonus rule and the in-character `503` are in; the daily quota, the burst limit and the purge job are not.
+
+**Phase 7, admin, privacy, deletion and export**
+
 - **P7-06** Admin challenges and hints: challenge CRUD is in; hints are not.
 - **P7-07** Admin story beats, rewards, milestones and shop offers: shop offers are in; the rest is not.
-- **P10-01a** Demo data seeder: the three demo accounts are in; their progress, streaks, reputation and story beats are not.
-- **P10-11**, **P10-12**, **P10-13** Diagrams and README against the final code: this README describes the slice.
-- **P4-11** Run start, resume, expiry and hints: start and resume are in; expiry and hints are not.
-- **P4-13** Lesson results, pass rewards and test-out effects: the score, the pass mark and the first-pass rewards are in; mastery, replay rewards and test-out are not.
-- **P5-05** Leaderboards and the announcement feed: the alchemy board is in; the weekly XP board and the feed are not.
+
+**Phase 8, web pages and the two Phaser scenes**
+
+- **P8-01** Shared front-end modules and vendored libraries: `api.js`, `auth.js`, `nav.js`, `inline.js`, `format.js` and Phaser 3.90.0 are in; `sound.js`, `code.js`, `dialog.js` and highlight.js are not.
 - **P8-02** Landing, privacy and terms pages: the landing page is in.
+- **P8-04** Player panel and the roadmap list view: level, XP, wallet, the roadmap list and the desk items are in; story beats, the Review entry and notifications are not.
 - **P8-06a**, **P8-06b**, **P8-06c** Lesson run page: all six challenge types are in; the practice round, keyboard shortcuts and the story panel are not.
+- **P8-07** Run page: hint, report and the mentor panel: the "Ask Ruth" panel is in; the hint and the problem report are not.
+- **P8-11** Roll port: the scene, its tuning and its art are ported with the approved defaults unchanged; the `/admin/alchemy/prototype` page, `tools/roll-check.mjs` and the side-by-side checklist are not.
 - **P8-12a** Alchemy page, part 1: wired to the server, including the "Show result" replay; the desk view of glow tiers is not.
 - **P8-13** Shop and desk pages: the shop is in; equipping desk items is not.
 - **P8-14** Leaderboards page and public profile page: the alchemy board is in; the public profile page is not.
 - **P8-17**, **P8-18a** Admin pages: a start page and a chapters-and-lessons page are in; users, metrics and the challenge editor are not.
+
+**Phase 10, demo, quality gates and delivery**
+
+- **P10-01a** Demo data seeder: the three demo accounts are in; their progress, streaks, reputation and story beats are not.
+- **P10-04** Bruno folder 10-learning: a full lesson and the mentor message are in; the review, story beats and the problem report are not.
+- **P10-05** Bruno folder 20-economy-alchemy: purchases, quotes and enhancements are in `20-economy`; admin grants and the presenter switch are not.
+- **P10-08** Bruno folders 50-admin-users and 60-account-teardown: `60-account` checks `GET /api/me`; admin users and the teardown are not.
+- **P10-11**, **P10-12**, **P10-13** Diagrams and README against the final code: this README describes the slice.
+- **P10-14** Presentation, and **P10-15** Demo script and kit: the slides, the PDF and the two-minute script with a Bruno fallback are in; the campus and the presenter switch are not in the demo, and the author's timed rehearsals are still to do.
 
 ### Not started
 
@@ -590,19 +693,19 @@ These are the last tier of the slice; the notes file says whether they landed.
 
 **Phase 3, content and seed:** P3-04 Seed converter: story beats and the continuity report; P3-05 Seed converter: blog posts, public text rule and the committed seed; P3-09 Balance table check; P3-10 Publish the approved blog posts.
 
-**Phase 4, learning engine and progression:** P4-02 Mastery, streak and daily-goal rules; P4-03 Unlock, test-out and reputation-band rules; P4-05 Wallet and drops; P4-09 Progression service and reputation; P4-14 Review sessions; P4-15 Story beats; P4-16 Problem reports; P4-18 Notifications; P4-19 Anonymous sample challenge.
+**Phase 4, learning engine and progression:** P4-02 Mastery, streak and daily-goal rules; P4-03 Unlock, test-out and reputation-band rules; P4-05 Wallet and drops; P4-14 Review sessions; P4-15 Story beats; P4-16 Problem reports; P4-18 Notifications; P4-19 Anonymous sample challenge.
 
 **Phase 5, economy, alchemy, leaderboards, profiles and the blog backend:** P5-04 Presenter switch; P5-06 Weekly close and feed pruning; P5-08 Blog backend.
 
-**Phase 6, community challenges and AI:** P6-01 Community entities and the link detector; P6-02 Submitting and revising; P6-03 Admin review of submissions; P6-04 Library and solving; P6-05 Royalties; P6-06 Votes and admin powers over entries; P6-08 Mentor context, tools and prompt; P6-10 AI pre-check of submissions; P6-11 AI latency check on demo hardware.
+**Phase 6, community challenges and AI:** P6-01 Community entities and the link detector; P6-02 Submitting and revising; P6-03 Admin review of submissions; P6-04 Library and solving; P6-05 Royalties; P6-06 Votes and admin powers over entries; P6-10 AI pre-check of submissions; P6-11 AI latency check on demo hardware.
 
 **Phase 7, admin, privacy, deletion and export:** P7-01 Admin users: list, detail, update; P7-02 Admin grants and read-only progress; P7-03 Account deletion; P7-04 Data export; P7-08 Admin preview; P7-09 Admin problem-report queue; P7-10 Admin metrics.
 
-**Phase 8, web pages and the two Phaser scenes:** P8-03 Blog, concept pages, sitemap, robots and RSS; P8-05 Onboarding page; P8-07 Run page: hint, report and the mentor panel; P8-08 Campus spike; P8-09 Campus scene: buildings, nodes, states and the fallback; P8-10 Campus scene: walking, restoration, building animations and the signpost; P8-12b Alchemy page, part 2: the alchemy tutorial and the last onboarding step; P8-15 Account page and the sprite picker images; P8-16 Community pages; P8-18b Admin content pages, part 2: the challenge editor for six types and hints; P8-18c Admin content pages, part 3: the story-beat editor; P8-18d Admin content pages, part 4: preview, rewards, milestones and shop offers; P8-19 Admin pages: community queue, reports and blog editor; P8-20 Sound check and the Safari fallback; P8-21 Apply the author's roll tuning; P8-22 Accessibility and theme pass.
+**Phase 8, web pages and the two Phaser scenes:** P8-03 Blog, concept pages, sitemap, robots and RSS; P8-05 Onboarding page; P8-08 Campus spike; P8-09 Campus scene: buildings, nodes, states and the fallback; P8-10 Campus scene: walking, restoration, building animations and the signpost; P8-12b Alchemy page, part 2: the alchemy tutorial and the last onboarding step; P8-15 Account page and the sprite picker images; P8-16 Community pages; P8-18b Admin content pages, part 2: the challenge editor for six types and hints; P8-18c Admin content pages, part 3: the story-beat editor; P8-18d Admin content pages, part 4: preview, rewards, milestones and shop offers; P8-19 Admin pages: community queue, reports and blog editor; P8-20 Sound check and the Safari fallback; P8-21 Apply the author's roll tuning; P8-22 Accessibility and theme pass.
 
 **Phase 9, art and sound pipeline:** P9-03a Rig pilot, part 2: the campus layout and the manifest builder; P9-03b Rig pilot, part 3: the Annex stages, restored look and neon; P9-04 Asset and credits checks; P9-05 Ground, roads and campus dressing; P9-06 The Depot; P9-07 Head Office; P9-08 Coming-soon buildings, signs and the Review node; P9-09 Walking characters; P9-10 Desk items and materials; P9-11 Badges, UI frames, destruction overlays, the duck squeak and the Open Graph image; P9-15 Art closing check.
 
-**Phase 10, demo, quality gates and delivery:** P10-01b Demo data seeder, part 2: items, enhancement history, announcements, the community author and the blog posts; P10-06 Bruno folder 30-community; P10-08 Bruno folders 50-admin-users and 60-account-teardown; P10-09 Bruno repeatability and rate-limit check; P10-10 Exposure and secrets sweep; P10-16 Design-review conformance check; P10-17 Release check.
+**Phase 10, demo, quality gates and delivery:** P10-01b Demo data seeder, part 2: items, enhancement history, announcements, the community author and the blog posts; P10-06 Bruno folder 30-community; P10-09 Bruno repeatability and rate-limit check; P10-10 Exposure and secrets sweep; P10-16 Design-review conformance check; P10-17 Release check.
 
 ### Beyond the task plan
 
