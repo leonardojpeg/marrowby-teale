@@ -10,7 +10,7 @@ The talk is 3 minutes of slides, then this 2-minute demo on the "DEMO" slide. Pl
    mvn spring-boot:run
    ```
    Wait until `http://127.0.0.1:8080/health` answers with `"status":"UP"`.
-2. Have the demo password at hand: it is `MARROWBYTEALE_DEMO_PASSWORD` in `.env` (never shown on screen). The demo accounts are `demo_admin`, `demo_player` and `demo_alchemist`.
+2. Have the demo password at hand: it is `MARROWBYTEALE_DEMO_PASSWORD` in `.env` (never shown on screen). The demo accounts are `demo_admin`, `demo_player` and `demo_alchemist`, but **login is by email, not username** (D78): `admin@marrowby-teale.local`, `player@marrowby-teale.local` and `alchemist@marrowby-teale.local`.
 3. Browser tabs (plan A). Log in inside each tab: the token lives in that tab's `sessionStorage`, so each tab keeps its own account. Do not duplicate a logged-in tab.
    - Tab 1: `http://127.0.0.1:8080/` (landing, logged out).
    - Tab 2: `http://127.0.0.1:8080/play/alchemy`, logged in as `demo_alchemist`.
