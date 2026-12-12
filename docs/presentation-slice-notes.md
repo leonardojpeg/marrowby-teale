@@ -4,6 +4,22 @@ The presentation slice is a working vertical cut of the approved design (`.kiro/
 
 Each tier edits only its own section.
 
+## State of the slice
+
+Every tier of the brief's priority order is done and merged into `main` with `--no-ff`.
+
+| Tier | State | Branch | Merge on `main` |
+|---|---|---|---|
+| 1. Backend on MySQL: entities, Flyway, Bearer JWT, roles, CRUD, problem details, seed | Done | `feat/backend-core` | `957f08e` |
+| 2. Bruno collection and JUnit tests | Done | `feat/bruno-and-tests` | `09cf7ae` |
+| 3. README | Done | `docs/readme` | `1a17ce8` |
+| 4. Presentation and demo script | Done | `docs/presentation` | `2b722ba` |
+| 5. Player gameplay pages and the roll port | Done | `feat/gameplay-pages` | `bf83748` |
+| 6. GitHub Actions CI | Done | `feat/P1-07-ci-workflow` | `bfc029d` |
+| 6. AI mentor (OpenAI, or the in-character "unavailable" answer) | Done | `feat/ci-mentor` | `76d2052` |
+
+Done before the slice and not repeated here: P0-01 (diagrams), P9-01 and P9-02 (art toolchain and rig pilot), P9-12 to P9-14 (the twelve portraits). Everything else in `tasks.md` is listed in the README's [Future Work](../README.md#future-work), either as started (with what is in and what is not) or as not started.
+
 ## Tier 1 — backend core
 
 Branch `feat/backend-core`.
@@ -109,17 +125,22 @@ Branch `docs/readme`.
 
 ## Tier 4 — Presentation
 
-Planned (`docs/presentation`). This section is filled in when tiers 2–4 are merged.
+Branch `docs/presentation`, merged in `2b722ba`.
 
 ### Slice → tasks.md
 
 | Slice work | tasks.md |
 |---|---|
-| Marp slides, PDF export and the two-minute demo script | P10-14, P10-15 (planned) |
+| `docs/presentation/slides.md` (Marp): 8 slides in the brief's order (title, about me with the author's facts of D241, what it is, why I chose it, technical challenge: the server-decided roll, big mistake: the name clash of D240, DEMO with the repository link, closing), speaker notes in HTML comments, no code and no technology slide | P10-14 |
+| `docs/presentation/slides.pdf`, exported with Marp CLI 4.5.1; `docs/presentation/README.md` with the export commands | P10-14 |
+| `docs/presentation/demo-script.md`: preparation, plan A in the browser, the Bruno fallback, and how to reset the demo data | P10-15 |
 
 ### Simplifications
 
-- none yet
+- The files are `slides.md` and `slides.pdf`, not the plan's `marrowby-teale-slides.md` and `.pdf`.
+- No campus or roll screenshots on the slides: the campus is Future Work, and the roll is shown live in the demo.
+- The demo script follows the slice: no sample challenge, campus, presenter-forced `+10` success or forced destruction, and no pre-pulled model (P10-15 asks for them; they need P5-04, P8-08 … P8-10 and Ollama). The mentor is not part of the two minutes: on a machine without an OpenAI key Ruth only answers "in a meeting".
+- The author still has to approve the draft and run the script twice within 2 minutes (the done-criteria of P10-14 and P10-15).
 
 ### Review findings (non-blocking)
 
@@ -200,6 +221,27 @@ Done on `feat/ci-mentor`.
 ### Review findings (non-blocking)
 
 - Fixed (blocking, T6-1): the mentor's transaction read the open run with a plain read before taking the run lock, so under MySQL's REPEATABLE READ it kept a snapshot from before a concurrent answer and could write the answered item back as unanswered (a second payout). It now reads only the run id outside the transaction and starts the transaction with the run's `FOR UPDATE` lock by primary key, as the answer path does; `MentorIT` holds an answer open while a message waits and checks that `first_answer_correct` survives.
-- T6-2: there is no per-player burst limit on model calls (design ?17.2 step 1, 5 per minute). It matters only with `MARROWBYTEALE_AI_PROVIDER=openai`: a logged-in player can send unlimited calls at the author's cost, each capped at 400 output tokens. Future Work with the daily quota (P6-09).
-- T6-3: when two messages about the same challenge run in parallel and the first one's model call fails after the second one's succeeds, the first-try bonus comes back although the player got help. This needs parallel requests plus a model failure, and the impact is one ?1.5 bonus.
+- T6-2: there is no per-player burst limit on model calls (design §17.2 step 1, 5 per minute). It matters only with `MARROWBYTEALE_AI_PROVIDER=openai`: a logged-in player can send unlimited calls at the author's cost, each capped at 400 output tokens. Future Work with the daily quota (P6-09).
+- T6-3: when two messages about the same challenge run in parallel and the first one's model call fails after the second one's succeeds, the first-try bonus comes back although the player got help. This needs parallel requests plus a model failure, and the impact is one ×1.5 bonus.
 - Found while building: when a route has both a constrained path variable and a validated body (for example `POST /api/me/runs/{runId}/answers`), Spring reports body errors through `HandlerMethodValidationException`, and `ProblemDetailsAdvice` named the field `request` instead of the body field. It now uses the field name of a `FieldError`.
+
+## Final docs sync
+
+Branch `docs/final-sync`, on top of `main` at `76d2052`. Documentation only.
+
+### What changed
+
+- README Description: seven migrations; the server-graded lesson runs, the enhancement roll, the game pages, the optional mentor, and the tests and CI.
+- README Class Diagram: the two Mermaid diagrams of the classes on `main` now include `Run`, `RunItem`, `Attempt` and `EnhancementAttempt` (tier 5); the views note says which classes of view C exist.
+- README Setup and Technologies: Flyway applies `V1` to `V7`; rows for Thymeleaf, Phaser and GitHub Actions; the code layout lists `mentor/` and `prompts/`.
+- README Future Work: the CI and mentor tasks moved out of "Planned for the slice" (that list is gone, because tier 6 landed); the mentor and alchemy-art simplifications added; every task that tiers 5 and 6 started is listed with what is in and what is not (P2-11, P2-12, P4-04, P4-09, P4-10, P4-12, P5-02, P5-03, P6-07, P6-08, P6-09, P8-01, P8-04, P8-07, P8-11, P10-04, P10-05, P10-08, P10-14, P10-15).
+- Tier 4 section above filled in; a "State of the slice" table at the top.
+- Demo script: plan A no longer depends on a missing tier; the button the presenter clicks is named as on the page (**Play**); the reset command uses the full path of `mysql.exe`; a note on the Ask Ruth panel without a key.
+
+### Earlier non-blocking findings, closed or still open
+
+- T3-N1, T4-N1: re-checked against `main`: `scripts/run-bruno.ps1`, `bruno/marrowby-teale/` with its `local` environment and `demoPassword`, the demo accounts, the pages and the buttons the demo script names all exist.
+- T3-N3: closed. `.github/workflows/build.yml` exists and the build badge is on the README; the latest run on `main` (`76d2052`) is green.
+- T3-N4: closed. `gh project list --owner leonardojpeg` shows project 1, "Marrowby & Teale", public, 28 items, at `https://github.com/users/leonardojpeg/projects/1`.
+- T3-N2: still open. The slice's class diagram stays as two Mermaid blocks in the README; moving them into `docs/diagrams/` with renders is part of P10-11.
+- The slides did not change in this sync, so `slides.pdf` was not re-exported.
