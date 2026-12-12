@@ -245,3 +245,10 @@ Branch `docs/final-sync`, on top of `main` at `76d2052`. Documentation only.
 - T3-N4: closed. `gh project list --owner leonardojpeg` shows project 1, "Marrowby & Teale", public, 28 items, at `https://github.com/users/leonardojpeg/projects/1`.
 - T3-N2: still open. The slice's class diagram stays as two Mermaid blocks in the README; moving them into `docs/diagrams/` with renders is part of P10-11.
 - The slides did not change in this sync, so `slides.pdf` was not re-exported.
+
+### Final review findings (non-blocking, still open)
+
+The final review of `docs/final-sync` approved it with two non-blocking findings, recorded here and not fixed because of the deadline.
+
+- FS-1: P5-07 (public profiles API) is mapped as done in the tier 1 table, but its tasks.md done criterion also asks for badges and the equipped desk with levels and glow tiers. `PublicProfileResponse` on `main` has only `username`, `sprite`, `levelLabel`, `titleLine` and `enhancementRecord`, and README Future Work does not list P5-07. Fix: add to README Future Work, Started in the slice, Phase 5: "**P5-07** Public profiles (API): username, sprite, level label, title line and the enhancement record are in; badges and the equipped desk are not."
+- FS-2: the README Description bullet "AI mentor (optional)" says Ruth answers when an `OPENAI_API_KEY` is set, but the model bean also needs `MARROWBYTEALE_AI_PROVIDER=openai` (`application.yml` defaults it to `none`). README Setup step 6 and the demo script state both correctly. Fix: reword to "when `MARROWBYTEALE_AI_PROVIDER=openai` and an `OPENAI_API_KEY` are set".
