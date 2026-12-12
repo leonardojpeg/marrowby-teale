@@ -24,7 +24,7 @@ What runs on `main` today is a vertical slice of that design, built first so tha
 - **Lessons graded on the server**: a player starts a run of a lesson, answers its challenges one by one, and the server grades each answer and pays XP, levels and Story Points. The browser only ever gets a shuffled view without the answer key.
 - **The enhancement roll**: in the alchemy room the server decides each roll with `SecureRandom` in the same transaction that spends the materials and stores the result; the page then plays the roll animation ported from the approved prototype. An alchemy leaderboard ranks the best items.
 - **Game pages** in Thymeleaf: landing, registration and login, the player panel with the roadmap as a list, lesson play for all six challenge types, the shop, the alchemy room, the leaderboard and two admin pages.
-- **AI mentor (optional)**: Ruth answers questions about the current lesson through Spring AI and OpenAI when an `OPENAI_API_KEY` is set; without one she answers with an in-character "in a meeting" message and the game works as before.
+- **AI mentor (optional)**: Ruth answers questions about the current lesson through Spring AI and OpenAI when `MARROWBYTEALE_AI_PROVIDER=openai` and an `OPENAI_API_KEY` are set; without one she answers with an in-character "in a meeting" message and the game works as before.
 - **Seed data**: the approved syllabus (3 chapters, 20 lessons, 140 challenges) is converted from the Markdown in [`docs/syllabus.md`](docs/syllabus.md) and [`docs/challenges/`](docs/challenges/) and loaded at the first start, together with the reward catalogue, the shop offers and three local demo accounts.
 - **Tests and CI**: JUnit unit and integration tests, a Bruno collection that calls every API route, and a GitHub Actions workflow that runs `mvn verify` against MySQL on every push.
 
@@ -651,6 +651,7 @@ These are deliberate shortcuts against the design, each to be replaced by the de
 - **P5-02** Odds and outcome rules: the odds table, failstacks, the Lucky Commit, the Rubber Duck rule and the outcome bands are in; the 200 000-roll statistical test is not.
 - **P5-03** Enhancement quote, attempt and history: quote, attempt, history and detail are in; announcements after a roll are not.
 - **P5-05** Leaderboards and the announcement feed: the alchemy board is in; the weekly XP board and the feed are not.
+- **P5-07** Public profiles (API): username, sprite, level, title line and enhancement record are in; badges and the equipped desk with levels and glow tiers are not.
 
 **Phase 6, community challenges and AI**
 
